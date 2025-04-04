@@ -18768,6 +18768,11 @@ globrex@^0.1.2:
   resolved "https://registry.yarnpkg.com/globrex/-/globrex-0.1.2.tgz#dd5d9ec826232730cd6793a5e33a9302985e6098"
   integrity sha512-uHJgbwAMwNFf5mLst7IWLNg14x1CkeqglJb/K3doi4dw6q2IvAAmM/Y81kevy83wP+Sst+nutFTYOGg3d1lsxg==
 
+glowing@^0.2.3:
+  version "0.2.3"
+  resolved "https://registry.yarnpkg.com/glowing/-/glowing-0.2.3.tgz#9bec2d8dc63cc4c8e5f4764fd0cddbe283427a13"
+  integrity sha512-mrC0E9WjSww5QkB6k1aSl4iMLiGFumj/vzDIlBqXrvnaSpyymlhOGEYYuAdU7kVYqYAT4J92s/gAhyO/nIvsQA==
+
 google-auth-library@^9.0.0, google-auth-library@^9.3.0:
   version "9.15.0"
   resolved "https://registry.yarnpkg.com/google-auth-library/-/google-auth-library-9.15.0.tgz#1b009c08557929c881d72f953f17e839e91b009b"

@@ -12,9 +12,10 @@ import {
   ELEMENT_TITLE,
   ELEMENT_UL,
 } from '@decipad/editor-types';
+import { Result } from '@decipad/language-interfaces';
 
 export type Serializer = {
-  getVariables: () => Array<string>;
+  getVariables: () => Promise<Array<string>>;
   getTextBlocks: () => Array<string>;
   getFullDoc: () => Array<string>;
 };
@@ -24,20 +25,87 @@ export const createSerializer = (
   controller: EditorController
 ): Serializer => {
   return {
-    getVariables() {
+    async getVariables() {
       const variables = computer.results$.get();
-      return Object.entries(variables.blockResults)
-        .map(([blockId, result]) => {
-          const varName = computer.getSymbolDefinedInBlock(blockId);
-          if (varName == null || result.result == null) {
-            return undefined;
-          }
+      const results = await Promise.all(
+        Object.entries(variables.blockResults).map(
+          async ([blockId, result]) => {
+            try {
+              const varName = computer.getSymbolDefinedInBlock(blockId);
+              if (varName == null || result.result == null) {
+                return undefined;
+              }
 
-          return `${varName} = ${formatResultPreview(result.result, {
-            quoteStrings: true,
-          })}`;
-        })
-        .filter((v): v is string => v != null);
+              // Handle table results
+              if (result.result.type.kind === 'table') {
+                const tableResult = result.result as Result.Result<'table'>;
+                const { columnNames, rowCount } = tableResult.type;
+
+                // Get all rows for each column
+                const columnValues = await Promise.all(
+                  tableResult.value.map(async (column, colIndex) => {
+                    const rows: string[] = [];
+                    for await (const row of column(0, 24)) {
+                      if (row != null) {
+                        try {
+                          rows.push(
+                            formatResultPreview({
+                              type: tableResult.type.columnTypes[colIndex],
+                              value: row,
+                            })
+                          );
+                        } catch (formatError) {
+                          // If we can't format the value, just use its string representation
+                          rows.push(String(row));
+                        }
+                      }
+                    }
+                    return rows;
+                  })
+                );
+
+                const displayedRows = columnValues[0]?.length || 0;
+                const totalRows = rowCount ?? 'unknown';
+
+                // Create markdown table
+                const markdownTable = [
+                  // Headers
+                  `| ${columnNames.join(' | ')} |`,
+                  // Separator
+                  `| ${columnNames.map(() => '---').join(' | ')} |`,
+                  // Rows
+                  ...Array.from({ length: displayedRows }, (_, rowIndex) => {
+                    const row = columnValues
+                      .map((col) => col[rowIndex] || '')
+                      .join(' | ');
+                    return `| ${row} |`;
+                  }),
+                ].join('\n');
+
+                return `${varName} =\n${markdownTable}\n\n*Showing ${displayedRows} of ${totalRows} rows*`;
+              }
+
+              // Handle other types of results
+              try {
+                return `${varName} = ${formatResultPreview(result.result, {
+                  quoteStrings: true,
+                })}`;
+              } catch (formatError) {
+                // If we can't format the result, just use its string representation
+                return `${varName} = ${String(result.result.value)}`;
+              }
+            } catch (error) {
+              const varName = computer.getSymbolDefinedInBlock(blockId);
+              console.error(
+                `Error processing variable ${varName} blockId: ${blockId}:`,
+                error
+              );
+              return `Error processing variable ${varName} = ${error}:`;
+            }
+          }
+        )
+      );
+      return results.filter((v): v is string => v != null);
     },
     getTextBlocks() {
       return verbalizeDoc(

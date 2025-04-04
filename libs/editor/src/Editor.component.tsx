@@ -115,9 +115,9 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   }, [computer, controller]);
 
   const onChange = useDebouncedCallback(
-    useCallback(() => {
-      const fullDoc = serializer?.getFullDoc().join('\n\n');
-      const variables = serializer?.getVariables().join('\n\n');
+    useCallback(async () => {
+      const fullDoc = (await serializer?.getFullDoc())?.join('\n\n');
+      const variables = (await serializer?.getVariables())?.join('\n\n');
 
       setContextItem(
         'notebook-context',

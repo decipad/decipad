@@ -12,6 +12,8 @@ import { useNavigate } from 'react-router-dom';
 import { Result } from '@decipad/remote-computer';
 import { all } from '@decipad/generator-utils';
 import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';
+import { Glowing } from 'glowing';
+import 'glowing/dist/index.css';
 
 type UseToolCallsReturn = (args: {
   toolCall: ToolCall<string, unknown>;
@@ -25,6 +27,10 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
   const navigate = useNavigate();
 
+  const glowingColor = {
+    colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
+  };
+
   return useCallback(
     async ({ toolCall }) => {
       console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
@@ -32,6 +38,11 @@ export const useToolCalls = (): UseToolCallsReturn => {
       switch (toolCall.toolName) {
         case 'getData': {
           assert(controller != null);
+          const main = document.querySelector('main');
+
+          const glow = new Glowing(main!, glowingColor);
+
+          glow.show();
 
           let integration = getNotebookIntegrationStore(notebookId).getState();
           const onStartPromise = integration.onStart(
@@ -90,6 +101,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
                       ${toolCall.args.query}
                       `;
 
+            glow.hide();
             return stringResult;
           } catch (error) {
             const result =
@@ -104,11 +116,16 @@ export const useToolCalls = (): UseToolCallsReturn => {
                 .join('\n')}`;
 
             console.log('🚀 ~ onToolCall ~ result:', result);
+            glow.hide();
             return result;
           }
         }
 
         case 'saveData': {
+          const main = document.querySelector('main');
+          const glow = new Glowing(main!, glowingColor);
+          glow.show();
+
           const { varName } = toolCall.args as { varName: string };
 
           if (!controller)
@@ -119,6 +136,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           integration.onCreate(controller, onBeforeCreate);
 
+          glow.hide();
           return `Data saved to \`${varName}\`!`;
         }
         default:

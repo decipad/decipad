@@ -59,6 +59,13 @@ export const verbalizeElement = (
       return result;
     }
     const result = getNodeString(node);
+    if (typeof result === 'string' && result.startsWith('exprRef_')) {
+      const blockId = result;
+      const computerResult = computer.getBlockIdResult(blockId);
+      if (computerResult) {
+        return verbalizeResult(computerResult);
+      }
+    }
     return result;
   };
   const v = getVerbalizer(element as AnyElement);

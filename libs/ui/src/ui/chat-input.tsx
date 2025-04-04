@@ -6,7 +6,7 @@ import { cn } from 'libs/lib/utils';
 import { useTextareaResize } from 'libs/ui/hooks/use-textarea-resize';
 import { ArrowUpIcon } from 'lucide-react';
 import type React from 'react';
-import { createContext, useContext } from 'react';
+import { createContext, forwardRef, useContext } from 'react';
 
 interface ChatInputContextValue {
   value?: string;
@@ -27,17 +27,20 @@ interface ChatInputProps extends Omit<ChatInputContextValue, 'variant'> {
   rows?: number;
 }
 
-function ChatInput({
-  children,
-  className,
-  variant = 'default',
-  value,
-  onChange,
-  onSubmit,
-  loading,
-  onStop,
-  rows = 1,
-}: ChatInputProps) {
+const ChatInput = forwardRef<HTMLDivElement, ChatInputProps>(function ChatInput(
+  {
+    children,
+    className,
+    variant = 'default',
+    value,
+    onChange,
+    onSubmit,
+    loading,
+    onStop,
+    rows = 1,
+  }: ChatInputProps,
+  ref
+) {
   const contextValue: ChatInputContextValue = {
     value,
     onChange,
@@ -51,6 +54,7 @@ function ChatInput({
   return (
     <ChatInputContext.Provider value={contextValue}>
       <div
+        ref={ref}
         className={cn(
           variant === 'default' &&
             'flex flex-col items-end w-full p-2 rounded-xl border border-input bg-transparent focus-within:ring-1 focus-within:ring-ring focus-within:border-transparent focus-within:outline-none',
@@ -62,8 +66,7 @@ function ChatInput({
       </div>
     </ChatInputContext.Provider>
   );
-}
-
+});
 ChatInput.displayName = 'ChatInput';
 
 interface ChatInputTextAreaProps extends React.ComponentProps<typeof Textarea> {

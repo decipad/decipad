@@ -85,7 +85,7 @@ ChatMessage.displayName = 'ChatMessage';
 // Avatar component
 
 const chatMessageAvatarVariants = cva(
-  'w-8 h-8 flex items-center rounded-full justify-center ring-1 shrink-0 bg-transparent overflow-hidden',
+  'w-8 h-8 flex items-center rounded-full justify-center ring-1 shrink-0 bg-transparent overflow-hidden -mt-1',
   {
     variants: {
       type: {

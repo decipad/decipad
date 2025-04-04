@@ -278,6 +278,7 @@
     "get-port": "5.1.1",
     "get-stream": "^7.0.1",
     "globby": "14.0.0",
+    "glowing": "^0.2.3",
     "graphql": "^16.9.0",
     "graphql-scalars": "1.23.0",
     "graphql-type-json": "^0.3.2",
