@@ -16,8 +16,14 @@ import { Glowing } from 'glowing';
 import 'glowing/dist/index.css';
 
 type UseToolCallsReturn = (args: {
-  toolCall: ToolCall<string, unknown>;
+  toolCall:
+    | ToolCall<'getData', { query: string; varName: string }>
+    | ToolCall<'saveData', { varName: string }>;
 }) => Promise<any | undefined>;
+
+const glowingColor = {
+  colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
+};
 
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
@@ -27,18 +33,14 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
   const navigate = useNavigate();
 
-  const glowingColor = {
-    colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
-  };
-
   return useCallback(
     async ({ toolCall }) => {
       console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
+      const main = document.querySelector('main');
 
       switch (toolCall.toolName) {
         case 'getData': {
           assert(controller != null);
-          const main = document.querySelector('main');
 
           const glow = new Glowing(main!, glowingColor);
 
@@ -50,11 +52,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
             computer,
             { type: 'datalake', query: toolCall.args.query },
             createFormulaEditor(computer)
-          );
-
-          console.log(
-            '🚀 ~ onToolCall ~ toolCall.args.query:',
-            toolCall.args.query
           );
 
           // get the updated type to "set"
@@ -115,18 +112,16 @@ export const useToolCalls = (): UseToolCallsReturn => {
                 .map((line, index) => `${index + 1}: ${line}`)
                 .join('\n')}`;
 
-            console.log('🚀 ~ onToolCall ~ result:', result);
             glow.hide();
             return result;
           }
         }
 
         case 'saveData': {
-          const main = document.querySelector('main');
           const glow = new Glowing(main!, glowingColor);
           glow.show();
 
-          const { varName } = toolCall.args as { varName: string };
+          const { varName } = toolCall.args;
 
           if (!controller)
             return `An error occurred while saving data ${varName}`;

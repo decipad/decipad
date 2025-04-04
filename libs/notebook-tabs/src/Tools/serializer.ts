@@ -20,6 +20,8 @@ export type Serializer = {
   getFullDoc: () => Array<string>;
 };
 
+const deciCodeBlock = (code: string) => `\`\`\`deci\n${code}\n\`\`\``;
+
 export const createSerializer = (
   computer: Computer,
   controller: EditorController
@@ -82,17 +84,27 @@ export const createSerializer = (
                   }),
                 ].join('\n');
 
-                return `${varName} =\n${markdownTable}\n\n*Showing ${displayedRows} of ${totalRows} rows*`;
+                return `${varName} =\n${markdownTable}\n*Showing ${displayedRows} of ${totalRows} rows in ${varName}*`;
               }
 
               // Handle other types of results
               try {
-                return `${varName} = ${formatResultPreview(result.result, {
-                  quoteStrings: true,
-                })}`;
+                if (result.result.type.kind === 'date') {
+                  return deciCodeBlock(
+                    `${varName} = date(${formatResultPreview(result.result)})`
+                  );
+                }
+
+                return deciCodeBlock(
+                  `${varName} = ${formatResultPreview(result.result, {
+                    quoteStrings: true,
+                  })}`
+                );
               } catch (formatError) {
                 // If we can't format the result, just use its string representation
-                return `${varName} = ${String(result.result.value)}`;
+                return deciCodeBlock(
+                  `${varName} = ${String(result.result.value)}`
+                );
               }
             } catch (error) {
               const varName = computer.getSymbolDefinedInBlock(blockId);
