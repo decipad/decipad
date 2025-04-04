@@ -70,15 +70,6 @@ const AppEditor: FC = () => {
       <EditorStylesContext.Provider value={editorStyles}>
         <div data-editorloaded data-hydrated={!isServerSideRendering()}>
           <GlobalThemeStyles color={actions.iconColor} />
-          {!isEmbed && (
-            <EditorIcon
-              icon={actions.icon ?? 'Deci'}
-              color={actions.iconColor}
-              onChangeIcon={actions.updateIcon}
-              onChangeColor={actions.updateIconColor}
-              readOnly={actions.isReadOnly}
-            />
-          )}
           <EditorAttachmentsHandler
             getAttachmentForm={actions.getAttachmentForm}
             onAttached={actions.onAttached}

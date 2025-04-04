@@ -23,7 +23,6 @@ import { useWriteLock } from './utils/useWriteLock';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { blockSelectionStore } from '@udecode/plate-selection';
-import { GlobalFilters } from './Filters/GlobalFilters';
 import { useNotebookRoute } from '@decipad/routing';
 
 export interface EditorProps {
@@ -31,7 +30,6 @@ export interface EditorProps {
   readOnly: boolean;
   editor: MyEditor;
   children?: ReactNode;
-  titleEditor: JSX.Element;
 }
 
 const SCRUBBED = '[scrubbed]';
@@ -139,7 +137,6 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
       <LoadingFilter loading={isWritingLocked}>
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
           <EditorLayout>
-            {props.titleEditor}
             <div
               ref={containerRef}
               className="relative"
