@@ -38,6 +38,7 @@ import { useInitializeResourceUsage } from '../../hooks';
 import { DataDrawer } from './data-drawer';
 import { NotebookErrorBoundary, notebookErrorFactory } from './Errors';
 import {
+  useBackActions,
   useIsReadOnlyPermission,
   useLoadEditor,
   useNotebookStateAndActions,
@@ -60,6 +61,8 @@ import {
 import { ChatPanel } from './chat/chat-panel';
 import { ToolbarContainer } from 'libs/ui/src/ui/toolbar-container';
 import { GlobalFilters } from '@decipad/editor';
+import { useNotebookTitleChange } from './Editor.helpers';
+import { ArrowBack2 } from 'libs/ui/src/icons';
 
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
@@ -73,8 +76,24 @@ const WithTopbar: FC = () => {
 
   const [isNavBarVisible, setIsNavBarVisible] = useState(true);
 
+  const [notebookName, setNotebookName] = useState('Untitled');
+  useEffect(() => {
+    setNotebookName(notebookMetaData?.getPadById?.name ?? 'Untitled');
+  }, [notebookMetaData?.getPadById?.name]);
+
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
   const workspaces = notebookMetaData?.workspaces;
+
+  const { onNotebookTitleChange } = useNotebookTitleChange(notebookId);
+  const updateTitle = (title: string) => {
+    onNotebookTitleChange(title);
+  };
+
+  const onBack = useBackActions({
+    workspace: notebookMetaData?.getPadById?.workspace,
+    userWorkspaces: notebookMetaData?.workspaces ?? [],
+    isSharedNotebook: notebookMetaData?.getPadById?.myPermissionType == null,
+  });
 
   const actions = useNotebookStateAndActions();
 
@@ -108,12 +127,30 @@ const WithTopbar: FC = () => {
     return null;
   }
 
+  const navigateBack = () => {
+    onBack();
+  };
+
   return (
     <>
       <ResizablePanelGroup direction="horizontal" autoSaveId="main-layout">
         <ResizablePanel minSize={15} maxSize={30}>
           <div className="flex flex-col h-full bg-white max-h-[100vh]">
-            <ToolbarContainer />
+            <ToolbarContainer>
+              <div
+                onClick={() => navigateBack()}
+                className="flex items-center gap-2 w-8 h-8 bg-slate-100 rounded p-1.5 hover:bg-slate-200 cursor-pointer mx-1.5"
+              >
+                <ArrowBack2 />
+              </div>
+              <input
+                type="text"
+                value={notebookName}
+                onChange={(e) => setNotebookName(e.target.value)}
+                onBlur={() => updateTitle(notebookName)}
+                className="w-full px-2"
+              />
+            </ToolbarContainer>
             <ChatPanel />
           </div>
         </ResizablePanel>
