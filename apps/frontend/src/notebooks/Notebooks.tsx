@@ -8,7 +8,6 @@ import {
   DataMode,
   DataModeCreateSidebar,
   DataModeIntegrationList,
-  DataModeListSidebar,
   IntegrationRoute,
   StartedIntegration,
 } from './notebook/DataMode';
@@ -41,7 +40,6 @@ const Notebooks: React.FC = () => {
             element={
               <DataMode>
                 <DataModeIntegrationList />
-                <DataModeListSidebar />
               </DataMode>
             }
           />
