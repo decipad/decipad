@@ -1,6 +1,5 @@
 import { Tool, tool } from 'ai';
 import { z } from 'zod';
-import { newActions } from '@decipad/notebook-open-api';
 
 export const system = `
 You are Deci, an AI assistant that can answer questions related to data and numbers.
