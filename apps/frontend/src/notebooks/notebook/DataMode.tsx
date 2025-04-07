@@ -21,6 +21,8 @@ import {
   cssVar,
   EditorBlock,
   InputField,
+  MenuItem,
+  MenuList,
 } from '@decipad/ui';
 import {
   createPlateEditor,
@@ -30,7 +32,14 @@ import {
   PlateEditor,
 } from '@udecode/plate-common';
 import { dataTabIntegration } from 'libs/routing/src/notebooks';
-import { Children, FC, ReactNode, useSyncExternalStore } from 'react';
+import {
+  Children,
+  FC,
+  ReactNode,
+  useState,
+  useSyncExternalStore,
+  useMemo,
+} from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { useNotebookRoute } from '@decipad/routing';
@@ -39,11 +48,11 @@ import {
   Connection,
   ConnectionTable,
   SidebarPreviewActions,
+  useDataLake,
   useOnBeforeCreateIntegration,
 } from '@decipad/editor-integrations';
 import { assert, noop } from '@decipad/utils';
 import { filter } from 'rxjs';
-import { DataSets } from 'libs/editor-integrations/src/connections/DataSets';
 import { CSVRunner, SQLRunner } from '@decipad/notebook-tabs';
 import { nanoid } from 'nanoid';
 import { TableColumnFormula } from 'libs/editor-table/src/components';
@@ -54,8 +63,9 @@ import {
 } from '@decipad/editor-plugins';
 import { Computer } from '@decipad/computer-interfaces';
 import { DataItem, DataItemColumn } from 'libs/ui/src/ui/data-item';
-import { Add } from 'libs/ui/src/icons';
+import { Add, Code, Table } from 'libs/ui/src/icons';
 import { getIconComponentForType } from 'libs/ui/src/utils/icons';
+import { ArrowLeft, Database, Plus } from 'lucide-react';
 
 type FormulaEditorProps = {
   isEditing?: boolean;
@@ -252,9 +262,11 @@ export const DataModeIntegrationList: FC = () => {
   const { notebookId } = useNotebookRoute();
   const computer = useComputer();
   const nav = useNavigate();
+  const integrationsCount = integrations.length;
 
   return (
     <>
+      <DataModeListHeader numberOfIntegrations={integrationsCount} />
       {integrations.map((integration) => (
         <EditorBlock
           key={integration.id}
@@ -314,11 +326,26 @@ const SetStartedIntegration: FC = () => {
   const result = computer.getBlockIdResult$.use(integration.id);
 
   if (result == null || result.type === 'identified-error') {
-    return <>loading or error</>;
+    return (
+      <div className="flex flex-col gap-4 h-full">
+        <DataModeCreateHeader />
+        <div className="flex flex-col gap-1 items-center bg-slate-50/40 border border-dashed border-slate-200 rounded-xl flex-1 justify-center">
+          <div className="flex justify-center items-center h-10 w-10 bg-slate-100 rounded-xl">
+            <Table width={20} height={20} />
+          </div>
+          <h3 className="font-medium text-sm pt-2">Empty Dataset</h3>
+          <p className="text-textSubtle text-[13px] max-w-[360px] text-center pb-8">
+            A dataset is a collection of related data that you can analyze,
+            visualize, and transform to uncover valuable business insights.
+          </p>
+        </div>
+      </div>
+    );
   } else {
     return (
-      <>
-        <FormulaEditor
+      <div className="flex flex-col gap-4 h-full">
+        <DataModeCreateHeader />
+        {/* <FormulaEditor
           editor={integration.formulaEditor}
           formulas={
             integration.dataset.type === ELEMENT_INTEGRATION
@@ -326,7 +353,7 @@ const SetStartedIntegration: FC = () => {
               : []
           }
           isEditing
-        />
+        /> */}
         {result.result.type.kind === 'table' ? (
           <div className="flex flex-row" contentEditable={false}>
             <ConnectionTable
@@ -363,7 +390,7 @@ const SetStartedIntegration: FC = () => {
         ) : (
           <CodeResult {...result.result} />
         )}
-      </>
+      </div>
     );
   }
 };
@@ -393,7 +420,7 @@ export const DataModeCreateSidebar: FC = () => {
   }
 
   return (
-    <div className="flex flex-col gap-4 size-full">
+    <div className="flex flex-col gap-4 flex-1">
       <InputField
         type="text"
         placeholder="Dataset Name"
@@ -409,25 +436,27 @@ export const DataModeCreateSidebar: FC = () => {
         }}
       />
 
-      <Connection
-        type={integration.integration}
-        externalDataId={
-          integration.dataset.type === 'data-source'
-            ? integration.dataset.dataset.id
-            : undefined
-        }
-        onRun={() => {
-          integration.onClearLogs();
-          integration.runner.import(computer);
-          integration.onPushLog({
-            status: 'log',
-            log: 'Code successfully run',
-          });
-        }}
-        runner={integration.runner as CSVRunner | SQLRunner}
-        info={integration.logs}
-        onSave={() => integration.onCreate(controller, onBeforeCreate)}
-      />
+      <div className="flex flex-col flex-1">
+        <Connection
+          type={integration.integration}
+          externalDataId={
+            integration.dataset.type === 'data-source'
+              ? integration.dataset.dataset.id
+              : undefined
+          }
+          onRun={() => {
+            integration.onClearLogs();
+            integration.runner.import(computer);
+            integration.onPushLog({
+              status: 'log',
+              log: 'Code successfully run',
+            });
+          }}
+          runner={integration.runner as CSVRunner | SQLRunner}
+          info={integration.logs}
+          onSave={() => integration.onCreate(controller, onBeforeCreate)}
+        />
+      </div>
 
       <div>
         <Button
@@ -443,9 +472,37 @@ export const DataModeCreateSidebar: FC = () => {
   );
 };
 
-export const DataModeListSidebar: FC = () => {
+const DataModeCreateHeader: FC = () => {
+  const navigate = useNavigate();
   const integration = useIntegration();
-  console.log('🚀 ~ integration:', integration);
+
+  if (integration.type === 'unset') {
+    return <Navigate to=".." />;
+  }
+
+  return (
+    <div className="flex flex-row justify-between items-center">
+      <div className="flex flex-row gap-2 items-center">
+        <div
+          className="cursor-pointer w-7 h-7 bg-slate-100 rounded hover:bg-slate-200 flex items-center justify-center"
+          onClick={() => navigate('..')}
+        >
+          <ArrowLeft width={16} height={16} />
+        </div>
+
+        <div className="pl-2 font-medium text-slate-500">Datasets</div>
+        <p className="font-medium text-slate-500">/</p>
+        <div className="font-medium text-textMain">{integration.name}</div>
+      </div>
+    </div>
+  );
+};
+
+const DataModeListHeader: FC<{ numberOfIntegrations: number }> = ({
+  numberOfIntegrations,
+}) => {
+  const [isDropdownOpen, setDropdownOpen] = useState(false);
+  const integration = useIntegration();
   const computer = useComputer();
   const { notebookId } = useNotebookRoute();
 
@@ -456,41 +513,97 @@ export const DataModeListSidebar: FC = () => {
   });
   const workspaceId = notebookMeta?.getPadById?.workspace?.id;
 
+  const { dataLake } = useDataLake(workspaceId || '', {
+    staleTimeMs: 5 * 1000,
+  });
+
+  const DATA_SOURCES = useMemo(() => {
+    const sources = [
+      {
+        id: 'javascript',
+        label: 'JavaScript',
+        icon: <Code width={16} />,
+        onSelect: () => {
+          integration.onStart(
+            notebookId,
+            computer,
+            { type: 'codeconnection' },
+            createFormulaEditor(computer)
+          );
+          nav('create');
+        },
+      },
+    ];
+
+    if (dataLake != null) {
+      sources.push({
+        id: 'datalake',
+        label: 'Data Lake',
+        icon: <Database width={16} height={16} />,
+        onSelect: () => {
+          integration.onStart(
+            notebookId,
+            computer,
+            { type: 'datalake', query: '' },
+            createFormulaEditor(computer)
+          );
+          nav('create');
+        },
+      });
+    }
+
+    return sources;
+  }, [integration, notebookId, computer, dataLake, nav]);
+
   if (workspaceId == null) {
     return null;
   }
 
   return (
-    <DataSets
-      workspaceId={workspaceId}
-      onSelectDataset={(dataset) => {
-        integration.onStart(
-          notebookId,
-          computer,
-          dataset,
-          createFormulaEditor(computer)
-        );
-        nav('create');
-      }}
-      onSelectJavascript={() => {
-        integration.onStart(
-          notebookId,
-          computer,
-          { type: 'codeconnection' },
-          createFormulaEditor(computer)
-        );
-        nav('create');
-      }}
-      onSelectDataLake={() => {
-        integration.onStart(
-          notebookId,
-          computer,
-          { type: 'datalake' },
-          createFormulaEditor(computer)
-        );
-        nav('create');
-      }}
-    />
+    <div className="flex flex-row justify-between items-center">
+      <div className="flex gap-2 items-center">
+        <h2 className="font-medium">Datasets</h2>
+        <p className="bg-slate-100 font-medium px-1.5 py-[2px] rounded text-sm text-textSubtle text-slate-500">
+          {numberOfIntegrations}
+        </p>
+      </div>
+      <div className="flex flex-row gap-2">
+        <div className="relative">
+          <MenuList
+            root
+            dropdown
+            open={isDropdownOpen}
+            onChangeOpen={setDropdownOpen}
+            align="end"
+            trigger={
+              <Button
+                size="extraExtraSlim"
+                type="secondary"
+                className="gap-1 h-7"
+                onClick={() => setDropdownOpen((prev) => !prev)}
+              >
+                <Plus width={16} />
+                Add Data
+              </Button>
+            }
+          >
+            {DATA_SOURCES.map((item) => (
+              <MenuItem
+                icon={item.icon}
+                key={item.id}
+                onSelect={() => {
+                  // Handle selection
+                  setDropdownOpen(false);
+                  item.onSelect();
+                }}
+              >
+                {item.label}
+              </MenuItem>
+            ))}
+          </MenuList>
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -508,15 +621,19 @@ export const DataMode: FCWithChildren = ({ children }) => {
     return null;
   }
 
-  // TODO: Common component for the background colour.
-  // Right now it's bound to the editor (PaddingEditor I believe).
   return (
     <div className="flex flex-col size-full">
-      <div className="flex flex-col gap-4 size-full bg-background p-4">
-        <div className="flex-1 min-h-[50vh] overflow-x-auto" id="data-mode">
+      <div className="flex flex-col gap-4 size-full bg-background p-3">
+        <div
+          className="flex-1 min-h-[calc(50%_-_8px)] overflow-x-auto"
+          id="data-mode"
+        >
           {main}
         </div>
-        <aside className="flex flex-col size-full" id="data-mode-sidebar">
+        <aside
+          className="flex flex-col flex-1 min-h-[calc(50%_-_8px)] overflow-y-scroll"
+          id="data-mode-sidebar"
+        >
           {sidebar}
         </aside>
       </div>
