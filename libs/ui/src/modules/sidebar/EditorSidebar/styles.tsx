@@ -1,5 +1,10 @@
 import { css } from '@emotion/react';
-import { cssVar, p12Medium, p14Medium } from '../../../primitives';
+import {
+  cssVar,
+  p12Medium,
+  p14Medium,
+  tabletScreenQuery,
+} from '../../../primitives';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
 
 export const sidebarColumnStyles = css`
@@ -21,6 +26,11 @@ export const sidebarWrapperStyles = css(
     padding: '16px',
     backgroundColor: cssVar('backgroundMain'),
     borderRadius: 16,
+    border: `1px solid ${cssVar('borderDefault')}`,
+
+    [tabletScreenQuery]: {
+      border: 'none',
+    },
   },
   deciOverflowYStyles
 );
