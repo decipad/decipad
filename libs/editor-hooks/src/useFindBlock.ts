@@ -3,7 +3,6 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 import { isElement } from '@udecode/plate-common';
 import { ElementKind } from '@decipad/editor-types';
-import { noop } from '@decipad/utils';
 
 export const useFindBlock = (blockType: ElementKind) => {
   const controller = useNotebookWithIdState((s) => s.controller);
