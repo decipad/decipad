@@ -19,8 +19,10 @@ import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_PLOT,
   ELEMENT_STRUCTURED_VARNAME,
   MyElement,
+  PlotElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 
@@ -30,7 +32,16 @@ type UseToolCallsReturn = (args: {
     | ToolCall<'getData', { query: string; varName: string }>
     | ToolCall<'saveData', { varName: string }>
     | ToolCall<'appendText', { markdownText: string }>
-    | ToolCall<'appendCalculation', { varName: string; code: string }>;
+    | ToolCall<'appendCalculation', { varName: string; code: string }>
+    | ToolCall<
+        'appendChart',
+        {
+          sourceVarName: string;
+          xColumnName: string;
+          yColumnNames: Array<string>;
+          chartType: 'line' | 'bar' | 'arc';
+        }
+      >;
 }) => Promise<unknown | undefined>;
 
 const glowingColor = {
@@ -188,6 +199,39 @@ export const useToolCalls = (): UseToolCallsReturn => {
           editor.insertNode(codeLine);
 
           return JSON.stringify(codeLine);
+        }
+        case 'appendChart': {
+          debugger;
+
+          const plotElement: PlotElement = {
+            id: nanoid(),
+            type: ELEMENT_PLOT,
+
+            sourceVarName: toolCall.args.sourceVarName,
+            xColumnName: toolCall.args.xColumnName,
+            yColumnNames: toolCall.args.yColumnNames,
+            markType: toolCall.args.chartType,
+
+            schema: 'jun-2024',
+            arcVariant: 'simple',
+            barVariant: 'stacked',
+            flipTable: false,
+            grid: true,
+            groupByX: false,
+            lineVariant: 'simple',
+            mirrorYAxis: false,
+            orientation: 'horizontal',
+            showDataLabel: true,
+            startFromZero: true,
+            yColumnChartTypes: [],
+
+            children: [{ text: '' }],
+          };
+
+          const editor = controller?.getTabEditorAt(0)!;
+          editor.insertNode(plotElement);
+
+          return JSON.stringify(plotElement);
         }
         default:
           return undefined;

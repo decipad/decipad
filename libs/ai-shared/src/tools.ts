@@ -101,6 +101,21 @@ export const tools: Record<string, Tool> = {
       code: z.string().describe('The decilang code to create a calculation.'),
     }),
   }),
+  appendChart: tool({
+    description: 'Append a chart based on a table',
+    parameters: z.object({
+      sourceVarName: z.string().describe('The name of the source table'),
+      xColumnName: z
+        .string()
+        .describe('the name of the column to plot on the x-axis'),
+      yColumnNames: z
+        .array(z.string())
+        .describe('The name of the columns to plot on the y axis'),
+      chartType: z
+        .enum(['line', 'bar', 'arc'])
+        .describe('The type of chart to use.'),
+    }),
+  }),
 };
 
 // Tools that require confirmation
