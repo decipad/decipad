@@ -201,8 +201,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return JSON.stringify(codeLine);
         }
         case 'appendChart': {
-          debugger;
-
           const plotElement: PlotElement = {
             id: nanoid(),
             type: ELEMENT_PLOT,
