@@ -9,7 +9,7 @@ import { EditorLayout, EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import type { FC, PropsWithChildren, ReactNode, RefObject } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BaseEditor } from 'slate';
 import { Editor as SlateEditor, Scrubber } from 'slate';
 import type { ReactEditor } from 'slate-react';
@@ -24,6 +24,7 @@ import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { blockSelectionStore } from '@udecode/plate-selection';
 import { useNotebookRoute } from '@decipad/routing';
+import { createSerializer } from '@decipad/notebook-tabs';
 
 export interface EditorProps {
   workspaceId: string;
@@ -95,19 +96,55 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   }, [editor]);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const changeSubject = useNotebookWithIdState((s) => s.editorChanges);
+  const [changeSubject, controller, setContextItem, deleteContextItem] =
+    useNotebookWithIdState(
+      (s) =>
+        [
+          s.editorChanges,
+          s.controller,
+          s.setContextItem,
+          s.deleteContextItem,
+        ] as const
+    );
+  const computer = useComputer();
+
+  const serializer = useMemo(() => {
+    if (computer == null || controller == null) return undefined;
+
+    return createSerializer(computer, controller);
+  }, [computer, controller]);
 
   const onChange = useDebouncedCallback(
     useCallback(() => {
+      const fullDoc = serializer?.getFullDoc().join('\n\n');
+      const variables = serializer?.getVariables().join('\n\n');
+
+      setContextItem(
+        'notebook-context',
+        [
+          `# Notebook Content`,
+          `${fullDoc}`,
+          `------`,
+          `# Variables available in this notebook`,
+          `${variables || 'No variables available yet'}`,
+        ].join('\n\n')
+      );
+
       // Make sure all components have been updated with the new change.
       changeSubject.next(undefined);
-    }, [changeSubject]),
+    }, [changeSubject, serializer, setContextItem]),
     0
   );
 
+  useEffect(() => {
+    onChange(); // run once on mount
+    return () => {
+      deleteContextItem('notebook-context');
+    };
+  }, [deleteContextItem, onChange]);
+
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
-  const computer = useComputer();
 
   // When in read-mode, disallow any kind of drag & drop.
   useWindowListener(

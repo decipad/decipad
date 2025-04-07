@@ -30,7 +30,13 @@ import {
   PlateEditor,
 } from '@udecode/plate-common';
 import { dataTabIntegration } from 'libs/routing/src/notebooks';
-import { Children, FC, ReactNode, useSyncExternalStore } from 'react';
+import {
+  Children,
+  FC,
+  ReactNode,
+  useEffect,
+  useSyncExternalStore,
+} from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { useNotebookRoute } from '@decipad/routing';
@@ -277,28 +283,6 @@ export const DataModeIntegrationList: FC = () => {
             }}
           >
             <Integration integration={integration} />
-            {/* <DataItem
-              className="w-full"
-              title={getNodeString(integration.children[0])}
-              description={''}
-              icon={<LineChart width={16} height={16} />}
-              columns={}
-              actions={
-                <Button
-                  onClick={() => {
-                    onStart(
-                      notebookId,
-                      computer,
-                      integration,
-                      createFormulaEditor(computer)
-                    );
-                    nav('create');
-                  }}
-                >
-                  Edit
-                </Button>
-              }
-            /> */}
           </button>
         </EditorBlock>
       ))}
@@ -383,6 +367,30 @@ export const DataModeCreateSidebar: FC = () => {
   const computer = useComputer();
   const controller = useNotebookWithIdState((s) => s.controller);
   const onBeforeCreate = useOnBeforeCreateIntegration();
+  const [setContextItem, deleteContextItem] = useNotebookWithIdState(
+    (s) => [s.setContextItem, s.deleteContextItem] as const
+  );
+
+  const query =
+    integration.type === 'set'
+      ? integration.runner.options.runner.query
+      : undefined;
+  const name = integration.type === 'set' ? integration.name : undefined;
+
+  useEffect(() => {
+    setContextItem(
+      'data-mode',
+      `# Data Mode
+## Name
+${name}
+
+## Query
+${query}`
+    );
+
+    // Delete the context item when the component unmounts
+    return () => deleteContextItem('data-mode');
+  }, [query, setContextItem, deleteContextItem, name]);
 
   if (integration.type === 'unset') {
     return <Navigate to=".." />;
@@ -445,7 +453,7 @@ export const DataModeCreateSidebar: FC = () => {
 
 export const DataModeListSidebar: FC = () => {
   const integration = useIntegration();
-  console.log('🚀 ~ integration:', integration);
+
   const computer = useComputer();
   const { notebookId } = useNotebookRoute();
 
@@ -513,12 +521,12 @@ export const DataMode: FCWithChildren = ({ children }) => {
   return (
     <div className="flex flex-col size-full">
       <div className="flex flex-col gap-4 size-full bg-background p-4">
-        <div className="flex-1 min-h-[50vh] overflow-x-auto" id="data-mode">
+        <div className="flex-1 min-h-[40vh] overflow-x-auto" id="data-mode">
           {main}
         </div>
-        <aside className="flex flex-col size-full" id="data-mode-sidebar">
+        <section className="flex flex-col size-full" id="data-mode-sidebar">
           {sidebar}
-        </aside>
+        </section>
       </div>
     </div>
   );

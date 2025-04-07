@@ -4,7 +4,10 @@ import {
   useGetNotebookMetaQuery,
   useRecordPadEventMutation,
 } from '@decipad/graphql-client';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
+import {
+  useEditorController,
+  useNotebookWithIdState,
+} from '@decipad/notebook-state';
 import {
   CategoriesContextProvider,
   useAiCreditsStore,
@@ -49,6 +52,7 @@ import { analytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import { NotebookLogs } from './NotebookLogs';
 import { Outlet } from 'react-router-dom';
+import { createSerializer } from '@decipad/notebook-tabs';
 
 // TODO: fix this import.
 import { AppWrapper, MainWrapper } from 'libs/ui/src/pages/NotebookPage/styles';
@@ -134,7 +138,7 @@ const WithTopbar: FC = () => {
   return (
     <>
       <ResizablePanelGroup direction="horizontal" autoSaveId="main-layout">
-        <ResizablePanel minSize={15} maxSize={30}>
+        <ResizablePanel minSize={15} maxSize={40}>
           <div className="flex flex-col h-full bg-white max-h-[100vh]">
             <ToolbarContainer>
               <div

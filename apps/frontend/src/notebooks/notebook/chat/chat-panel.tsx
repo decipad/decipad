@@ -10,22 +10,19 @@ import {
 } from 'libs/ui/src/ui/chat-message';
 import { ChatMessageArea } from 'libs/ui/src/ui/chat-message-area';
 import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
-import { useChat } from '@ai-sdk/react';
-import {
-  getNotebookIntegrationStore,
-  useIntegration,
-  useIntegrationSelector,
-  useNotebookWithIdState,
-} from '@decipad/notebook-state';
-import { useNavigate } from 'react-router-dom';
-import { createFormulaEditor } from '../DataMode';
+import { Message, useChat } from '@ai-sdk/react';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookRoute } from '@decipad/routing';
-import { useComputer } from '@decipad/editor-hooks';
-import { assert } from '@decipad/utils';
-import { DataLakeRunner } from '@decipad/notebook-tabs';
-import { formatResultPreview } from '@decipad/format';
-import { Result } from '@decipad/language-interfaces';
-import { all } from '@decipad/generator-utils';
+import {
+  APPROVAL,
+  getToolsRequiringConfirmation,
+} from 'libs/ai-shared/src/utils';
+import { toolsRequiringConfirmation } from 'libs/ai-shared/src/tools';
+import { useToolCalls } from './useToolCalls';
+import { ChatAIContext } from './chat-ai-context';
+import { Button } from 'libs/ui/src/ui/button';
+import { Card } from 'libs/ui/src/ui/card';
+import { Check } from 'lucide-react';
 
 export function ChatPanel({
   className: _className,
@@ -34,14 +31,10 @@ export function ChatPanel({
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
 
-  const controller = useNotebookWithIdState((s) => s.controller);
-  // const [onStartIntegration, onSetName] = useIntegrationSelector(
-  //   (s) => [s.onStart, s.onSetName] as const
-  // );
-  const { notebookId } = useNotebookRoute();
-  const computer = useComputer();
+  const stringifyAiContext = useNotebookWithIdState((s) => s.stringifyContext);
 
-  const navigate = useNavigate();
+  const { notebookId } = useNotebookRoute();
+  const handleToolCall = useToolCalls();
 
   useEffect(() => {
     (async () => {
@@ -67,7 +60,7 @@ export function ChatPanel({
     setMessages,
     addToolResult,
   } = useChat({
-    api: `${apiRouteURL}?provider=openai&model=gpt-4o-mini`,
+    api: `${apiRouteURL}?provider=openai&model=gpt-4o`,
     fetch: (url, options) => {
       return fetch(url, {
         ...options,
@@ -77,104 +70,37 @@ export function ChatPanel({
         },
       });
     },
-    body: {
-      notebookId,
-    },
+    body: { notebookId },
     initialMessages: [
-      {
-        id: '2',
-        content: "I'd be happy to help you. What's the question?",
-        role: 'assistant',
-      },
+      { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
     ],
-    maxSteps: 10,
-    async onToolCall({ toolCall }) {
-      if (!controller) return;
-
-      switch (toolCall.toolName) {
-        case 'getData':
-          let integration = getNotebookIntegrationStore(notebookId).getState();
-
-          const onStartPromise = integration.onStart(
-            notebookId,
-            computer,
-            { type: 'datalake', query: toolCall.args.query },
-            createFormulaEditor(computer)
-          );
-
-          // get the updated type to "set"
-          integration = getNotebookIntegrationStore(notebookId).getState();
-
-          assert(integration.type === 'set', 'Integration is not set');
-
-          navigate(`data-tab/create`);
-
-          const { varName } = toolCall.args as { varName: string };
-          integration.onSetName(varName);
-
-          try {
-            await onStartPromise;
-
-            setTimeout(async () => {
-              const result = computer.getBlockIdResult$.get(
-                integration.id
-              )?.result;
-
-              assert(result != null, 'Result is not set');
-
-              const tableResult = result as Result.Result<'table'>;
-
-              const values = await Promise.all(
-                tableResult.value.map((v) => all(v(0, 3)))
-              );
-
-              const value = values.map((v) => v.join(', ')).join('\n');
-
-              const stringResult = `
-                  Here's a sample of 3 rows of the table for your context. Don't need to display this in your reply.
-                  The user will see the full table in the data tab.
-
-                  ## Columns
-                  Names: ${tableResult.type.columnNames.join(', ')}
-                  Types: ${tableResult.type.columnTypes
-                    .map((t) => t.kind)
-                    .join(', ')}
-
-                  ## Value:
-                  ${value}
-
-                  ## Query used:
-                  ${toolCall.args.query}
-                  `;
-
-              addToolResult({
-                toolCallId: toolCall.toolCallId,
-                result: stringResult,
-              });
-            }, 500);
-          } catch (error) {
-            const result = `Error fix the query and call the tool again: ${JSON.stringify(
-              error
-            )} \n\n Error: ${error}`;
-            console.log('🚀 ~ onToolCall ~ result:', result);
-            addToolResult({
-              toolCallId: toolCall.toolCallId,
-              result,
-            });
-          }
-
-          break;
-        default:
-          break;
-      }
-    },
+    maxSteps: 5,
+    onToolCall: handleToolCall,
   });
+  const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
+    toolsRequiringConfirmation
+  );
+
+  // To disable input while confirmation is pending
+  const pendingToolCallConfirmation = messages.some((m: Message) =>
+    m.parts?.some(
+      (part) =>
+        part.type === 'tool-invocation' &&
+        part.toolInvocation.state === 'call' &&
+        toolsRequiringConfirmationKeys.includes(part.toolInvocation.toolName)
+    )
+  );
 
   const handleSubmitMessage = () => {
     if (status === 'streaming') {
       return;
     }
-    append({ content: input, role: 'user' });
+
+    append(
+      { content: input, role: 'user' },
+      { data: { context: stringifyAiContext() } }
+    );
+
     setInput('');
   };
 
@@ -185,10 +111,132 @@ export function ChatPanel({
           {messages.map((message) => {
             if (message.role !== 'user') {
               return (
-                <ChatMessage key={message.id} id={message.id}>
-                  <ChatMessageAvatar />
-                  <ChatMessageContent content={message.content} />
-                </ChatMessage>
+                <>
+                  {!!message.parts.filter((p) => p.type !== 'text').length && (
+                    <Card className="p-4 gap-1 bg-gray-50">
+                      {message.parts.map((part) => {
+                        switch (part.type) {
+                          case 'tool-invocation':
+                            const { toolInvocation } = part;
+                            const { toolCallId, toolName, state, args } =
+                              toolInvocation;
+
+                            // render confirmation tool (client-side tool with user interaction)
+                            if (
+                              toolsRequiringConfirmationKeys.includes(
+                                toolName
+                              ) &&
+                              state === 'call'
+                            ) {
+                              let confirmationMessage;
+
+                              switch (toolName) {
+                                case 'confirmSaveData':
+                                default:
+                                  confirmationMessage = (
+                                    <div className="flex flex-col gap-2">
+                                      <div>
+                                        Do you confirm the action{' '}
+                                        <code className="font-mono text-xs bg-gray-100 p-1 rounded">
+                                          {toolName}
+                                        </code>{' '}
+                                        with the following arguments?
+                                      </div>
+                                      <div className="flex flex-col gap-2 text-xs">
+                                        {Object.entries(args).map(
+                                          ([key, value]) => (
+                                            <div key={key}>
+                                              <strong>{key}</strong>: {value}
+                                            </div>
+                                          )
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                              }
+
+                              return (
+                                <div className="flex flex-col gap-2">
+                                  <div>{confirmationMessage}</div>
+                                  <div className="flex gap-2 pt-2">
+                                    <Button
+                                      onClick={() =>
+                                        addToolResult({
+                                          toolCallId,
+                                          result: APPROVAL.YES,
+                                        })
+                                      }
+                                    >
+                                      Yes
+                                    </Button>
+                                    <Button
+                                      variant="destructive"
+                                      onClick={() =>
+                                        addToolResult({
+                                          toolCallId,
+                                          result: APPROVAL.NO,
+                                        })
+                                      }
+                                    >
+                                      No
+                                    </Button>
+                                  </div>
+                                </div>
+                              );
+                            } else {
+                              switch (toolName) {
+                                case 'getData':
+                                  return (
+                                    <div className="flex items-center gap-2 text-sm">
+                                      <Check className="size-4" /> Got the data
+                                      for
+                                      <code className="font-mono text-xs px-1 border rounded-sm">
+                                        {args.varName}
+                                      </code>
+                                    </div>
+                                  );
+
+                                case 'getSchema':
+                                  return (
+                                    <div className="flex items-center gap-2 text-sm">
+                                      <Check className="size-4" /> Got the
+                                      schema for
+                                      {args.tableNames.map((x: string) => (
+                                        <code
+                                          className="font-mono text-xs px-1 border rounded-sm"
+                                          key={x}
+                                        >
+                                          {x}
+                                        </code>
+                                      ))}
+                                    </div>
+                                  );
+
+                                default:
+                                  return (
+                                    <div>
+                                      <div className="flex items-center gap-2 text-sm">
+                                        <Check className="size-4" />
+                                        Calling {toolName}
+                                      </div>
+                                      <div className="text-gray-500 text-sm ml-8">
+                                        Params: {JSON.stringify(args)}
+                                      </div>
+                                    </div>
+                                  );
+                              }
+                            }
+                        }
+
+                        return null;
+                      })}
+                    </Card>
+                  )}
+                  <ChatMessage key={message.id} id={message.id}>
+                    <ChatMessageAvatar />
+                    <ChatMessageContent content={message.content} />
+                  </ChatMessage>
+                </>
               );
             }
             return (
@@ -211,9 +259,11 @@ export function ChatPanel({
             setInput(event.target.value);
           }}
           onSubmit={handleSubmitMessage}
-          loading={status === 'streaming'}
+          loading={pendingToolCallConfirmation || status === 'streaming'}
           onStop={stop}
         >
+          <ChatAIContext />
+
           <ChatInputTextArea placeholder="Type a message..." />
           <ChatInputSubmit />
           <button
