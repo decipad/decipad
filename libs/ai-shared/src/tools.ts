@@ -116,6 +116,12 @@ export const tools: Record<string, Tool> = {
         .describe('The type of chart to use.'),
     }),
   }),
+  editSelectedText: tool({
+    description: 'Changes the text of the selected block',
+    parameters: z.object({
+      text: z.string().describe('Plain text content.'),
+    }),
+  }),
 };
 
 // Tools that require confirmation

@@ -41,7 +41,8 @@ type UseToolCallsReturn = (args: {
           yColumnNames: Array<string>;
           chartType: 'line' | 'bar' | 'arc';
         }
-      >;
+      >
+    | ToolCall<'editSelectedText', { text: string }>;
 }) => Promise<unknown | undefined>;
 
 const glowingColor = {
