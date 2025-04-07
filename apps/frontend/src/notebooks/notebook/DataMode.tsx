@@ -43,7 +43,6 @@ import {
 } from '@decipad/editor-integrations';
 import { assert, noop } from '@decipad/utils';
 import { filter } from 'rxjs';
-import { sidebarWrapperStyles } from 'libs/ui/src/modules/sidebar/EditorSidebar/styles';
 import { DataSets } from 'libs/editor-integrations/src/connections/DataSets';
 import { CSVRunner, SQLRunner } from '@decipad/notebook-tabs';
 import { nanoid } from 'nanoid';
@@ -55,9 +54,8 @@ import {
 } from '@decipad/editor-plugins';
 import { Computer } from '@decipad/computer-interfaces';
 import { DataItem, DataItemColumn } from 'libs/ui/src/ui/data-item';
-import { Add, LineChart } from 'libs/ui/src/icons';
+import { Add } from 'libs/ui/src/icons';
 import { getIconComponentForType } from 'libs/ui/src/utils/icons';
-import { GlobalFilters } from '@decipad/editor';
 
 type FormulaEditorProps = {
   isEditing?: boolean;
@@ -514,7 +512,6 @@ export const DataMode: FCWithChildren = ({ children }) => {
   // Right now it's bound to the editor (PaddingEditor I believe).
   return (
     <div className="flex flex-col size-full">
-      {/* <GlobalFilters /> */}
       <div className="flex flex-col gap-4 size-full bg-background p-4">
         <div className="flex-1 min-h-[50vh] overflow-x-auto" id="data-mode">
           {main}

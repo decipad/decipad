@@ -75,6 +75,7 @@ const WithTopbar: FC = () => {
   });
 
   const [isNavBarVisible, setIsNavBarVisible] = useState(true);
+
   const [notebookName, setNotebookName] = useState('Untitled');
   useEffect(() => {
     setNotebookName(notebookMetaData?.getPadById?.name ?? 'Untitled');
@@ -165,7 +166,7 @@ const WithTopbar: FC = () => {
                 shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
               />
             </ToolbarContainer>
-
+            <GlobalFilters />
             <MainWrapper isEmbed={isEmbed} ref={scrollToRef}>
               {/* <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
                 <SidebarExtra
@@ -215,7 +216,6 @@ export const NotebookEditor: FC = () => {
       articleRef={articleRef}
       notebook={
         <Suspense fallback={<EditorPlaceholder />}>
-          <GlobalFilters />
           {isReadOnly && !inLocalDev && (
             <NotebookLogs notebookId={notebookId} />
           )}

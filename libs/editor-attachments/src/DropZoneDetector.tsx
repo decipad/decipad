@@ -47,7 +47,7 @@ export const DropZoneDetector: FC<DropZoneProps> = ({
 
 const dropZoneWrapperStyles = css({
   position: 'fixed',
-  top: 64,
+  top: 100,
   borderRadius: 16,
   height: '100vh',
   width: 'calc(100% - 300px - 48px)',

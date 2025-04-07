@@ -179,9 +179,9 @@ export function ChatPanel({
   };
 
   return (
-    <div className="flex-1 flex flex-col flex-1 overflow-y-auto" {...props}>
+    <div className="flex-1 flex flex-col overflow-y-auto" {...props}>
       <ChatMessageArea scrollButtonAlignment="center">
-        <div className="max-w-2xl mx-auto w-full px-4 py-8 space-y-4">
+        <div className="max-w-2xl mx-auto w-full px-3 py-3 space-y-4">
           {messages.map((message) => {
             if (message.role !== 'user') {
               return (
@@ -204,7 +204,7 @@ export function ChatPanel({
           })}
         </div>
       </ChatMessageArea>
-      <div className="px-2 py-2 max-w-2xl mx-auto w-full">
+      <div className="px-3 py-3 max-w-2xl mx-auto w-full">
         <ChatInput
           value={input}
           onChange={(event) => {
