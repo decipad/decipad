@@ -19,7 +19,7 @@ type UseToolCallsReturn = (args: {
   toolCall:
     | ToolCall<'getData', { query: string; varName: string }>
     | ToolCall<'saveData', { varName: string }>;
-}) => Promise<any | undefined>;
+}) => Promise<unknown | undefined>;
 
 const glowingColor = {
   colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
