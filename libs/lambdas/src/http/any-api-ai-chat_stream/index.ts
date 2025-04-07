@@ -196,16 +196,21 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       {
         // Tools that are automatically executed in the backend
         getSchema: async ({ tableNames }) => {
-          const [authUser] = await expectAuthenticated(event);
-          console.log('🚀 ~ execute: ~ getSchema:', tableNames);
-          const data = await getTableSchema(
-            tableNames,
-            body.notebookId,
-            'workspaces_' +
-              (await getWorkspace(body.notebookId, authUser.user)),
-            authUser.user
-          );
-          return data;
+          try {
+            const [authUser] = await expectAuthenticated(event);
+            console.log('🚀 ~ execute: ~ getSchema:', tableNames);
+            const data = await getTableSchema(
+              tableNames,
+              body.notebookId,
+              'workspaces_' +
+                (await getWorkspace(body.notebookId, authUser.user)),
+              authUser.user
+            );
+            return data;
+          } catch (error) {
+            console.error('Error in getSchema:', error);
+            return 'Error in getSchema: ' + error;
+          }
         },
       }
     );
