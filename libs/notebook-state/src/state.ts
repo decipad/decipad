@@ -24,7 +24,7 @@ export type EnhancedPromise<T> = typeof Promise & {
   resolved?: T;
 };
 
-export type AiContextItemKey = 'data-mode' | 'notebook-context';
+export type AiContextItemKey = 'data-mode' | 'notebook-context' | 'variables';
 export type AiContextState = {
   aiContext: Map<AiContextItemKey, string>; // 'data-mode' -> SELECT...
 
