@@ -21,13 +21,12 @@ const getTypeIcon = (
     case 'gsheets':
       return <ThumbnailGoogleSheet />;
     case 'mysql':
+    case 'datalake':
       return <ThumbnailSql />;
     case 'notion':
       return <ThumbnailNotion />;
     case 'codeconnection':
       return <ThumbnailCode />;
-    case 'datalake':
-      return <>Data Lake</>;
     default:
       return <>idk</>;
   }

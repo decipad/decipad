@@ -13,7 +13,7 @@ export const ToolbarContainer: React.FC<ToolbarContainerProps> = ({
   return (
     <div
       className={cn(
-        'bg-background flex h-12 min-h-12 border-b border-border border-solid items-center px-3',
+        'bg-background flex h-12 min-h-12 border-b border-border border-solid items-center px-3 relative z-10',
         className
       )}
     >

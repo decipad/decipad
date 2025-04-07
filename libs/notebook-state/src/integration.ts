@@ -19,6 +19,7 @@ import {
   SQLRunner,
   getRunner,
   pushFormulas,
+  renameResultInComputer,
 } from '@decipad/notebook-tabs';
 import { getExprRef } from '@decipad/remote-computer';
 import { assert, dequal } from '@decipad/utils';
@@ -605,6 +606,11 @@ export const createIntegrationStore = () =>
           path: [DATA_TAB_INDEX, 0],
           node: newBlock,
         });
+
+        await renameResultInComputer(
+          state.notebookId,
+          state.computer
+        )(newBlock);
       }
 
       get().onReset();

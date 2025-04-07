@@ -8,6 +8,7 @@ import {
   ELEMENT_PLOT,
   ELEMENT_TABLE,
   ELEMENT_TH,
+  ELEMENT_TITLE,
   ELEMENT_VARIABLE_DEF,
 } from '../../../editor-types/src';
 import type { AnyElement } from '../../../editor-types/src/value';
@@ -23,6 +24,7 @@ const verbalizers: Partial<Record<AnyElement['type'], Verbalizer>> = {
   [ELEMENT_CODE_LINE_V2]: codeLineVerbalizer,
   [ELEMENT_VARIABLE_DEF]: defVerbalizer,
   [ELEMENT_TABLE]: tableVerbalizer,
+  [ELEMENT_TITLE]: headingVerbalizer,
   [ELEMENT_H1]: headingVerbalizer,
   [ELEMENT_H2]: headingVerbalizer,
   [ELEMENT_H3]: headingVerbalizer,

@@ -24,6 +24,15 @@ export type EnhancedPromise<T> = typeof Promise & {
   resolved?: T;
 };
 
+export type AiContextItemKey = 'data-mode' | 'notebook-context';
+export type AiContextState = {
+  aiContext: Map<AiContextItemKey, string>; // 'data-mode' -> SELECT...
+
+  stringifyContext: () => string;
+  setContextItem: (key: AiContextItemKey, value: string) => void;
+  deleteContextItem: (key: AiContextItemKey) => void;
+};
+
 export type DataDrawerState = {
   // TODO: Tie these types to the data-drawer/data-drawer.tsx switch statements instead of duplicating.
   dataDrawerMode:
@@ -110,4 +119,7 @@ export type EditorState = {
   reporter: Reporter<TOperation> | undefined;
 };
 
-export type NotebookState = EditorState & DataDrawerState & AnnotationsState;
+export type NotebookState = EditorState &
+  DataDrawerState &
+  AnnotationsState &
+  AiContextState;

@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import type { FC } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CodeEditor, StatusLine, TextAndIconButton } from '@decipad/ui';
 import { Play } from 'libs/ui/src/icons';
 import styled from '@emotion/styled';
@@ -12,6 +12,10 @@ export const SQLConnection: FC<ConnectionProps<'mysql' | 'datalake'>> = ({
   info,
 }) => {
   const [query, setQuery] = useState(runner.options.runner.query ?? '');
+
+  useEffect(() => {
+    setQuery(runner.options.runner.query ?? '');
+  }, [runner]);
 
   return (
     <SQLConnectionWrapper>

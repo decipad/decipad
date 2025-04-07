@@ -9,7 +9,7 @@ import { EditorLayout, EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import type { FC, PropsWithChildren, ReactNode, RefObject } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BaseEditor } from 'slate';
 import { Editor as SlateEditor, Scrubber } from 'slate';
 import type { ReactEditor } from 'slate-react';
@@ -24,6 +24,7 @@ import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { blockSelectionStore } from '@udecode/plate-selection';
 import { useNotebookRoute } from '@decipad/routing';
+import { createSerializer } from '@decipad/notebook-tabs';
 
 export interface EditorProps {
   workspaceId: string;
@@ -95,19 +96,81 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   }, [editor]);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const changeSubject = useNotebookWithIdState((s) => s.editorChanges);
+  const [changeSubject, controller, setContextItem, deleteContextItem] =
+    useNotebookWithIdState(
+      (s) =>
+        [
+          s.editorChanges,
+          s.controller,
+          s.setContextItem,
+          s.deleteContextItem,
+        ] as const
+    );
+  const computer = useComputer();
+
+  const serializer = useMemo(() => {
+    if (computer == null || controller == null) return undefined;
+
+    return createSerializer(computer, controller);
+  }, [computer, controller]);
 
   const onChange = useDebouncedCallback(
-    useCallback(() => {
+    useCallback(async () => {
+      const fullDoc = (await serializer?.getFullDoc())?.join('\n\n');
+      const variables = (await serializer?.getVariables())?.join('\n\n');
+
+      // Replace all exprRef_(id) occurrences with their results from the computer
+      const replaceExprRefs = (
+        text: string | undefined
+      ): string | undefined => {
+        if (!text) return text;
+
+        // Regular expression to match exprRef_ID patterns
+        const exprRefRegex = /exprRef_([a-zA-Z0-9_-]{21})/g;
+
+        // Replace each match with the result from the computer
+        return text.replace(exprRefRegex, (match, id) => {
+          try {
+            const result = computer.getBlockIdResult(id);
+            if (result && result.result) {
+              return String(result.result.value);
+            }
+          } catch (error) {
+            console.error(`Error getting result for block ${id}:`, error);
+          }
+          return match; // Return original if we can't get the result
+        });
+      };
+
+      // Apply the replacement to both fullDoc and variables
+      const processedFullDoc = replaceExprRefs(fullDoc);
+      const processedVariables = replaceExprRefs(variables);
+
+      setContextItem(
+        'notebook-context',
+        [
+          `# Notebook Content`,
+          `${processedFullDoc}`,
+          `------`,
+          `# Variables available in this notebook`,
+          `${processedVariables || 'No variables available yet'}`,
+        ].join('\n\n')
+      );
+
       // Make sure all components have been updated with the new change.
       changeSubject.next(undefined);
-    }, [changeSubject]),
+    }, [changeSubject, computer, serializer, setContextItem]),
     0
   );
 
+  useEffect(() => {
+    setTimeout(() => onChange(), 1000);
+
+    return () => deleteContextItem('notebook-context');
+  }, [deleteContextItem, onChange]);
+
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
-  const computer = useComputer();
 
   // When in read-mode, disallow any kind of drag & drop.
   useWindowListener(

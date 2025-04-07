@@ -36,6 +36,7 @@
     { "path": "../backend-search" },
     { "path": "../computer" },
     { "path": "../remote-computer-cache" },
-    { "path": "../backend-data-lake" }
+    { "path": "../backend-data-lake" },
+    { "path": "../ai-shared" }
   ]
 }
