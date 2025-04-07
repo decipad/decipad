@@ -15,7 +15,13 @@ import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks
 import { Glowing } from 'glowing';
 import 'glowing/dist/index.css';
 import { deserializeMd } from '@udecode/plate-serializer-md';
-import { MyElement } from '@decipad/editor-types';
+import {
+  CodeLineV2Element,
+  ELEMENT_CODE_LINE_V2,
+  ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_STRUCTURED_VARNAME,
+  MyElement,
+} from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 
 type UseToolCallsReturn = (args: {
@@ -23,7 +29,8 @@ type UseToolCallsReturn = (args: {
   toolCall:
     | ToolCall<'getData', { query: string; varName: string }>
     | ToolCall<'saveData', { varName: string }>
-    | ToolCall<'appendText', { markdownText: string }>;
+    | ToolCall<'appendText', { markdownText: string }>
+    | ToolCall<'appendCalculation', { varName: string; code: string }>;
 }) => Promise<unknown | undefined>;
 
 const glowingColor = {
@@ -156,6 +163,31 @@ export const useToolCalls = (): UseToolCallsReturn => {
           mappedElements.forEach(editor.insertNode);
 
           return JSON.stringify(mappedElements);
+        }
+        case 'appendCalculation': {
+          // TODO: might not always be this editor.
+          const editor = controller?.getTabEditorAt(0)!;
+
+          const codeLine: CodeLineV2Element = {
+            id: nanoid(),
+            type: ELEMENT_CODE_LINE_V2,
+            children: [
+              {
+                id: nanoid(),
+                type: ELEMENT_STRUCTURED_VARNAME,
+                children: [{ text: toolCall.args.varName }],
+              },
+              {
+                id: nanoid(),
+                type: ELEMENT_CODE_LINE_V2_CODE,
+                children: [{ text: toolCall.args.code }],
+              },
+            ],
+          };
+
+          editor.insertNode(codeLine);
+
+          return JSON.stringify(codeLine);
         }
         default:
           return undefined;
