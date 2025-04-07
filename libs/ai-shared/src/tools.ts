@@ -98,7 +98,11 @@ export const tools: Record<string, Tool> = {
       varName: z
         .string()
         .describe('The name of the calculation using Snake_Case'),
-      code: z.string().describe('The decilang code to create a calculation.'),
+      code: z
+        .string()
+        .describe(
+          'The decilang code to create a calculation. Don\'t include the varName or "=" sign, just the code.'
+        ),
     }),
   }),
   appendChart: tool({
