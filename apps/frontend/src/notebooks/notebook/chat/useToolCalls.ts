@@ -25,6 +25,7 @@ import {
   PlotElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
+import { getNodeString, insertText } from '@udecode/plate-common';
 
 type UseToolCallsReturn = (args: {
   // TODO: this should be consolidated big time.
@@ -51,7 +52,9 @@ const glowingColor = {
 
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
-  const controller = useNotebookWithIdState((s) => s.controller);
+  const [controller, aiContext] = useNotebookWithIdState(
+    (s) => [s.controller, s.aiContext] as const,
+  );
   const { notebookId } = useNotebookRoute();
   const onBeforeCreate = useOnBeforeCreateIntegration();
 
@@ -232,10 +235,39 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           return JSON.stringify(plotElement);
         }
+        case 'editSelectedText': {
+          const id = aiContext.get('selected-block-id');
+          if (id == null) {
+            return undefined;
+          }
+
+          const entry = controller?.getEntryFromId(id);
+          if (entry == null) {
+            return undefined;
+          }
+
+          const [node, path] = entry;
+
+          controller?.apply({
+            type: 'remove_text',
+            text: getNodeString(node),
+            offset: 0,
+            path: [...path, 0],
+          });
+
+          controller?.apply({
+            type: 'insert_text',
+            text: toolCall.args.text,
+            offset: 0,
+            path: [...path, 0],
+          });
+
+          return toolCall.args.text;
+        }
         default:
           return undefined;
       }
     },
-    [computer, controller, navigate, notebookId, onBeforeCreate],
+    [computer, controller, navigate, notebookId, onBeforeCreate, aiContext],
   );
 };

@@ -96,7 +96,7 @@ const isSafari = once(() => {
   // Primary check using newer API
   if ('userAgentData' in navigator) {
     return (navigator as any).userAgentData.brands.some(
-      (brand: { brand: string }) => brand.brand.includes('Safari')
+      (brand: { brand: string }) => brand.brand.includes('Safari'),
     );
   }
   // Fallback to feature detection
@@ -122,7 +122,7 @@ const createComputer = (notebookId: string): Computer => {
 
 export const createNotebookStore = (
   notebookId: string,
-  onDestroy: () => void
+  onDestroy: () => void,
 ) =>
   createStore(
     subscribeWithSelector<NotebookState>((set, get) => ({
@@ -157,13 +157,13 @@ export const createNotebookStore = (
         const controller = new EditorController(
           notebookId,
           [generalEditorNormalizers as MyPlatePlugin, ...plugins],
-          elementNormalizersDataTab
+          elementNormalizersDataTab,
         );
         const blockProcessor = new BlockProcessor(
           controller,
           computer,
           notebookId,
-          COMPUTER_DEBOUNCE
+          COMPUTER_DEBOUNCE,
         );
 
         const reporter = createEditorReporter(controller);
@@ -211,7 +211,7 @@ export const createNotebookStore = (
             editor: controller,
             onError: captureException,
           },
-          getSession
+          getSession,
         );
 
         //
@@ -223,7 +223,7 @@ export const createNotebookStore = (
           const isReadOnly = Boolean(docSyncEditor.isReadOnly);
           if (!isReadOnly) {
             throw new Error(
-              'Dont call this when not isReadOnly, youll destroy your notebook'
+              'Dont call this when not isReadOnly, youll destroy your notebook',
             );
           }
 
@@ -287,7 +287,7 @@ export const createNotebookStore = (
             clearTimeout(notSavedTimeout);
             notSavedTimeout = setTimeout(
               notSavedTimeoutReached,
-              HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS
+              HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS,
             );
           };
           scheduleNotSavedTimeout();
@@ -420,9 +420,9 @@ export const createNotebookStore = (
                     height: INITIAL_DATA_DRAWER_HEIGHT,
                     isClosing: false,
                   })),
-                100
+                100,
               );
-            }
+            },
           );
           return;
         }
@@ -442,10 +442,7 @@ export const createNotebookStore = (
         let stringContext = 'The user can see this in the UI:\n\n';
 
         for (const [k, v] of aiContext.entries()) {
-          switch (k) {
-            default:
-              stringContext += `${k}: ${v}`;
-          }
+          stringContext += `${k}: ${v}`;
         }
 
         return stringContext;
@@ -464,7 +461,7 @@ export const createNotebookStore = (
           newMap.delete(key);
           return { aiContext: newMap };
         }),
-    }))
+    })),
   );
 
 const MIN_DATA_DRAWER_HEIGHT = 200;
