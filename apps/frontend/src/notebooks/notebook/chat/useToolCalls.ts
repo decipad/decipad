@@ -14,11 +14,16 @@ import { all } from '@decipad/generator-utils';
 import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';
 import { Glowing } from 'glowing';
 import 'glowing/dist/index.css';
+import { deserializeMd } from '@udecode/plate-serializer-md';
+import { MyElement } from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
 
 type UseToolCallsReturn = (args: {
+  // TODO: this should be consolidated big time.
   toolCall:
     | ToolCall<'getData', { query: string; varName: string }>
-    | ToolCall<'saveData', { varName: string }>;
+    | ToolCall<'saveData', { varName: string }>
+    | ToolCall<'appendText', { markdownText: string }>;
 }) => Promise<unknown | undefined>;
 
 const glowingColor = {
@@ -51,7 +56,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
             notebookId,
             computer,
             { type: 'datalake', query: toolCall.args.query },
-            createFormulaEditor(computer)
+            createFormulaEditor(computer),
           );
 
           // get the updated type to "set"
@@ -68,7 +73,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
             await timeout(500);
             const result = computer.getBlockIdResult$.get(
-              integration.id
+              integration.id,
             )?.result;
 
             assert(result != null, 'Result is not set');
@@ -76,7 +81,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
             const tableResult = result as Result.Result<'table'>;
 
             const values = await Promise.all(
-              tableResult.value.map((v) => all(v(0, 3)))
+              tableResult.value.map((v) => all(v(0, 3))),
             );
 
             const value = values.map((v) => v.join(', ')).join('\n');
@@ -105,7 +110,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
               `Error fix the query and call the tool again. Use valid BigQuery SQL syntax. \n` +
               `Error: ${String(error).replace(
                 /\[(\d+):(\d+)\]/g,
-                (_, p1, p2) => `[${Number(p1) - 21}:${p2}]` // TODO: remove the hardcoded WITH offset. get it from the datalake query builder
+                (_, p1, p2) => `[${Number(p1) - 21}:${p2}]`, // TODO: remove the hardcoded WITH offset. get it from the datalake query builder
               )} \n\n` +
               `Query used:\n\n${toolCall.args.query
                 .split('\n')
@@ -134,10 +139,28 @@ export const useToolCalls = (): UseToolCallsReturn => {
           glow.hide();
           return `Data saved to \`${varName}\`!`;
         }
+        case 'appendText': {
+          // TODO: might not always be this editor.
+          const editor = controller?.getTabEditorAt(0)!;
+
+          const tree = deserializeMd(
+            editor,
+            toolCall.args.markdownText,
+          ) as MyElement[];
+
+          if (!Array.isArray(tree)) {
+            throw new Error('Expected tree to be array');
+          }
+
+          const mappedElements = tree.map((e) => ({ ...e, id: nanoid() }));
+          mappedElements.forEach(editor.insertNode);
+
+          return JSON.stringify(mappedElements);
+        }
         default:
           return undefined;
       }
     },
-    [computer, controller, navigate, notebookId, onBeforeCreate]
+    [computer, controller, navigate, notebookId, onBeforeCreate],
   );
 };

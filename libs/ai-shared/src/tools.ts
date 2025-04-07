@@ -1,5 +1,6 @@
-import { tool } from 'ai';
+import { Tool, tool } from 'ai';
 import { z } from 'zod';
+import { newActions } from '@decipad/notebook-open-api';
 
 export const system = `
 You are Deci, an AI assistant that can answer questions related to data and numbers.
@@ -56,7 +57,7 @@ All calculations should be done in Decipad Language (DeciLang).
 `;
 
 // Tools
-export const tools = {
+export const tools: Record<string, Tool> = {
   getData: tool({
     description:
       "Get data from a table. Always call getSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again.",
@@ -64,7 +65,7 @@ export const tools = {
       query: z
         .string()
         .describe(
-          'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
+          'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.',
         ),
       varName: z.string().describe('The name of the variable using Snake_Case'),
     }),
@@ -84,6 +85,12 @@ export const tools = {
       tableNames: z
         .array(z.string())
         .describe('The name of the tables to get the schema for'),
+    }),
+  }),
+  appendText: tool({
+    description: 'Append markdown text to the notebook',
+    parameters: z.object({
+      markdownText: z.string().describe('Markdown string to append'),
     }),
   }),
 };
