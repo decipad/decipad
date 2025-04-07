@@ -50,6 +50,9 @@ timetracking_users
 You don't need to display the returned data on your replies, because the user will see it on the data tab.
 
 When a confirmation is not granted you should not proceed, but don't make a big deal out of it, just say something like "ok I won't [action]".
+
+## Calculations in Decipad Language
+All calculations should be done in Decipad Language (DeciLang).
 `;
 
 // Tools

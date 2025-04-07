@@ -115,32 +115,58 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   }, [computer, controller]);
 
   const onChange = useDebouncedCallback(
-    useCallback(() => {
-      const fullDoc = serializer?.getFullDoc().join('\n\n');
-      const variables = serializer?.getVariables().join('\n\n');
+    useCallback(async () => {
+      const fullDoc = (await serializer?.getFullDoc())?.join('\n\n');
+      const variables = (await serializer?.getVariables())?.join('\n\n');
+
+      // Replace all exprRef_(id) occurrences with their results from the computer
+      const replaceExprRefs = (
+        text: string | undefined
+      ): string | undefined => {
+        if (!text) return text;
+
+        // Regular expression to match exprRef_ID patterns
+        const exprRefRegex = /exprRef_([a-zA-Z0-9_-]{21})/g;
+
+        // Replace each match with the result from the computer
+        return text.replace(exprRefRegex, (match, id) => {
+          try {
+            const result = computer.getBlockIdResult(id);
+            if (result && result.result) {
+              return String(result.result.value);
+            }
+          } catch (error) {
+            console.error(`Error getting result for block ${id}:`, error);
+          }
+          return match; // Return original if we can't get the result
+        });
+      };
+
+      // Apply the replacement to both fullDoc and variables
+      const processedFullDoc = replaceExprRefs(fullDoc);
+      const processedVariables = replaceExprRefs(variables);
 
       setContextItem(
         'notebook-context',
         [
           `# Notebook Content`,
-          `${fullDoc}`,
+          `${processedFullDoc}`,
           `------`,
           `# Variables available in this notebook`,
-          `${variables || 'No variables available yet'}`,
+          `${processedVariables || 'No variables available yet'}`,
         ].join('\n\n')
       );
 
       // Make sure all components have been updated with the new change.
       changeSubject.next(undefined);
-    }, [changeSubject, serializer, setContextItem]),
+    }, [changeSubject, computer, serializer, setContextItem]),
     0
   );
 
   useEffect(() => {
-    onChange(); // run once on mount
-    return () => {
-      deleteContextItem('notebook-context');
-    };
+    setTimeout(() => onChange(), 1000);
+
+    return () => deleteContextItem('notebook-context');
   }, [deleteContextItem, onChange]);
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);

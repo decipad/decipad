@@ -12,10 +12,18 @@ import { useNavigate } from 'react-router-dom';
 import { Result } from '@decipad/remote-computer';
 import { all } from '@decipad/generator-utils';
 import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';
+import { Glowing } from 'glowing';
+import 'glowing/dist/index.css';
 
 type UseToolCallsReturn = (args: {
-  toolCall: ToolCall<string, unknown>;
-}) => Promise<any | undefined>;
+  toolCall:
+    | ToolCall<'getData', { query: string; varName: string }>
+    | ToolCall<'saveData', { varName: string }>;
+}) => Promise<unknown | undefined>;
+
+const glowingColor = {
+  colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
+};
 
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
@@ -28,10 +36,15 @@ export const useToolCalls = (): UseToolCallsReturn => {
   return useCallback(
     async ({ toolCall }) => {
       console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
+      const main = document.querySelector('main');
 
       switch (toolCall.toolName) {
         case 'getData': {
           assert(controller != null);
+
+          const glow = new Glowing(main!, glowingColor);
+
+          glow.show();
 
           let integration = getNotebookIntegrationStore(notebookId).getState();
           const onStartPromise = integration.onStart(
@@ -39,11 +52,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
             computer,
             { type: 'datalake', query: toolCall.args.query },
             createFormulaEditor(computer)
-          );
-
-          console.log(
-            '🚀 ~ onToolCall ~ toolCall.args.query:',
-            toolCall.args.query
           );
 
           // get the updated type to "set"
@@ -90,6 +98,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
                       ${toolCall.args.query}
                       `;
 
+            glow.hide();
             return stringResult;
           } catch (error) {
             const result =
@@ -103,13 +112,16 @@ export const useToolCalls = (): UseToolCallsReturn => {
                 .map((line, index) => `${index + 1}: ${line}`)
                 .join('\n')}`;
 
-            console.log('🚀 ~ onToolCall ~ result:', result);
+            glow.hide();
             return result;
           }
         }
 
         case 'saveData': {
-          const { varName } = toolCall.args as { varName: string };
+          const glow = new Glowing(main!, glowingColor);
+          glow.show();
+
+          const { varName } = toolCall.args;
 
           if (!controller)
             return `An error occurred while saving data ${varName}`;
@@ -119,6 +131,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           integration.onCreate(controller, onBeforeCreate);
 
+          glow.hide();
           return `Data saved to \`${varName}\`!`;
         }
         default:

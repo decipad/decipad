@@ -7,7 +7,7 @@ import {
   EditorStylesContextValue,
   ExternalDataSourcesContextProvider,
 } from '@decipad/react-contexts';
-import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
+import { GlobalThemeStyles } from '@decipad/ui';
 import { useNotebookStateAndActions } from './hooks';
 import { useSetWorkspaceQuota } from './Editor.helpers';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
@@ -32,7 +32,7 @@ export interface EditorProps {
 const AppEditor: FC = () => {
   const actions = useNotebookStateAndActions();
 
-  const { isEmbed, notebookId } = useNotebookRoute();
+  const { notebookId } = useNotebookRoute();
   const controller = useNotebookWithIdState((s) => s.editor);
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
