@@ -27,6 +27,7 @@ export type EnhancedPromise<T> = typeof Promise & {
 export type AiContextItemKey =
   | 'data-mode'
   | 'notebook-context'
+  | 'variables'
   | 'selected-block-id'
   | 'selected-block';
 export type AiContextState = {

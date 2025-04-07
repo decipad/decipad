@@ -116,8 +116,8 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
 
   const onChange = useDebouncedCallback(
     useCallback(async () => {
-      const fullDoc = (await serializer?.getFullDoc())?.join('\n\n');
-      const variables = (await serializer?.getVariables())?.join('\n\n');
+      const fullDoc = (await serializer?.getFullDoc())?.join('\n\n').trim();
+      const variables = (await serializer?.getVariables())?.join('\n\n').trim();
 
       // Replace all exprRef_(id) occurrences with their results from the computer
       const replaceExprRefs = (
@@ -148,14 +148,17 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
 
       setContextItem(
         'notebook-context',
-        [
-          `# Notebook Content`,
-          `${processedFullDoc}`,
-          `------`,
-          `# Variables available in this notebook`,
-          `${processedVariables || 'No variables available yet'}`,
-        ].join('\n\n')
+        [`# Notebook Content`, `${processedFullDoc}`].join('\n\n')
       );
+
+      if (variables)
+        setContextItem(
+          'variables',
+          [
+            `# Variables available in this notebook`,
+            `${processedVariables}`,
+          ].join('\n\n')
+        );
 
       // Make sure all components have been updated with the new change.
       changeSubject.next(undefined);
@@ -166,7 +169,10 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   useEffect(() => {
     setTimeout(() => onChange(), 1000);
 
-    return () => deleteContextItem('notebook-context');
+    return () => {
+      deleteContextItem('notebook-context');
+      deleteContextItem('variables');
+    };
   }, [deleteContextItem, onChange]);
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);

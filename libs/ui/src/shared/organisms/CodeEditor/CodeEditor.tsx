@@ -191,7 +191,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
     onChange: handleCode,
     height: '100%',
     maxHeight: '100%',
-    minHeight: '420px',
+    minHeight: '200px',
     basicSetup: isE2E
       ? false
       : {

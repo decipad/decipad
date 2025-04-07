@@ -66,7 +66,7 @@ import { ChatPanel } from './chat/chat-panel';
 import { ToolbarContainer } from 'libs/ui/src/ui/toolbar-container';
 import { GlobalFilters } from '@decipad/editor';
 import { useNotebookTitleChange } from './Editor.helpers';
-import { ArrowBack2 } from 'libs/ui/src/icons';
+import { Deci } from 'libs/ui/src/icons';
 
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
@@ -143,9 +143,9 @@ const WithTopbar: FC = () => {
             <ToolbarContainer>
               <div
                 onClick={() => navigateBack()}
-                className="flex items-center gap-2 w-8 h-8 bg-slate-100 rounded p-1.5 hover:bg-slate-200 cursor-pointer mx-1.5"
+                className="flex items-center gap-2 w-8 h-8 bg-slate-100 rounded p-1 hover:bg-slate-200 cursor-pointer mx-1.5"
               >
-                <ArrowBack2 />
+                <Deci />
               </div>
               <input
                 type="text"
