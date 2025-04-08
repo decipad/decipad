@@ -18,7 +18,7 @@ import { User } from '@decipad/backendtypes';
 import { processToolCalls } from 'libs/ai-shared/src/utils';
 import {
   toolsRequiringConfirmation,
-  system,
+  systemPrompt,
   tools,
 } from 'libs/ai-shared/src/tools';
 import { enhanceResponseStream } from './enhanceResponseStream';
@@ -165,6 +165,11 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       ...toolsRequiringConfirmation,
     };
 
+    const [authUser] = await expectAuthenticated(event);
+    const workspaceId = `workspaces_${(
+      await getWorkspace(body.notebookId, authUser.user)
+    ).replaceAll('-', '_')}`;
+
     pipeDataStreamToResponse(
       enhanceResponseStream(responseStream, httpResponseMetadata),
       {
@@ -187,14 +192,12 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               // Tools that are automatically executed in the backend
               getSchema: async ({ tableNames }) => {
                 try {
-                  const [authUser] = await expectAuthenticated(event);
                   console.log('🚀 ~ execute: ~ getSchema:', tableNames);
+
                   const data = await getTableSchema(
                     tableNames,
                     body.notebookId,
-                    `workspaces_${(
-                      await getWorkspace(body.notebookId, authUser.user)
-                    ).replaceAll('-', '_')}`,
+                    workspaceId,
                     authUser.user
                   );
                   return data;
@@ -210,7 +213,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             model: provider(model),
             messages: processedMessages,
             tools: processedTools,
-            system,
+            system: systemPrompt(new Date(), workspaceId),
             seed: 42,
             onError: ({ error }) => {
               console.error(error);
