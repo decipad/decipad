@@ -42,11 +42,11 @@ const preparingCellForJSON = (type: string) => {
       return cell;
     }
     if (NUMERIC_TYPES_LOWERCASED.has(type)) {
-      const coherced = Number(cell);
-      if (Number.isNaN(coherced)) {
+      const coerced = Number(cell);
+      if (Number.isNaN(coerced)) {
         return cell;
       }
-      return coherced;
+      return coerced;
     }
     if (BOOLEAN_TYPES_LOWERCASED.has(type)) {
       return cell.toString().toLowerCase() === 'true';
