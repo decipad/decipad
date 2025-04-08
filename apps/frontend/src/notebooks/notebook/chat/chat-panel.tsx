@@ -23,7 +23,8 @@ import { ChatAIContext } from './chat-ai-context';
 import { Button } from 'libs/ui/src/ui/button';
 import { Card } from 'libs/ui/src/ui/card';
 import { Check, Pen } from 'lucide-react';
-import { cn } from '@decipad/ui';
+import { VoidBlock, cn } from '@decipad/ui';
+import { ToolCallConfirmation } from './chat-ai-tools';
 
 export function ChatPanel({
   className: _className,
@@ -263,34 +264,38 @@ export function ChatPanel({
         })}
       </ChatMessageArea>
 
-      <div className="flex flex-col gap-2 px-2 py-2 max-w-2xl mx-auto w-full">
-        <ChatInput
-          value={input}
-          onChange={(event) => {
-            setInput(event.target.value);
-          }}
-          onSubmit={handleSubmitMessage}
-          loading={pendingToolCallConfirmation || status === 'streaming'}
-          onStop={stop}
-        >
-          <ChatAIContext className="self-start mb-2 relative z-10 " />
-
-          <div className="flex w-full">
-            <div className="border rounded-full size-6 flex items-center justify-center mt-0.5">
-              <Pen className="size-3 text-muted-foreground" />
+      <VoidBlock dontPreventDefault>
+        <div className="flex flex-col gap-2 px-2 py-2 max-w-2xl mx-auto w-full">
+          <ChatInput
+            value={input}
+            onChange={(event) => {
+              setInput(event.target.value);
+            }}
+            onSubmit={handleSubmitMessage}
+            loading={pendingToolCallConfirmation || status !== 'ready'}
+            onStop={stop}
+          >
+            <div className="flex justify-between w-full mb-2">
+              <ChatAIContext className="self-start relative z-10" />
             </div>
 
-            <ChatInputTextArea placeholder="Type a message..." />
-          </div>
+            <div className="flex w-full items-start">
+              <div className="border rounded-full size-6 flex items-center justify-center mt-0.5">
+                <ToolCallConfirmation className="ml-auto relative z-10" />
+              </div>
 
-          <div className="flex gap-0 flex-row-reverse">
-            <ChatInputSubmit />
-            <Button variant="link" size="sm" onClick={handleClearChat}>
-              Clear
-            </Button>
-          </div>
-        </ChatInput>
-      </div>
+              <ChatInputTextArea placeholder="Type a message..." />
+            </div>
+
+            <div className="flex gap-0 flex-row-reverse">
+              <ChatInputSubmit />
+              <Button variant="link" size="sm" onClick={handleClearChat}>
+                Clear
+              </Button>
+            </div>
+          </ChatInput>
+        </div>
+      </VoidBlock>
     </div>
   );
 }

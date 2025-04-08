@@ -25,31 +25,39 @@ export const ChatAIContext: FC<ChatAIContextProps> = ({
   const entries = Array.from(aiContext.entries());
   return entries.length > 0 ? (
     <div className={cn('flex flex-wrap gap-2', className)} {...props}>
-      {entries.map(([key, value]) => (
-        <Pill
-          variant="secondary"
-          key={key}
-          title={value}
-          onClose={() => deleteContextItem(key)}
-        >
-          <TooltipProvider>
-            <Tooltip delayDuration={200}>
-              <TooltipTrigger>{key}</TooltipTrigger>
-              <TooltipContent className="mx-2">
-                <ScrollArea className="w-sm h-[300px] text-muted-foreground">
-                  <MarkdownContent
-                    className="w-sm"
-                    css={tooltipMarkdownStyles}
-                    id={key}
-                    content={value}
-                  />
-                  <ScrollBar orientation="vertical" />
-                </ScrollArea>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </Pill>
-      ))}
+      {entries.map(([key, value]) => {
+        let label: string = key;
+
+        if (key === 'tool') {
+          label = `Tool: ${value}`;
+        }
+
+        return (
+          <Pill
+            variant="secondary"
+            key={key}
+            title={value}
+            onClose={() => deleteContextItem(key)}
+          >
+            <TooltipProvider>
+              <Tooltip delayDuration={200}>
+                <TooltipTrigger>{label}</TooltipTrigger>
+                <TooltipContent className="mx-2">
+                  <ScrollArea className="w-sm h-[300px] text-muted-foreground">
+                    <MarkdownContent
+                      className="w-sm"
+                      css={tooltipMarkdownStyles}
+                      id={key}
+                      content={value}
+                    />
+                    <ScrollBar orientation="vertical" />
+                  </ScrollArea>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </Pill>
+        );
+      })}
     </div>
   ) : null;
 };

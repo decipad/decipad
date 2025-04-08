@@ -89,6 +89,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         DragHandle={<DragHandle element={element} dragSource={dragRef} />}
         ContextualActions={<ContextualActions element={element} />}
         data-testId="draggable-block"
+        data-element-id={element.id}
       >
         {children}
         <PortalledBlockAnnotations
