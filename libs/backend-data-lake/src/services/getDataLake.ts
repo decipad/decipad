@@ -10,7 +10,6 @@ import { findExtractSource } from '../extract-load/findExtractSource';
 import { airbyteClient } from '../extract-load/airByteClient';
 import { AirbyteSyncStatus } from '../extract-load/types';
 import { findConnection } from '../extract-load/findConnection';
-import { notFound } from '@hapi/boom';
 import { fakeFullDatalakeRecord } from '../routes/fakeFullDatalakeRecord';
 
 export type EnrichedDataLakeDataConnection = DataLakeDataConnection &
@@ -22,7 +21,7 @@ export type EnrichedDataLakeDataConnection = DataLakeDataConnection &
 const enrichConnection = async (
   workspaceId: string,
   connection: DataLakeDataConnection
-): Promise<EnrichedDataLakeDataConnection> => {
+): Promise<EnrichedDataLakeDataConnection | undefined> => {
   const sourceDef = getExtractSourceDef(connection.source);
   const extractSource = await findExtractSource(workspaceId, connection.source);
   const extractLoadConnection = await findConnection(
@@ -30,9 +29,7 @@ const enrichConnection = async (
     connection.source
   );
   if (!extractLoadConnection) {
-    throw notFound(
-      `Extract load connection not found for ${connection.source} in workspace ${workspaceId}`
-    );
+    return undefined;
   }
   const syncStatus = await airbyteClient().getSyncStatus(
     extractLoadConnection.connectionId
@@ -47,9 +44,14 @@ const enrichConnection = async (
 
 const enrichConnections = async (
   workspaceId: string,
-  connections: DataLakeDataConnection[]
+  basicConnections: DataLakeDataConnection[]
 ): Promise<EnrichedDataLakeDataConnection[]> => {
-  return Promise.all(connections.map((c) => enrichConnection(workspaceId, c)));
+  return Promise.all(
+    basicConnections.map((c) => enrichConnection(workspaceId, c))
+  ).then(
+    (connections) =>
+      connections.filter(Boolean) as EnrichedDataLakeDataConnection[]
+  );
 };
 
 export interface GetDataLakeOptions {
@@ -61,12 +63,15 @@ export const getEnrichedDataLake = async (
   lake: DatalakeRecord,
   { enrichConnections: enrichConnectionsOption = true }: GetDataLakeOptions = {}
 ) => {
+  const actualConnections = enrichConnectionsOption
+    ? await enrichConnections(workspaceId, lake.connections ?? [])
+    : lake.connections ?? [];
   return {
     state: lake.state,
-    connections: enrichConnectionsOption
-      ? await enrichConnections(workspaceId, lake.connections ?? [])
-      : lake.connections ?? [],
-    availableConnections: availableConnections({ exclude: lake.connections }),
+    connections: actualConnections,
+    availableConnections: availableConnections({
+      exclude: actualConnections,
+    }),
   };
 };
 
