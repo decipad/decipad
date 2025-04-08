@@ -51,8 +51,7 @@ import { Editor, Sidebar, Tabs, Topbar } from './LoadComponents';
 import { analytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import { NotebookLogs } from './NotebookLogs';
-import { Outlet } from 'react-router-dom';
-import { createSerializer } from '@decipad/notebook-tabs';
+import { Outlet, useLocation } from 'react-router-dom';
 
 // TODO: fix this import.
 import { AppWrapper, MainWrapper } from 'libs/ui/src/pages/NotebookPage/styles';
@@ -262,7 +261,7 @@ export const NotebookEditor: FC = () => {
  */
 export const Notebook: FC = memo(() => {
   const { notebookId, aliasId, isEmbed } = useNotebookRoute();
-  const { setWorkspacePlan } = useNotebookMetaData();
+  const { setWorkspacePlan, setSidebar, toggleSidebar } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
   const { data: session } = useSession();
 
@@ -288,6 +287,18 @@ export const Notebook: FC = memo(() => {
       workspaceId,
     });
   }, [session, notebookMetaData]);
+
+  useEffect(() => {
+    // close the sidebar when the notebook is loaded
+    setSidebar({ type: 'closed' });
+  }, [setSidebar]);
+
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    // when navigated inside of the notebook, toggle sidebar to formatting tab
+    toggleSidebar({ type: 'default-sidebar', selectedTab: 'format' });
+  }, [toggleSidebar, pathname]);
 
   const isReadOnly = useIsReadOnlyPermission();
 

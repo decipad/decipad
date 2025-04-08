@@ -308,8 +308,6 @@ export const FiltersButton = styled.button({
 const Relative = styled.div({
   position: 'relative',
   cursor: 'pointer',
-  // TODO: Workaround for weird positioning issue
-  marginTop: '-2px',
 });
 
 const IconWrapper = styled.div({

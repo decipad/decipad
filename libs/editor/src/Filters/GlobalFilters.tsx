@@ -96,8 +96,10 @@ const FiltersContainer = styled.div({
   width: '100%',
   gap: '12px',
   padding: '8px 12px',
+  marginBottom: '-12px',
 
   '&[data-mode="data-mode"]': {
     borderBottom: `1px solid ${cssVar('borderDefault')}`,
+    marginBottom: '0px',
   },
 });

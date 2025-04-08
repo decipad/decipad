@@ -69,7 +69,6 @@ interface MainWrapperProps {
 export const MainWrapper: React.FC<MainWrapperProps> = ({ children }) => {
   const baseClasses = [
     'relative min-h-0 h-full w-full flex justify-end gap-0',
-    `md:gap-2`,
     'print:p-0',
   ];
 
@@ -116,6 +115,7 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   display: 'flex',
   flexDirection: 'column',
   padding: '6px 12px 12px 12px',
+  marginTop: '12px',
 
   [tabletScreenQuery]: {
     width: '100%',
@@ -223,41 +223,32 @@ export const InEditorSidebar = styled.div({
 interface AsideWrapperProps {
   readonly sidebarComponent: SidebarComponent;
   readonly position?: 'left' | 'right';
-  readonly isDataDrawerOpen: boolean;
 }
 
 export const AsideWrapper = styled.aside<AsideWrapperProps>(
   hideOnPrint,
-  ({ position = 'right', sidebarComponent, isDataDrawerOpen }) => ({
+  ({ position = 'right', sidebarComponent }) => ({
     position: 'relative',
     display: 'flex',
     justifyContent: 'flex-end',
     overflowY: 'auto',
     flexShrink: 0,
-    width: `calc(${ComponentWidths[sidebarComponent.type].default} + 16px)`,
+    width: `calc(${ComponentWidths[sidebarComponent.type].default} + 12px)`,
     borderRadius: '16px',
     zIndex: 40,
     overflow: 'visible',
-    // this is needed to fix the left side bar for reader mode (hidden)
-    marginLeft: '-8px',
-    padding: '6px 16px 16px 0',
+    padding: '6px 12px 12px 0',
+    marginTop: '12px',
 
     '& > :first-child': {
       borderRadius: '8px',
       width: ComponentWidths[sidebarComponent.type].default,
-      height:
-        sidebarComponent.type === 'publishing'
-          ? undefined
-          : 'calc(100vh - 80px)',
+      height: sidebarComponent.type === 'publishing' ? undefined : '100%',
 
       [tabletScreenQuery]: {
         height:
           sidebarComponent.type === 'publishing'
             ? undefined
-            : isDataDrawerOpen
-            ? `max(calc(100vh - 80px - ${cssVar('dataDrawerHeight')}), ${
-                MIN_DATA_DRAWER_HEIGHT * 2
-              }px)`
             : 'calc(100vh - 80px)',
       },
     },
