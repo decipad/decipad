@@ -60,6 +60,9 @@ When a confirmation is not granted you should not proceed, but don't make a big 
 
 ## Calculations in Decipad Language
 All calculations should be done in Decipad Language (DeciLang).
+
+## Widgets
+Widgets are a way to display data in a notebook. When the user asks for adding a kpi, metric, or a number derived from a table you should use the appendMetric tool.
 `;
 
 // Tools
@@ -71,7 +74,7 @@ export const tools: Record<string, Tool> = {
       query: z
         .string()
         .describe(
-          'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.',
+          'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
         ),
       varName: z.string().describe('The name of the variable using Snake_Case'),
     }),
@@ -131,6 +134,27 @@ export const tools: Record<string, Tool> = {
     description: 'Changes the text of the selected block',
     parameters: z.object({
       text: z.string().describe('Plain text content.'),
+    }),
+  }),
+  appendMetric: tool({
+    description: 'Append a metric widget to show case a certain value',
+    parameters: z.object({
+      tableColumn: z
+        .string()
+        .describe(
+          'The name of the table and column to compare. In the form Table.Column'
+        ),
+      caption: z.string().describe('A caption for this metric'),
+      aggregation: z
+        .enum([
+          'number:sum',
+          'number:max',
+          'number:min',
+          'number:median',
+          'number:average',
+          'number:count-unique',
+        ])
+        .describe('The type of aggregation to display on the notebook'),
     }),
   }),
 };
