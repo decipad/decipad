@@ -28,9 +28,9 @@ export type AiContextItemKey =
   | 'data-mode'
   | 'notebook-context'
   | 'variables'
-  | 'selected-block-id'
   | 'selected-block'
   | 'tool';
+
 export type AiContextState = {
   aiContext: Map<AiContextItemKey, string>; // 'data-mode' -> SELECT...
 
@@ -83,7 +83,7 @@ export type AnnotationsState = {
   setAnnotations: (
     annotations: NonNullable<
       GetNotebookAnnotationsQuery['getAnnotationsByPadId']
-    >
+    >,
   ) => void;
 
   expandedBlockId: string | undefined;

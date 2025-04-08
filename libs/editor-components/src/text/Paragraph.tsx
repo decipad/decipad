@@ -69,19 +69,6 @@ export const Paragraph: PlateComponent = ({
     },
   );
 
-  // This is just really bad ant not scalable at all.
-  // After we demo the AI. This has to go.
-  // Along with half the app.
-  const setContextItem = useNotebookWithIdState((s) => s.setContextItem);
-  useEffect(() => {
-    if (!isSelected) {
-      return;
-    }
-
-    setContextItem('selected-block-id', element.id);
-    setContextItem('selected-block', getNodeString(element));
-  }, [isSelected]);
-
   const placeholder =
     readOnly || !showPlaceHolder ? undefined : <ParagraphPlaceholder />;
 
