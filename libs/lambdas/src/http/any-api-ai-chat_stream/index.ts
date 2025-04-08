@@ -192,10 +192,9 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   const data = await getTableSchema(
                     tableNames,
                     body.notebookId,
-                    `workspaces_${await getWorkspace(
-                      body.notebookId,
-                      authUser.user
-                    )}`,
+                    `workspaces_${(
+                      await getWorkspace(body.notebookId, authUser.user)
+                    ).replaceAll('-', '_')}`,
                     authUser.user
                   );
                   return data;

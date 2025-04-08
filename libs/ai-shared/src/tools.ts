@@ -1,6 +1,30 @@
 import { Tool, tool } from 'ai';
 import { z } from 'zod';
 
+// TODO: add these tables to the system prompt
+// accounting_bank_transactions
+// accounting_bank_transfers
+// accounting_contacts
+// accounting_invoices
+// accounting_payments
+// accounting_users
+// crm_campaigns
+// crm_companies
+// crm_contacts
+// crm_deals
+// crm_users
+// timetracking_clients
+// timetracking_estimates
+// timetracking_expense_categories
+// timetracking_expenses
+// timetracking_invoice_line_items
+// timetracking_invoices
+// timetracking_projects
+// timetracking_tasks
+// timetracking_time_entries
+// timetracking_user_project_assignments
+// timetracking_users
+
 export const system = `
 You are Deci, an AI assistant that can answer questions related to data and numbers.
 Today is ${new Date().toLocaleDateString('en-US', {
@@ -12,28 +36,11 @@ Today is ${new Date().toLocaleDateString('en-US', {
 When the user asks for data, you should use the getData tool.
 
 ## The following tables are available:
-accounting_bank_transactions
-accounting_bank_transfers
 accounting_contacts
 accounting_invoices
-accounting_payments
-accounting_users
-crm_campaigns
-crm_companies
-crm_contacts
-crm_deals
-crm_users
 timetracking_clients
-timetracking_estimate_line_items
-timetracking_estimates
-timetracking_expense_categories
-timetracking_expenses
-timetracking_invoice_line_items
-timetracking_invoices
 timetracking_projects
-timetracking_tasks
 timetracking_time_entries
-timetracking_user_project_assignments
 timetracking_users
 
 
