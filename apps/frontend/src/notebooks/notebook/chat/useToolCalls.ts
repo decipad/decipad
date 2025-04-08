@@ -19,13 +19,16 @@ import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_METRIC,
   ELEMENT_PLOT,
   ELEMENT_STRUCTURED_VARNAME,
+  FIRST_TAB_INDEX,
+  MetricElement,
   MyElement,
   PlotElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import { getNodeString, insertText, toDOMNode } from '@udecode/plate-common';
+import { getNodeString } from '@udecode/plate-common';
 
 type UseToolCallsReturn = (args: {
   // TODO: this should be consolidated big time.
@@ -43,7 +46,21 @@ type UseToolCallsReturn = (args: {
           chartType: 'line' | 'bar' | 'arc';
         }
       >
-    | ToolCall<'editSelectedText', { text: string }>;
+    | ToolCall<'editSelectedText', { text: string }>
+    | ToolCall<
+        'appendMetric',
+        {
+          tableColumn: string;
+          caption: string;
+          aggregation:
+            | 'number:sum'
+            | 'number:max'
+            | 'number:min'
+            | 'number:median'
+            | 'number:average'
+            | 'number:count-unique';
+        }
+      >;
 }) => Promise<unknown | undefined>;
 
 const glowingColor = {
@@ -299,6 +316,33 @@ export const useToolCalls = (): UseToolCallsReturn => {
           setTimeout(() => glowing.remove(), 1500);
 
           return 'Text changed';
+        }
+        case 'appendMetric': {
+          const blockId = computer.getVarBlockId(toolCall.args.tableColumn);
+          if (blockId == null) {
+            return 'This table column does not exist';
+          }
+
+          const metric: MetricElement = {
+            id: nanoid(),
+            type: ELEMENT_METRIC,
+            children: [{ text: '' }],
+
+            aggregation: toolCall.args.aggregation,
+            blockId,
+
+            caption: toolCall.args.caption,
+            comparisonBlockId: '',
+            comparisonDescription: '',
+          };
+
+          controller?.apply({
+            type: 'insert_node',
+            path: [FIRST_TAB_INDEX, 0],
+            node: metric,
+          });
+
+          return 'Metric appended';
         }
         default:
           return undefined;

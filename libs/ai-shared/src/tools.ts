@@ -108,7 +108,7 @@ export const tools: Record<string, Tool> = {
       code: z
         .string()
         .describe(
-          'The decilang code to create a calculation. Don\'t include the varName or "=" sign, just the code.'
+          'The decilang code to create a calculation. Don\'t include the varName or "=" sign, just the code.',
         ),
     }),
   }),
@@ -131,6 +131,27 @@ export const tools: Record<string, Tool> = {
     description: 'Changes the text of the selected block',
     parameters: z.object({
       text: z.string().describe('Plain text content.'),
+    }),
+  }),
+  appendMetric: tool({
+    description: 'Append a metric widget to show case a certain value',
+    parameters: z.object({
+      tableColumn: z
+        .string()
+        .describe(
+          'The name of the table and column to compare. In the form Table.Column',
+        ),
+      caption: z.string().describe('A caption for this metric'),
+      aggregation: z
+        .enum([
+          'number:sum',
+          'number:max',
+          'number:min',
+          'number:median',
+          'number:average',
+          'number:count-unique',
+        ])
+        .describe('The type of aggregation to display on the notebook'),
     }),
   }),
 };
