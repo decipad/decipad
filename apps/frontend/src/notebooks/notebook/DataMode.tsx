@@ -18,6 +18,7 @@ import {
   Button,
   CodeResult,
   CodeVariableDefinition,
+  ConditionalResult,
   cssVar,
   EditorBlock,
   InputField,
@@ -333,7 +334,14 @@ const SetStartedIntegration: FC = () => {
           }
           isEditing
         /> */}
-        {result.result.type.kind === 'table' ? (
+
+        <ConditionalResult
+          kind={
+            (result.result.type as { rowCount: number }).rowCount
+              ? 'table'
+              : 'pending'
+          }
+        >
           <div className="flex flex-row" contentEditable={false}>
             <ConnectionTable
               type="allow-changes"
@@ -366,9 +374,10 @@ const SetStartedIntegration: FC = () => {
               <Add width={16} />
             </Button>
           </div>
-        ) : (
+        </ConditionalResult>
+        {/* ) : (
           <CodeResult {...result.result} />
-        )}
+        )} */}
       </div>
     );
   }
