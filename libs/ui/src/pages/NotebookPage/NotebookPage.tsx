@@ -107,7 +107,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
       <SidebarExtra
         showSidebar={showSidebar}
         sidebarComponent={sidebarComponent}
-        isDataDrawerOpen={isDataDrawerOpen}
       >
         {sidebar}
       </SidebarExtra>
@@ -118,16 +117,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
 export const SidebarExtra: FC<{
   showSidebar: boolean;
   sidebarComponent: SidebarComponent;
-  isDataDrawerOpen: boolean;
   children: ReactNode;
   position?: 'left' | 'right';
-}> = ({
-  showSidebar,
-  sidebarComponent,
-  children,
-  position = 'right',
-  isDataDrawerOpen,
-}) => {
+}> = ({ showSidebar, sidebarComponent, children, position = 'right' }) => {
   if (!showSidebar) {
     return null;
   }
@@ -137,11 +129,7 @@ export const SidebarExtra: FC<{
   }
 
   return (
-    <S.AsideWrapper
-      sidebarComponent={sidebarComponent}
-      position={position}
-      isDataDrawerOpen={isDataDrawerOpen}
-    >
+    <S.AsideWrapper sidebarComponent={sidebarComponent} position={position}>
       {children}
     </S.AsideWrapper>
   );
