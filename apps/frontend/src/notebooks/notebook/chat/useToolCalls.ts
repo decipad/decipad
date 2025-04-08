@@ -53,7 +53,7 @@ const glowingColor = {
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
   const [controller, aiContext] = useNotebookWithIdState(
-    (s) => [s.controller, s.aiContext] as const
+    (s) => [s.controller, s.aiContext] as const,
   );
   const { notebookId } = useNotebookRoute();
   const onBeforeCreate = useOnBeforeCreateIntegration();
@@ -78,7 +78,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
             notebookId,
             computer,
             { type: 'datalake', query: toolCall.args.query },
-            createFormulaEditor(computer)
+            createFormulaEditor(computer),
           );
 
           // get the updated type to "set"
@@ -95,7 +95,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
             await timeout(500);
             const result = computer.getBlockIdResult$.get(
-              integration.id
+              integration.id,
             )?.result;
 
             assert(result != null, 'Result is not set');
@@ -103,7 +103,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
             const tableResult = result as Result.Result<'table'>;
 
             const values = await Promise.all(
-              tableResult.value.map((v) => all(v(0, 3)))
+              tableResult.value.map((v) => all(v(0, 3))),
             );
 
             const value = values.map((v) => v.join(', ')).join('\n');
@@ -132,7 +132,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
               `Error fix the query and call the tool again. Use valid BigQuery SQL syntax. \n` +
               `Error: ${String(error).replace(
                 /\[(\d+):(\d+)\]/g,
-                (_, p1, p2) => `[${Number(p1) - 21}:${p2}]` // TODO: remove the hardcoded WITH offset. get it from the datalake query builder
+                (_, p1, p2) => `[${Number(p1) - 21}:${p2}]`, // TODO: remove the hardcoded WITH offset. get it from the datalake query builder
               )} \n\n` +
               `Query used:\n\n${toolCall.args.query
                 .split('\n')
@@ -167,7 +167,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const tree = deserializeMd(
             editor,
-            toolCall.args.markdownText
+            toolCall.args.markdownText,
           ) as MyElement[];
 
           if (!Array.isArray(tree)) {
@@ -182,15 +182,15 @@ export const useToolCalls = (): UseToolCallsReturn => {
               mappedElements.forEach((e) => {
                 const glowing = new Glowing(
                   document.querySelector(`[data-element-id="${e.id}"]`)!,
-                  glowingColor
+                  glowingColor,
                 );
                 glowing.show();
                 setTimeout(() => glowing.remove(), 1500);
               }),
-            3000
+            3000,
           );
 
-          return JSON.stringify(mappedElements);
+          return 'Text appended';
         }
         case 'appendCalculation': {
           // TODO: might not always be this editor.
@@ -217,12 +217,12 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const glowing = new Glowing(
             document.querySelector(`[data-element-id="${codeLine.id}"]`)!,
-            glowingColor
+            glowingColor,
           );
           glowing.show();
           setTimeout(() => glowing.remove(), 1500);
 
-          return JSON.stringify(codeLine);
+          return 'Calculations appended';
         }
         case 'appendChart': {
           const plotElement: PlotElement = {
@@ -255,12 +255,12 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const glowing = new Glowing(
             document.querySelector(`[data-element-id="${plotElement.id}"]`)!,
-            glowingColor
+            glowingColor,
           );
           glowing.show();
           setTimeout(() => glowing.remove(), 1000);
 
-          return JSON.stringify(plotElement);
+          return 'Chart appended';
         }
         case 'editSelectedText': {
           const id = aiContext.get('selected-block-id');
@@ -293,17 +293,17 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const glowing = new Glowing(
             document.querySelector(`[data-element-id="${id}"]`)!,
-            glowingColor
+            glowingColor,
           );
           glowing.show();
           setTimeout(() => glowing.remove(), 1500);
 
-          return toolCall.args.text;
+          return 'Text changed';
         }
         default:
           return undefined;
       }
     },
-    [computer, controller, navigate, notebookId, onBeforeCreate, aiContext]
+    [computer, controller, navigate, notebookId, onBeforeCreate, aiContext],
   );
 };
