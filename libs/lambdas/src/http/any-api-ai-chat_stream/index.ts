@@ -1,12 +1,11 @@
 /* eslint-disable camelcase */
 import { Message } from '@ai-sdk/ui-utils';
 import { ResponseStream, streamifyResponse } from 'lambda-stream';
-import { streamText } from 'ai';
+import { pipeDataStreamToResponse, streamText } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createDeepInfra } from '@ai-sdk/deepinfra';
 import { createVertex } from '@ai-sdk/google-vertex';
 import { getDefined } from '@decipad/utils';
-import { enhanceResponseStream } from './enhanceResponseStream';
 import { badRequest, boomify, notFound } from '@hapi/boom';
 import { HttpResponseStream } from './HttpResponseStream';
 import { expectAuthenticated } from '@decipad/services/authentication';
@@ -22,6 +21,7 @@ import {
   system,
   tools,
 } from 'libs/ai-shared/src/tools';
+import { enhanceResponseStream } from './enhanceResponseStream';
 
 const providers = {
   openai: () =>
@@ -164,72 +164,63 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       ...tools,
       ...toolsRequiringConfirmation,
     };
-    const [processedMessages, processedTools] = await processToolCalls(
+
+    pipeDataStreamToResponse(
+      enhanceResponseStream(responseStream, httpResponseMetadata),
       {
-        messages,
-        dataStream: {
-          // TODO use pipeDataStreamToResponse instead see: https://sdk.vercel.ai/docs/reference/ai-sdk-ui/pipe-data-stream-to-response#example
-          writeData: (data: any) => {
-            console.log('🚀 ~ dataStream writeData:', data);
-          },
-          writeMessageAnnotation: (data: any) => {
-            console.log('🚀 ~ dataStream writeMessageAnnotation:', data);
-          },
-          writeSource: (data: any) => {
-            console.log('🚀 ~ dataStream writeSource:', data);
-          },
-          merge: () => {},
-          onError: (error) => {
-            console.error(error);
-            replyWithError(responseStream, error as Error);
-            return 'Error';
-          },
-          write: () => {},
-        },
-        tools: allTools,
-      },
-      {
-        // Tools that require confirmation
-        confirmSaveData: async ({ varName }) =>
-          `You may now safely call saveData with varName=${varName}`,
-      },
-      {
-        // Tools that are automatically executed in the backend
-        getSchema: async ({ tableNames }) => {
-          try {
-            const [authUser] = await expectAuthenticated(event);
-            console.log('🚀 ~ execute: ~ getSchema:', tableNames);
-            const data = await getTableSchema(
-              tableNames,
-              body.notebookId,
-              'workspaces_' +
-                (await getWorkspace(body.notebookId, authUser.user)),
-              authUser.user
-            );
-            return data;
-          } catch (error) {
-            console.error('Error in getSchema:', error);
-            return 'Error in getSchema: ' + error;
-          }
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        execute: async (dataStream) => {
+          const [processedMessages, processedTools] = await processToolCalls(
+            {
+              messages,
+              dataStream,
+              tools: allTools,
+            },
+            {
+              // Tools that require confirmation
+              confirmSaveData: async ({ varName }) =>
+                `You may now safely call saveData with varName=${varName}`,
+            },
+            {
+              // Tools that are automatically executed in the backend
+              getSchema: async ({ tableNames }) => {
+                try {
+                  const [authUser] = await expectAuthenticated(event);
+                  console.log('🚀 ~ execute: ~ getSchema:', tableNames);
+                  const data = await getTableSchema(
+                    tableNames,
+                    body.notebookId,
+                    `workspaces_${await getWorkspace(
+                      body.notebookId,
+                      authUser.user
+                    )}`,
+                    authUser.user
+                  );
+                  return data;
+                } catch (error) {
+                  console.error('Error in getSchema:', error);
+                  return `Error in getSchema: ${error}`;
+                }
+              },
+            }
+          );
+          const result = streamText({
+            model: provider(model),
+            messages: processedMessages,
+            tools: processedTools,
+            system,
+            seed: 42,
+            onError: ({ error }) => {
+              console.error(error);
+              replyWithError(responseStream, error as Error);
+            },
+          });
+
+          result.mergeIntoDataStream(dataStream);
         },
       }
-    );
-
-    const result = streamText({
-      model: provider(model),
-      messages: processedMessages,
-      tools: processedTools,
-      system,
-      seed: 42,
-      onError: ({ error }) => {
-        console.error(error);
-        replyWithError(responseStream, error as Error);
-      },
-    });
-
-    // pipe result to response stream
-    result.pipeDataStreamToResponse(
-      enhanceResponseStream(responseStream, httpResponseMetadata)
     );
   } catch (error) {
     console.error(error);
