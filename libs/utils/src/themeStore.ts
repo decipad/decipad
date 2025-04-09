@@ -35,6 +35,6 @@ interface ThemeStore {
 }
 
 export const themeStore = create<ThemeStore>((set) => ({
-  theme: defaultTheme(),
+  theme: false, // defaultTheme(),
   setTheme: (isDarkTheme: boolean) => set({ theme: isDarkTheme }),
 }));

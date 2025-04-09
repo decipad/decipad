@@ -14,7 +14,7 @@ type ThemeProviderState = {
 };
 
 const initialState: ThemeProviderState = {
-  theme: 'system',
+  theme: 'light',
   setTheme: () => null,
 };
 
@@ -48,11 +48,18 @@ export function ThemeProvider({
     root.classList.add(theme);
   }, [theme]);
 
+  // const value = {
+  //   theme,
+  //   setTheme: (_theme: Theme) => {
+  //     localStorage.setItem(storageKey, _theme);
+  //     setTheme(_theme);
+  //   },
+  // };
+
   const value = {
-    theme,
+    theme: 'light' as Theme,
     setTheme: (_theme: Theme) => {
-      localStorage.setItem(storageKey, _theme);
-      setTheme(_theme);
+      console.info('theme switcher is disabled', _theme);
     },
   };
 

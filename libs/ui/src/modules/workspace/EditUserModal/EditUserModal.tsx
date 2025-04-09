@@ -94,13 +94,13 @@ export const EditUserModal: React.FC = () => {
           </p>
         </div>
 
-        <div>
+        {/* <div>
           <h3 css={inputLabel}>Color theme</h3>
 
           <p css={colorSwitchContainerStyle}>
             <ColorThemeSwitch />
           </p>
-        </div>
+        </div> */}
 
         <div css={createWorkspaceButtonStyle}>
           <Button
