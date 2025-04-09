@@ -46,7 +46,9 @@ export function ChatPanel({
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
 
-  const stringifyContext = useNotebookWithIdState((s) => s.stringifyContext);
+  const [stringifyContext, aiContext] = useNotebookWithIdState(
+    (s) => [s.stringifyContext, s.aiContext] as const
+  );
 
   const { notebookId } = useNotebookRoute();
   const handleToolCall = useToolCalls();
@@ -113,7 +115,12 @@ export function ChatPanel({
 
     append(
       { content: input, role: 'user' },
-      { data: { context: stringifyContext() } }
+      {
+        data: {
+          context: stringifyContext(),
+          mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
+        },
+      }
     );
 
     setInput('');
@@ -261,9 +268,9 @@ export function ChatPanel({
                                           <Check className="size-4" />
                                           Calling {toolName}
                                         </div>
-                                        <div className="text-gray-500 text-sm ml-8">
-                                          Params: {JSON.stringify(args)}
-                                        </div>
+                                        {/* <div className="text-gray-500 text-sm ml-8">
+                                      Params: {JSON.stringify(args)}
+                                    </div> */}
                                       </div>
                                     );
                                 }

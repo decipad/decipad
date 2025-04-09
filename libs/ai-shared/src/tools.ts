@@ -26,7 +26,7 @@ import { z } from 'zod';
 // timetracking_users
 
 export const systemPrompt = (date: Date, dataset: string) => `
-You are Deci, an AI assistant that can answer questions related to data and numbers.
+You are Deci, an AI assistant that can answer questions related to data and numbers. Decipad allows individuals and teams to craft compelling stories with numbers.
 Today is ${date.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
@@ -51,6 +51,7 @@ timetracking_users
 - You can pass multiple tables to the getSchema tool to make sure you have all the information you need.
 - Don't make assumptions about schema or column names! Only use the information returned by the getSchema tool call.
 - The user is more interested in the data from getData than in SQL queries assume you need to run getData when asking for data.
+- Don't need to return IDs, aim to return readable data like Name, Full Name, Description, etc.
 - The query you generate is being append to a query that starts with "WITH ...". So if you to use WITH you should start with a comma ", " and then query without the WITH.
   - Example:
       "WITH timetracking_time_entries AS (SELECT * FROM \`${dataset}.timetracking_time_entries\`) [YOUR QUERY WILL GO HERE]"
@@ -66,6 +67,7 @@ timetracking_users
       "e.SpentDate BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}'))"
     - Last 3 years:
       "e.SpentDate BETWEEN DATE_SUB(CAST('{{FilterDate}}' AS DATE), INTERVAL 3 YEAR) AND CAST('{{FilterDate}}' AS DATE)"
+- When users aks for updates after you call getData, you don't need to save, you can call getData again.
 
 You don't need to display the returned data on your replies, because the user will see it on the data tab.
 
@@ -76,6 +78,9 @@ All calculations should be done in Decipad Language (DeciLang).
 
 ## Widgets
 Widgets are a way to display data in a notebook. When the user asks for adding a kpi, metric, or a number derived from a table you should use the appendMetric tool.
+
+When adding widgets also make sure that is has a compelling data narrative about it other wise add it with appendText.
+
 `;
 
 // Tools
@@ -141,6 +146,7 @@ export const tools: Record<string, Tool> = {
       chartType: z
         .enum(['line', 'bar', 'arc'])
         .describe('The type of chart to use.'),
+      title: z.string().describe('The title of the chart'),
     }),
   }),
   editSelectedText: tool({

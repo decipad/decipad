@@ -18,6 +18,8 @@ import {
   Edit,
   Database,
   Sparkles,
+  Save,
+  LineChart,
 } from 'lucide-react';
 import { ComponentPropsWithoutRef, useEffect, useState } from 'react';
 
@@ -27,8 +29,8 @@ export const ToolCallConfirmation = ({
 }: ComponentPropsWithoutRef<'button'>) => {
   const [tool, setTool] = useState<string>(''); // TODO add type safety
 
-  const [deleteContextItem, setContextItem] = useNotebookWithIdState(
-    (s) => [s.deleteContextItem, s.setContextItem] as const
+  const [aiContext, deleteContextItem, setContextItem] = useNotebookWithIdState(
+    (s) => [s.aiContext, s.deleteContextItem, s.setContextItem] as const
   );
 
   useEffect(() => {
@@ -42,6 +44,8 @@ export const ToolCallConfirmation = ({
     switch (tool) {
       case 'appendText':
         return <FileText className="size-3" />;
+      case 'appendMetric':
+        return <LineChart className="size-3" />;
       case 'appendCalculation':
         return <Calculator className="size-3" />;
       case 'appendChart':
@@ -50,12 +54,35 @@ export const ToolCallConfirmation = ({
         return <Edit className="size-3" />;
       case 'getData':
         return <Database className="size-3" />;
+      case 'saveData':
+        return <Save className="size-3" />;
       case 'getSchema':
         return <Table className="size-3" />;
+      case 'auto':
+        return <Sparkles className="size-3" />;
       default:
         return <Wrench className="size-3" />;
     }
   };
+
+  const dataModeTools = (
+    <>
+      <DropdownMenuSeparator />
+      <DropdownMenuLabel>Data</DropdownMenuLabel>
+      <DropdownMenuItem onClick={() => setTool('getData')}>
+        <Database className="mr-2 h-4 w-4" />
+        Get data from a table
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => setTool('saveData')}>
+        <Save className="mr-2 h-4 w-4" />
+        Save data
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => setTool('getSchema')}>
+        <Table className="mr-2 h-4 w-4" />
+        Get tables schema
+      </DropdownMenuItem>
+    </>
+  );
 
   return (
     <DropdownMenu>
@@ -70,36 +97,40 @@ export const ToolCallConfirmation = ({
       </DropdownMenuTrigger>
       <DropdownMenuContent className="mx-4">
         <DropdownMenuLabel>AI Tools Available</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel>Notebook</DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => setTool('appendText')}>
-          <FileText className="mr-2 h-4 w-4" />
-          Append text
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTool('appendCalculation')}>
-          <Calculator className="mr-2 h-4 w-4" />
-          Append a calculation
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTool('appendChart')}>
-          <BarChart3 className="mr-2 h-4 w-4" />
-          Append a chart
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTool('editSelectedText')}>
-          <Edit className="mr-2 h-4 w-4" />
-          Edit the selected text
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel>Data</DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => setTool('getData')}>
-          <Database className="mr-2 h-4 w-4" />
-          Get data from a table
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTool('getSchema')}>
-          <Table className="mr-2 h-4 w-4" />
-          Get tables schema
-        </DropdownMenuItem>
+        {aiContext.has('notebook-context') && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Notebook</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => setTool('appendText')}>
+              <FileText className="mr-2 h-4 w-4" />
+              Add text narrative
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setTool('appendCalculation')}>
+              <Calculator className="mr-2 h-4 w-4" />
+              Add a calculation
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setTool('appendChart')}>
+              <BarChart3 className="mr-2 h-4 w-4" />
+              Add a chart
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setTool('appendMetric')}>
+              <LineChart className="mr-2 h-4 w-4" />
+              Add a metric
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setTool('editSelectedText')}>
+              <Edit className="mr-2 h-4 w-4" />
+              Edit the selected text
+            </DropdownMenuItem>
+
+            {dataModeTools}
+          </>
+        )}
+
+        {aiContext.has('data-mode') && dataModeTools}
+
         <DropdownMenuLabel>Auto</DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => setTool('')}>
+
+        <DropdownMenuItem onClick={() => setTool('auto')}>
           <Sparkles className="mr-2 h-4 w-4" />
           Automatic tool selection
         </DropdownMenuItem>

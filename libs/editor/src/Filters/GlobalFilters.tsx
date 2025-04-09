@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 
 import { cssVar } from '@decipad/ui';
 import { TimePeriod } from './TimePeriod';
-import { useHasBlock } from '@decipad/editor-hooks';
+// import { useHasBlock } from '@decipad/editor-hooks';
 import { notebooks } from '@decipad/routing';
 import {
   DEFAULT_INTERVAL,
@@ -51,7 +51,8 @@ export const GlobalFilters = () => {
     [navigate, query]
   );
 
-  const hasBlock = useHasBlock('integration-block');
+  // const hasBlock = useHasBlock('integration-block');
+  const hasBlock = true;
 
   // Hide filters if there is no integration block
   if (!hasBlock) return null;

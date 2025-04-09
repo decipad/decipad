@@ -59,6 +59,7 @@ type RequestBody = {
   notebookId: string;
   data?: {
     context?: string;
+    mode?: 'notebook' | 'data-mode';
   };
 };
 
@@ -124,6 +125,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       notebookId: '',
       data: {
         context: '',
+        mode: 'notebook',
       },
     };
 
@@ -160,10 +162,18 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
     const provider = providerConstructor();
 
-    const allTools = {
-      ...tools,
-      ...toolsRequiringConfirmation,
+    // Define data-related tools
+    const dataRelatedTools = {
+      getData: tools.getData,
+      saveData: tools.saveData,
+      getSchema: tools.getSchema,
     };
+
+    // Select tools based on mode
+    const selectedTools =
+      body.data?.mode === 'data-mode'
+        ? { ...dataRelatedTools, ...toolsRequiringConfirmation }
+        : { ...tools, ...toolsRequiringConfirmation };
 
     const [authUser] = await expectAuthenticated(event);
     const workspaceId = `workspaces_${(
@@ -181,7 +191,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             {
               messages,
               dataStream,
-              tools: allTools,
+              tools: selectedTools,
             },
             {
               // Tools that require confirmation
@@ -209,11 +219,17 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             }
           );
 
+<<<<<<< HEAD
+=======
+          const system = systemPrompt(new Date(), workspaceId);
+          console.log('🚀 ~ execute: ~ system:', system);
+
+>>>>>>> fa473059c (feat(ai): update tools list)
           const result = streamText({
             model: provider(model),
             messages: processedMessages,
             tools: processedTools,
-            system: systemPrompt(new Date(), workspaceId),
+            system,
             seed: 42,
             onError: ({ error }) => {
               console.error(error);
