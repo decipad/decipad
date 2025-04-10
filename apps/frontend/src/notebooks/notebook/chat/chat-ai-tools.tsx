@@ -17,8 +17,6 @@ import {
   BarChart3,
   Edit,
   Database,
-  Trash2,
-  Sparkle,
   Sparkles,
 } from 'lucide-react';
 import { ComponentPropsWithoutRef, useEffect, useState } from 'react';

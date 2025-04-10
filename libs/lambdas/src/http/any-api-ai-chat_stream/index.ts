@@ -205,6 +205,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               },
             }
           );
+
           const result = streamText({
             model: provider(model),
             messages: processedMessages,
