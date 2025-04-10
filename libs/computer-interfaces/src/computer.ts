@@ -23,6 +23,7 @@ import type {
 import type { Importer, ImportOptions } from '@decipad/compute-backend-js';
 import type { ListenerHelper } from '@decipad/listener-helper';
 import type { PromiseOrType } from '@decipad/utils';
+import { ComputeErrors } from 'libs/compute-backend-js/src/wasm/compute_backend';
 
 export type ComputerImportExternalDataOptions = {
   name: string;
@@ -43,17 +44,25 @@ export type ComputerImportExternalDataOptions = {
   };
 };
 
-export type ImportedExternalDataResult = {
-  id: string;
-  columnNamesToId: Record<string, string>;
-  rowCount?: number;
-};
+export type ImportedExternalDataResult =
+  | {
+      type: 'ok';
+      data: {
+        id: string;
+        columnNamesToId: Record<string, string>;
+        rowCount?: number;
+      };
+    }
+  | {
+      type: 'error';
+      error: Error;
+    };
 
 export interface Computer {
   // --------------- results --------------//
   readonly results: NotebookResultStream;
   getBlockIdResult(
-    blockId: string
+    blockId: string,
   ): Readonly<IdentifiedError | IdentifiedResult> | undefined;
   expressionResult(_expression: AST.Expression): Promise<Result.Result>;
 
@@ -64,7 +73,7 @@ export interface Computer {
   getAvailableIdentifier(
     prefix: string,
     start?: number,
-    attemptNumberless?: boolean
+    attemptNumberless?: boolean,
   ): string;
   getParseableTypeInBlock$: ListenerHelper<
     [blockId: string],
@@ -85,7 +94,7 @@ export interface Computer {
 
   // ------------ external import ---------//
   importExternalData(
-    options: ComputerImportExternalDataOptions
+    options: ComputerImportExternalDataOptions,
   ): Promise<ImportedExternalDataResult>;
   releaseExternalData(id: string): Promise<void>;
 
@@ -113,7 +122,7 @@ export interface Computer {
   // --- symbols
   getSetOfNamesDefined$: ListenerHelper<[], Set<string>>;
   getNamesDefined(
-    inBlockId?: string
+    inBlockId?: string,
   ): Promise<AutocompleteNameWithSerializedType[]>;
   getNamesDefined$: ListenerHelper<
     [inBlockId?: string | undefined],
@@ -150,7 +159,7 @@ export interface Computer {
 
   // immediate compute
   computeDeltaRequest(
-    req: ComputeDeltaRequest
+    req: ComputeDeltaRequest,
   ): Promise<NotebookResults | null>;
 
   getUnitFromText(text: string): Promise<Unit[] | null>;
