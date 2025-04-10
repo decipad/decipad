@@ -22,7 +22,7 @@ impl Import for MySql {
         let cols = serde_json::from_slice::<IndexMap<String, Vec<serde_json::Value>>>(from)
             .map_err(|e| {
                 log!("failed to parse json - {e:?}");
-                ComputeErrors::InferError
+                ComputeErrors::JsonError
             })?;
 
         Ok(cols

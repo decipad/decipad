@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 
 use crate::{
-    log,
     types::types::{DeciResult, DeciType},
     ComputeBackend, ComputeErrors,
 };
@@ -115,11 +114,8 @@ impl ComputeBackend {
         data: &[u8],
         importer: Importer,
         options: ImportOptions,
-    ) -> ColumnsWithSize {
-        let result = importer.import(data, &options).unwrap_or_else(|err| {
-            log!("error importing {importer:?} - {err:?}");
-            unreachable!("FIXME: error handling");
-        });
+    ) -> Result<ColumnsWithSize, ComputeErrors> {
+        let result = importer.import(data, &options)?;
 
         let row_count = if result.is_empty() {
             None
@@ -147,10 +143,10 @@ impl ComputeBackend {
             }
         });
 
-        ColumnsWithSize {
+        Ok(ColumnsWithSize {
             row_count,
             columns: column_refs.collect(),
-        }
+        })
     }
 
     pub fn release_external_data(&mut self, id: String) {

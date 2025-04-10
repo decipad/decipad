@@ -15,6 +15,7 @@ import {
   ColumnsWithSize,
   Importer,
   ImportOptions,
+  ComputeErrors,
 } from './wasm/compute_backend';
 import {
   serializeResult,
@@ -57,7 +58,7 @@ class TestComputeBackend implements ComputeBackend {
   import_external_data_from_u8_arr(
     _data: Uint8Array,
     _importer: Importer,
-    _options: ImportOptions
+    _options: ImportOptions,
   ): ColumnsWithSize {
     return {
       free() {},
@@ -89,7 +90,7 @@ let computeBackendSingleton = new ComputeBackendSingleton();
  * only use this method for setting a dummy compute backend.
  */
 export const SET_COMPUTE_BACKEND_FOR_TESTS = (
-  testComputeBackend: any = new TestComputeBackendSingleton()
+  testComputeBackend: any = new TestComputeBackendSingleton(),
 ) => {
   computeBackendSingleton = testComputeBackend;
 };
@@ -150,4 +151,13 @@ export const dateSpecificityFromWasm = (date: DateSpecificity): Specificity => {
     default:
       return date;
   }
+};
+
+export const RustErrorToString: Record<ComputeErrors, string> = {
+  [ComputeErrors.IncorrectType]: 'An incorrect type was provided',
+  [ComputeErrors.UnknownId]:
+    'Unknown ID, this table/column is potentially undefined',
+  [ComputeErrors.InferError]:
+    'An error occured whilst trying to infer the type',
+  [ComputeErrors.JsonError]: 'There was an error processing the query data.',
 };

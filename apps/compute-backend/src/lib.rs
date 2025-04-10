@@ -48,6 +48,7 @@ pub enum ComputeErrors {
     IncorrectType,
     UnknownId,
     InferError,
+    JsonError,
 }
 
 #[wasm_bindgen]
