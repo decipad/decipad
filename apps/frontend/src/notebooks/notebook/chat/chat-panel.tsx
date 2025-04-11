@@ -77,7 +77,7 @@ export function ChatPanel({
     setMessages,
     addToolResult,
   } = useChat({
-    api: `${apiRouteURL}?provider=openai&model=gpt-4o`,
+    api: `${apiRouteURL}?provider=groq&model=meta-llama/llama-4-maverick-17b-128e-instruct`,
     fetch: (url, options) => {
       return fetch(url, {
         ...options,

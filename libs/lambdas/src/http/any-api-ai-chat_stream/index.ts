@@ -5,6 +5,7 @@ import { pipeDataStreamToResponse, streamText } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createDeepInfra } from '@ai-sdk/deepinfra';
 import { createVertex } from '@ai-sdk/google-vertex';
+import { createGroq } from '@ai-sdk/groq';
 import { getDefined } from '@decipad/utils';
 import { badRequest, boomify, notFound } from '@hapi/boom';
 import { HttpResponseStream } from './HttpResponseStream';
@@ -36,6 +37,13 @@ const providers = {
       apiKey: getDefined(
         process.env.DEEPINFRA_API_KEY,
         'DEEPINFRA_API_KEY is not defined'
+      ),
+    }),
+  groq: () =>
+    createGroq({
+      apiKey: getDefined(
+        process.env.GROQ_API_KEY,
+        'GROQ_API_KEY is not defined'
       ),
     }),
   googleVertex: () =>
