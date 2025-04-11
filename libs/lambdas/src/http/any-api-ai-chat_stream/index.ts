@@ -18,7 +18,7 @@ import { User } from '@decipad/backendtypes';
 import { processToolCalls } from 'libs/ai-shared/src/utils';
 import {
   toolsRequiringConfirmation,
-  system,
+  systemPrompt,
   tools,
 } from 'libs/ai-shared/src/tools';
 import { enhanceResponseStream } from './enhanceResponseStream';
@@ -59,6 +59,7 @@ type RequestBody = {
   notebookId: string;
   data?: {
     context?: string;
+    mode?: 'notebook' | 'data-mode';
   };
 };
 
@@ -124,6 +125,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       notebookId: '',
       data: {
         context: '',
+        mode: 'notebook',
       },
     };
 
@@ -160,10 +162,23 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
     const provider = providerConstructor();
 
-    const allTools = {
-      ...tools,
-      ...toolsRequiringConfirmation,
+    // Define data-related tools
+    const dataRelatedTools = {
+      getData: tools.getData,
+      saveData: tools.saveData,
+      getSchema: tools.getSchema,
     };
+
+    // Select tools based on mode
+    const selectedTools =
+      body.data?.mode === 'data-mode'
+        ? { ...dataRelatedTools, ...toolsRequiringConfirmation }
+        : { ...tools, ...toolsRequiringConfirmation };
+
+    const [authUser] = await expectAuthenticated(event);
+    const workspaceId = `workspaces_${(
+      await getWorkspace(body.notebookId, authUser.user)
+    ).replaceAll('-', '_')}`;
 
     pipeDataStreamToResponse(
       enhanceResponseStream(responseStream, httpResponseMetadata),
@@ -176,7 +191,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             {
               messages,
               dataStream,
-              tools: allTools,
+              tools: selectedTools,
             },
             {
               // Tools that require confirmation
@@ -187,14 +202,12 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               // Tools that are automatically executed in the backend
               getSchema: async ({ tableNames }) => {
                 try {
-                  const [authUser] = await expectAuthenticated(event);
                   console.log('🚀 ~ execute: ~ getSchema:', tableNames);
+
                   const data = await getTableSchema(
                     tableNames,
                     body.notebookId,
-                    `workspaces_${(
-                      await getWorkspace(body.notebookId, authUser.user)
-                    ).replaceAll('-', '_')}`,
+                    workspaceId,
                     authUser.user
                   );
                   return data;
@@ -206,6 +219,12 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             }
           );
 
+<<<<<<< HEAD
+=======
+          const system = systemPrompt(new Date(), workspaceId);
+          console.log('🚀 ~ execute: ~ system:', system);
+
+>>>>>>> fa473059c (feat(ai): update tools list)
           const result = streamText({
             model: provider(model),
             messages: processedMessages,

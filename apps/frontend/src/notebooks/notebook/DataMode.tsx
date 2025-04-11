@@ -266,6 +266,21 @@ export const DataModeIntegrationList: FC = () => {
   const nav = useNavigate();
   const integrationsCount = integrations.length;
 
+  const [deleteContextItem, setContextItem] = useNotebookWithIdState(
+    (s) => [s.deleteContextItem, s.setContextItem] as const
+  );
+
+  useEffect(() => {
+    setContextItem(
+      'data-mode',
+
+      `# Data Mode list`
+    );
+
+    // Delete the context item when the component unmounts
+    return () => deleteContextItem('data-mode');
+  }, [integrations, setContextItem, deleteContextItem]);
+
   return (
     <>
       <DataModeListHeader numberOfIntegrations={integrationsCount} />
