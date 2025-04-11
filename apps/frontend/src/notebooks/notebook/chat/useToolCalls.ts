@@ -5,7 +5,7 @@ import {
 } from '@decipad/notebook-state';
 import { useNotebookRoute } from '@decipad/routing';
 import { ToolCall } from 'ai';
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { createFormulaEditor } from '../DataMode';
 import { assert, timeout } from '@decipad/utils';
 import { useNavigate } from 'react-router-dom';
@@ -15,6 +15,8 @@ import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks
 import { Glowing } from 'glowing';
 import 'glowing/dist/index.css';
 import { deserializeMd } from '@udecode/plate-serializer-md';
+import { format } from 'sql-formatter';
+
 import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
@@ -95,7 +97,10 @@ export const useToolCalls = (): UseToolCallsReturn => {
           const onStartPromise = integration.onStart(
             notebookId,
             computer,
-            { type: 'datalake', query: toolCall.args.query },
+            {
+              type: 'datalake',
+              query: format(toolCall.args.query, { language: 'bigquery' }),
+            },
             createFormulaEditor(computer)
           );
 

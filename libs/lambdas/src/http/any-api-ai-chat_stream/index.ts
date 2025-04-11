@@ -219,12 +219,9 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             }
           );
 
-<<<<<<< HEAD
-=======
           const system = systemPrompt(new Date(), workspaceId);
           console.log('🚀 ~ execute: ~ system:', system);
 
->>>>>>> fa473059c (feat(ai): update tools list)
           const result = streamText({
             model: provider(model),
             messages: processedMessages,

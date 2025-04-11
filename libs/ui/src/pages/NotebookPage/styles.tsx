@@ -132,7 +132,6 @@ const MIN_DATA_DRAWER_HEIGHT = 160;
 export const EditorAndTabWrapper = styled.div({
   width: '100%',
   height: '100%',
-  maxWidth: '920px',
   margin: '0 auto',
 
   minHeight: MIN_DATA_DRAWER_HEIGHT * 2,
