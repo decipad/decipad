@@ -56,7 +56,7 @@ export const ToolCallConfirmation = ({
         return <Database className="size-3" />;
       case 'saveData':
         return <Save className="size-3" />;
-      case 'getSchema':
+      case 'getTableSchema':
         return <Table className="size-3" />;
       case 'auto':
         return <Sparkles className="size-3" />;
@@ -77,7 +77,7 @@ export const ToolCallConfirmation = ({
         <Save className="mr-2 h-4 w-4" />
         Save data
       </DropdownMenuItem>
-      <DropdownMenuItem onClick={() => setTool('getSchema')}>
+      <DropdownMenuItem onClick={() => setTool('getTableSchema')}>
         <Table className="mr-2 h-4 w-4" />
         Get tables schema
       </DropdownMenuItem>
@@ -105,10 +105,10 @@ export const ToolCallConfirmation = ({
               <FileText className="mr-2 h-4 w-4" />
               Add text narrative
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setTool('appendCalculation')}>
+            {/* <DropdownMenuItem onClick={() => setTool('appendCalculation')}>
               <Calculator className="mr-2 h-4 w-4" />
               Add a calculation
-            </DropdownMenuItem>
+            </DropdownMenuItem> */}
             <DropdownMenuItem onClick={() => setTool('appendChart')}>
               <BarChart3 className="mr-2 h-4 w-4" />
               Add a chart

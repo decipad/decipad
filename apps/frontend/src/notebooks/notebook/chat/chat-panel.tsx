@@ -23,9 +23,10 @@ import { ChatAIContext } from './chat-ai-context';
 import { Button } from 'libs/ui/src/ui/button';
 import { Card } from 'libs/ui/src/ui/card';
 import { Check } from 'lucide-react';
-import { Loading, VoidBlock, cn } from '@decipad/ui';
+import { VoidBlock, cn } from '@decipad/ui';
 import { ToolCallConfirmation } from './chat-ai-tools';
 import { css, keyframes } from '@emotion/react';
+import { ToolCallStatus } from './tool-call-status';
 
 // Define the pulse keyframe animation
 const pulseKeyframes = keyframes`
@@ -77,7 +78,9 @@ export function ChatPanel({
     setMessages,
     addToolResult,
   } = useChat({
-    api: `${apiRouteURL}?provider=groq&model=meta-llama/llama-4-maverick-17b-128e-instruct`,
+    // api: `${apiRouteURL}?provider=openai&model=gpt-4o`,
+    api: `${apiRouteURL}?provider=openai&model=gpt-4.1-mini`,
+    // api: `${apiRouteURL}?provider=groq&model=deepseek-r1-distill-llama-70b`,
     fetch: (url, options) => {
       return fetch(url, {
         ...options,
@@ -91,7 +94,7 @@ export function ChatPanel({
     initialMessages: [
       { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
     ],
-    maxSteps: 5,
+    maxSteps: 15,
     // TODO: fix this type
     onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
   });
@@ -152,13 +155,13 @@ export function ChatPanel({
                 <ChatMessage key={message.id} id={message.id}>
                   <div className="flex flex-col gap-4">
                     {!!message.parts.length &&
-                      message.parts.map((part) => {
-                        console.info('🚀 ~ {messages.map ~ part:', part);
+                      message.parts.map((part, index) => {
                         switch (part.type) {
                           case 'text':
                             return (
                               <ChatMessageContent
-                                className="pl-2"
+                                key={part.text + index}
+                                className="pl-2 pt-2"
                                 content={part.text}
                               />
                             );
@@ -235,43 +238,103 @@ export function ChatPanel({
                               switch (toolName) {
                                 case 'getData':
                                   return (
-                                    <div className="flex items-center gap-2 text-sm flex-wrap p-2 rounded-md bg-gray-50">
-                                      <Check className="size-4" /> Got the data
-                                      for
-                                      <code className="font-mono text-xs px-1 border rounded-sm">
-                                        {args.varName}
-                                      </code>
-                                    </div>
+                                    <ToolCallStatus
+                                      addToolResult={addToolResult}
+                                      toolCallId={toolCallId}
+                                      className="-mb-3"
+                                      state={state}
+                                      successMessage={
+                                        <div className="flex gap-1">
+                                          Got the data for
+                                          <code className="font-mono px-1 border rounded-sm">
+                                            {args.varName}
+                                          </code>
+                                        </div>
+                                      }
+                                      loadingMessage="Getting data..."
+                                    />
                                   );
 
-                                case 'getSchema':
+                                case 'getTableSchema':
                                   return (
-                                    <div className="flex items-center gap-2 text-sm flex-wrap p-2 rounded-md bg-gray-50">
-                                      {state === 'call' ? (
-                                        <Loading width={16} height={16} />
-                                      ) : (
-                                        <Check className="size-4" />
-                                      )}
-                                      Get the schema for
-                                      {args.tableNames.map((x: string) => (
-                                        <code
-                                          className="font-mono text-xs px-1 border rounded-sm"
-                                          key={x}
-                                        >
-                                          {x}
-                                        </code>
-                                      ))}
-                                    </div>
+                                    <ToolCallStatus
+                                      addToolResult={addToolResult}
+                                      toolCallId={toolCallId}
+                                      className="-mb-3"
+                                      state={state}
+                                      successMessage={
+                                        <>
+                                          Got the schema for
+                                          {args.tableNames.map((x: string) => (
+                                            <code
+                                              className="font-mono px-1 border rounded-sm"
+                                              key={x}
+                                            >
+                                              {x}
+                                            </code>
+                                          ))}
+                                        </>
+                                      }
+                                      loadingMessage="Getting schema..."
+                                    />
                                   );
-
+                                case 'appendMetric':
+                                  return (
+                                    <ToolCallStatus
+                                      addToolResult={addToolResult}
+                                      toolCallId={toolCallId}
+                                      className="-mb-3"
+                                      state={state}
+                                      successMessage={`Appended metric for ${args.caption}`}
+                                      loadingMessage="Appending metric..."
+                                    />
+                                  );
+                                case 'planNotebookSteps':
+                                  return args.steps.map(
+                                    (x: {
+                                      title: string;
+                                      description: string;
+                                      assignTo: string;
+                                    }) => (
+                                      <ToolCallStatus
+                                        addToolResult={addToolResult}
+                                        toolCallId={toolCallId}
+                                        className="-mb-5"
+                                        state={state}
+                                        successMessage={
+                                          <div className="flex flex-col gap-0">
+                                            <strong className="text-sm font-bold">
+                                              {x.title}
+                                            </strong>
+                                            <p>{x.description}</p>
+                                            <div className="text-xs">
+                                              @{x.assignTo}
+                                            </div>
+                                          </div>
+                                        }
+                                        loadingMessage="Creating a plan..."
+                                      />
+                                    )
+                                  );
                                 default:
                                   return (
-                                    <div>
-                                      <div className="flex items-center gap-2 text-sm flex-wrap p-2 rounded-md bg-gray-50">
-                                        <Check className="size-4" />
-                                        Calling {toolName}
-                                      </div>
-                                    </div>
+                                    <ToolCallStatus
+                                      addToolResult={addToolResult}
+                                      toolCallId={toolCallId}
+                                      className="-mb-3"
+                                      state={state}
+                                      successMessage={
+                                        <>
+                                          <b className="text-sm font-bold">
+                                            Called {toolName}
+                                          </b>
+                                          <pre className="text-xs bg-gray-50 p-2 rounded-md whitespace-pre-wrap">
+                                            {JSON.stringify(args, null, 2)}
+                                          </pre>
+                                        </>
+                                      }
+                                      loadingMessage={`Calling ${toolName}...`}
+                                    />
                                   );
                               }
                             }

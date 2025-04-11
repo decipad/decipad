@@ -149,7 +149,6 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       }
     }
 
-    console.log(body);
     if (body.data?.context?.length) {
       const messagesWithContext: Array<Message> = [
         ...messages.slice(0, -1),
@@ -164,17 +163,13 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       messages = messagesWithContext;
     }
 
-    console.log('Full messages: ', messages);
-    // log last message
-    console.log('🚀 ~ messages:', messages[messages.length - 1]);
-
     const provider = providerConstructor();
 
     // Define data-related tools
     const dataRelatedTools = {
       getData: tools.getData,
       saveData: tools.saveData,
-      getSchema: tools.getSchema,
+      getTableSchema: tools.getTableSchema,
     };
 
     // Select tools based on mode
@@ -182,6 +177,8 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       body.data?.mode === 'data-mode'
         ? { ...dataRelatedTools, ...toolsRequiringConfirmation }
         : { ...tools, ...toolsRequiringConfirmation };
+
+    // const selectedTools = orchestratorTools;
 
     const [authUser] = await expectAuthenticated(event);
     const workspaceId = `workspaces_${(
@@ -209,9 +206,17 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             {
               // Tools that are automatically executed in the backend
               // @ts-expect-error TODO: fix this type
-              getSchema: async ({ tableNames }) => {
+              replyMessage: async (args) => args,
+              // @ts-expect-error TODO: fix this type
+              planNotebookSteps: async (args) => {
+                return args;
+              },
+              // @ts-expect-error TODO: fix this type
+              thinkAboutStep: async (args) => args,
+              // @ts-expect-error TODO: fix this type
+              getTableSchema: async ({ tableNames }) => {
                 try {
-                  console.log('🚀 ~ execute: ~ getSchema:', tableNames);
+                  console.log('🚀 ~ execute: ~ getTableSchema:', tableNames);
 
                   const data = await getTableSchema(
                     tableNames,
@@ -221,8 +226,8 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   );
                   return data;
                 } catch (error) {
-                  console.error('Error in getSchema:', error);
-                  return `Error in getSchema: ${error}`;
+                  console.error('Error in getTableSchema:', error);
+                  return `Error in getTableSchema: ${error}`;
                 }
               },
             }
@@ -236,14 +241,19 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             messages: processedMessages as any, // TODO: fix this type
             tools: processedTools,
             system,
+            // toolChoice: 'required',
             seed: 42,
+            onFinish: (finish) => {
+              console.log('🚀 ~ execute: ~ onFinish:', finish);
+            },
             onError: ({ error }) => {
-              console.error(error);
+              console.error("\n\nError on streamText's onError:", error);
               replyWithError(responseStream, error as Error);
             },
           });
 
-          result.mergeIntoDataStream(dataStream);
+          if (result && 'mergeIntoDataStream' in result)
+            result.mergeIntoDataStream(dataStream);
         },
       }
     );

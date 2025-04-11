@@ -35,7 +35,7 @@ import { getNodeString } from '@udecode/plate-common';
 type UseToolCallsReturn = (args: {
   // TODO: this should be consolidated big time.
   toolCall:
-    | ToolCall<'getData', { query: string; varName: string }>
+    | ToolCall<'getTableSchema', { query: string; varName: string }>
     | ToolCall<'saveData', { varName: string }>
     | ToolCall<'appendText', { markdownText: string }>
     | ToolCall<'appendCalculation', { varName: string; code: string }>
@@ -112,7 +112,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const { varName } = toolCall.args as { varName: string };
           integration.onSetName(varName);
-          // integration.onCreate(controller, onBeforeCreate);
 
           try {
             await onStartPromise;
@@ -148,6 +147,8 @@ export const useToolCalls = (): UseToolCallsReturn => {
                       ## Query used:
                       ${toolCall.args.query}
                       `;
+
+            integration.onCreate(controller, onBeforeCreate);
 
             glow.hide();
             return stringResult;
@@ -217,38 +218,38 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           return 'Text appended';
         }
-        case 'appendCalculation': {
-          // TODO: might not always be this editor.
-          const editor = controller?.getTabEditorAt(0)!;
+        // case 'appendCalculation': {
+        //   // TODO: might not always be this editor.
+        //   const editor = controller?.getTabEditorAt(0)!;
 
-          const codeLine: CodeLineV2Element = {
-            id: nanoid(),
-            type: ELEMENT_CODE_LINE_V2,
-            children: [
-              {
-                id: nanoid(),
-                type: ELEMENT_STRUCTURED_VARNAME,
-                children: [{ text: toolCall.args.varName }],
-              },
-              {
-                id: nanoid(),
-                type: ELEMENT_CODE_LINE_V2_CODE,
-                children: [{ text: toolCall.args.code }],
-              },
-            ],
-          };
+        //   const codeLine: CodeLineV2Element = {
+        //     id: nanoid(),
+        //     type: ELEMENT_CODE_LINE_V2,
+        //     children: [
+        //       {
+        //         id: nanoid(),
+        //         type: ELEMENT_STRUCTURED_VARNAME,
+        //         children: [{ text: toolCall.args.varName }],
+        //       },
+        //       {
+        //         id: nanoid(),
+        //         type: ELEMENT_CODE_LINE_V2_CODE,
+        //         children: [{ text: toolCall.args.code }],
+        //       },
+        //     ],
+        //   };
 
-          editor.insertNode(codeLine);
+        //   editor.insertNode(codeLine);
 
-          const glowing = new Glowing(
-            document.querySelector(`[data-element-id="${codeLine.id}"]`)!,
-            glowingColor
-          );
-          glowing.show();
-          setTimeout(() => glowing.remove(), 1500);
+        //   const glowing = new Glowing(
+        //     document.querySelector(`[data-element-id="${codeLine.id}"]`)!,
+        //     glowingColor
+        //   );
+        //   glowing.show();
+        //   setTimeout(() => glowing.remove(), 1500);
 
-          return 'Calculations appended';
-        }
+        //   return 'Calculations appended';
+        // }
         case 'appendChart': {
           const plotElement: PlotElement = {
             id: nanoid(),
