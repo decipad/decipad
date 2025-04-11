@@ -34,6 +34,10 @@ export const useNavigateToDefinition: useNavigateToDefinitionType = (
 
     return () => {
       navigate(url);
+      const anchor = document.getElementById(defBlockId);
+      if (anchor) {
+        anchor.scrollIntoView({ behavior: 'smooth' });
+      }
     };
   } catch (error) {
     console.error(error);
