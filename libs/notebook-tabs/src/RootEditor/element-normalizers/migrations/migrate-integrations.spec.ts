@@ -1,4 +1,4 @@
-import { createPlateEditor, createTEditor } from '@udecode/plate-common';
+import { createTEditor } from '@udecode/plate-common';
 import { it, expect, beforeEach, describe } from 'vitest';
 import { normalizeCurried } from '../../normalizeNode';
 import { createNormalizer } from '../element-normalizer';
@@ -6,11 +6,7 @@ import {
   ELEMENT_INTEGRATION,
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
-import {
-  migrateIntegration,
-  migrateMoveIntegrations,
-} from './migrate-integrations';
-import { genericEditorNormalizer } from '../to-plate-plugin';
+import { migrateIntegration } from './migrate-integrations';
 
 describe('Adding structured var name', () => {
   let editor = createTEditor();
@@ -90,65 +86,5 @@ describe('Adding structured var name', () => {
       ],
       type: ELEMENT_INTEGRATION,
     });
-  });
-});
-
-describe('Moving integrations to the data tab', () => {
-  let editor = createPlateEditor();
-
-  beforeEach(() => {
-    const normalizerPlugins = genericEditorNormalizer('move-integration', [
-      createNormalizer(ELEMENT_INTEGRATION, migrateMoveIntegrations),
-    ]);
-
-    editor = createPlateEditor({ plugins: [normalizerPlugins] });
-
-    editor.children = [
-      {
-        id: 'title',
-        children: [],
-      },
-      {
-        id: 'data-tab',
-        children: [],
-      },
-      {
-        children: [
-          {
-            type: ELEMENT_INTEGRATION,
-            id: 'integration-id',
-            children: [{ text: 'some text' }],
-          },
-        ],
-      },
-    ] as any;
-  });
-
-  it('migrates integration to the data tab', () => {
-    expect(editor.children).toMatchInlineSnapshot(`
-			[
-			  {
-			    "children": [],
-			    "id": "title",
-			  },
-			  {
-			    "children": [],
-			    "id": "data-tab",
-			  },
-			  {
-			    "children": [
-			      {
-			        "children": [
-			          {
-			            "text": "some text",
-			          },
-			        ],
-			        "id": "integration-id",
-			        "type": "integration-block",
-			      },
-			    ],
-			  },
-			]
-		`);
   });
 });

@@ -49,20 +49,3 @@ export const migrateIntegration: Normalizer = ([oldIntegration, path]) => {
     },
   ];
 };
-
-export const migrateMoveIntegrations: Normalizer = ([oldIntegration, path]) => {
-  if (!isElement(oldIntegration)) {
-    return;
-  }
-
-  const tabIndex = path.at(0);
-  if (tabIndex == null || tabIndex === DATA_TAB_INDEX) {
-    return;
-  }
-
-  return {
-    type: 'move_node',
-    path,
-    newPath: [DATA_TAB_INDEX, ...path.slice(1)],
-  };
-};

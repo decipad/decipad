@@ -4,10 +4,7 @@ import {
   ELEMENT_METRIC,
   ELEMENT_PLOT,
 } from '@decipad/editor-types';
-import {
-  migrateIntegration,
-  migrateMoveIntegrations,
-} from './migrations/migrate-integrations';
+import { migrateIntegration } from './migrations/migrate-integrations';
 import { integrationColumnNameNormalizer, metricNormalizer } from './special';
 import {
   PlatePlugin,
@@ -18,7 +15,6 @@ import {
 
 const editorMigrations = [
   createNormalizer(ELEMENT_INTEGRATION, migrateIntegration),
-  createNormalizer(ELEMENT_INTEGRATION, migrateMoveIntegrations),
 ];
 
 const editorNormalizers = [
@@ -30,14 +26,14 @@ const editorNormalizers = [
 
 export const genericEditorNormalizer = <T extends TEditor = TEditor>(
   name: string,
-  normalizers: Array<(_editor: T) => (_entry: TNodeEntry<any>) => boolean>
+  normalizers: Array<(_editor: T) => (_entry: TNodeEntry<any>) => boolean>,
 ): PlatePlugin => ({
   key: name,
   withOverrides: (editor) => {
     const { normalizeNode } = editor;
 
     const normalizersWithEditor = normalizers.map((normalizer) =>
-      normalizer(editor as T)
+      normalizer(editor as T),
     );
 
     // eslint-disable-next-line no-param-reassign
@@ -68,5 +64,5 @@ export const genericEditorNormalizer = <T extends TEditor = TEditor>(
 
 export const generalEditorNormalizers = genericEditorNormalizer(
   'GENERAL_EDITOR_NORMALIZERS',
-  [...editorMigrations, ...editorNormalizers]
+  [...editorMigrations, ...editorNormalizers],
 );
