@@ -18,7 +18,7 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
   } = useSmartRef(element);
   useReinstateSmartRefBlockId(element);
 
-  const navigateToDefinition = useNavigateToDefinition();
+  const navigateToDefinition = useNavigateToDefinition(element.blockId);
 
   return (
     <span {...attributes}>
@@ -31,7 +31,7 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
         decoration={element.decoration}
         hasPreviousContent={siblingContent?.hasPrevious}
         hasNextContent={siblingContent?.hasNext}
-        onGoToDefinition={() => navigateToDefinition(element.blockId)}
+        onGoToDefinition={navigateToDefinition}
       />
       {children}
     </span>

@@ -47,7 +47,7 @@ export const CodeVariable = ({
   columnName,
   decoration,
   injectErrorChildren,
-  onGoToDefinition = noop,
+  onGoToDefinition,
 }: CodeVariableProps): ReturnType<React.FC> => {
   const isColumn = !!(tableName && columnName);
   const isCell = decoration === 'cell';
