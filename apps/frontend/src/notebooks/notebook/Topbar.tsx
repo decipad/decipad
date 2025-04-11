@@ -1,34 +1,12 @@
 /* eslint-disable camelcase */
-import { analytics } from '@decipad/client-events';
-import {
-  useClaimNotebookMutation,
-  useGetNotebookMetaQuery,
-} from '@decipad/graphql-client';
+import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useNotebookRoute } from '@decipad/routing';
-import type { TColorStatus } from '@decipad/ui';
-import {
-  Button,
-  Dot,
-  NotebookOptions,
-  NotebookStatusDropdown,
-  NotebookTopbar,
-  TopbarPlaceholder,
-  UndoButtons,
-  p13Medium,
-} from '@decipad/ui';
-import { noop } from '@decipad/utils';
+import { Button, Dot, TopbarPlaceholder, p13Medium } from '@decipad/ui';
 import styled from '@emotion/styled';
-import { Ellipsis } from 'libs/ui/src/icons';
-import { useSession } from 'next-auth/react';
 import type { FC } from 'react';
-import { memo, useMemo } from 'react';
-import { useNotebookMetaActions } from '../../hooks';
-import {
-  useBackActions,
-  useEditorUndoState,
-  usePublishedVersionState,
-} from './hooks';
+import { memo } from 'react';
+import { usePublishedVersionState } from './hooks';
 import { Link, useLocation } from 'react-router-dom';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { Tabs, TabsList, TabsTrigger } from 'libs/ui/src/ui/tabs';
@@ -58,15 +36,16 @@ export const MenuItemButton = styled.div<{ isReadOnly?: boolean }>(
  *
  * Responsible for loading topbar dependencies, and all its elements.
  */
-const Topbar: FC<TopbarProps> = memo(
-  ({
-    isNavBarVisible,
-    toggleNavBarVisibility,
-    shouldRenderNavigationSidebar,
-  }) => {
+const Topbar: FC<TopbarProps> = memo(() =>
+  //   {
+  //   isNavBarVisible,
+  //   toggleNavBarVisibility,
+  //   shouldRenderNavigationSidebar,
+  // }
+  {
     const { notebookId } = useNotebookRoute();
     const docsync = useNotebookWithIdState((s) => s.editor);
-    const actions = useNotebookMetaActions();
+    // const actions = useNotebookMetaActions();
 
     const sidebarData = useNotebookMetaData((state) => ({
       isDefaultSidebarOpen: state.isDefaultSidebarOpen,
@@ -79,7 +58,7 @@ const Topbar: FC<TopbarProps> = memo(
       closeSideBar: () => state.setSidebar({ type: 'closed' }),
     }));
 
-    const [canUndo, canRedo] = useEditorUndoState(docsync);
+    // const [canUndo, canRedo] = useEditorUndoState(docsync);
 
     const [meta] = useGetNotebookMetaQuery({
       variables: { id: notebookId },
@@ -95,34 +74,34 @@ const Topbar: FC<TopbarProps> = memo(
       (meta.data?.getPadById?.isPublic ||
         meta.data?.getPadById?.userConsentToFeatureOnGallery);
 
-    const isGPTGenerated = meta.data?.getPadById?.gist === 'AI';
+    // const isGPTGenerated = meta.data?.getPadById?.gist === 'AI';
 
-    const { isEmbed } = useNotebookRoute();
+    // const { isEmbed } = useNotebookRoute();
 
-    const [, claimNotebook] = useClaimNotebookMutation();
+    // const [, claimNotebook] = useClaimNotebookMutation();
 
     const data = meta.data?.getPadById;
 
-    const userWorkspaces = meta.data?.workspaces ?? [];
+    // const userWorkspaces = meta.data?.workspaces ?? [];
 
-    // prepping functionality to choose a workspace to duplicate to
-    const workspaceForDuplicate = useMemo(
-      () => meta.data?.workspaces[0]?.id,
-      [meta.data?.workspaces]
-    );
+    // // prepping functionality to choose a workspace to duplicate to
+    // const workspaceForDuplicate = useMemo(
+    //   () => meta.data?.workspaces[0]?.id,
+    //   [meta.data?.workspaces]
+    // );
 
-    const { status: sessionStatus } = useSession();
+    // const { status: sessionStatus } = useSession();
 
-    const onBack = useBackActions({
-      workspace: data?.workspace,
-      userWorkspaces: meta.data?.workspaces ?? [],
-      isSharedNotebook: data?.myPermissionType == null,
-    });
+    // const onBack = useBackActions({
+    //   workspace: data?.workspace,
+    //   userWorkspaces: meta.data?.workspaces ?? [],
+    //   isSharedNotebook: data?.myPermissionType == null,
+    // });
 
-    const isReadOnly = Boolean(docsync?.isReadOnly);
-    const notebookName = data?.name ?? 'Untitled';
-    const showTrigger =
-      data?.myPermissionType === 'WRITE' || data?.myPermissionType === 'ADMIN';
+    // const isReadOnly = Boolean(docsync?.isReadOnly);
+    // const notebookName = data?.name ?? 'Untitled';
+    // const showTrigger =
+    //   data?.myPermissionType === 'WRITE' || data?.myPermissionType === 'ADMIN';
 
     const location = useLocation();
     const currentTab = location.pathname.includes('data-tab')

@@ -3,6 +3,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import wasm from 'vite-plugin-wasm';
+
+// @ts-ignore
 import tailwindcss from '@tailwindcss/vite';
 
 const plugins = [

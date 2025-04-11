@@ -17,7 +17,7 @@ export const streamingTable = async (
 ): Promise<Result.ResultTable> => {
   const buffer = new DataView(await getRemoteValue(ctx, valueId));
   let offset = 0;
-  const colCount = buffer.getUint32(offset);
+  // const colCount = buffer.getUint32(offset);
   offset += 4;
 
   // if (colCount !== type.columnTypes.length) {

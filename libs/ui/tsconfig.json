@@ -8,6 +8,7 @@
   },
   "include": [
     "src",
+    "hooks",
     "storybook",
     "src/modules/editor/PlotResult/helpers/**/*.json"
   ],

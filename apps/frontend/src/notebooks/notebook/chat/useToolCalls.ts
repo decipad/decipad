@@ -5,7 +5,7 @@ import {
 } from '@decipad/notebook-state';
 import { useNotebookRoute } from '@decipad/routing';
 import { ToolCall } from 'ai';
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { createFormulaEditor } from '../DataMode';
 import { assert, timeout } from '@decipad/utils';
 import { useNavigate } from 'react-router-dom';
@@ -284,7 +284,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return 'Chart appended';
         }
         case 'editSelectedText': {
-          const id = aiContext.get('selected-block-id');
+          const id = aiContext.get('selected-block');
           if (id == null) {
             return undefined;
           }
@@ -292,7 +292,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
           const entry = controller?.getEntryFromId(id);
 
           if (entry == null) {
-            console.log('🚀 ~ entry:', entry);
+            console.info('🚀 ~ entry:', entry);
             return undefined;
           }
 

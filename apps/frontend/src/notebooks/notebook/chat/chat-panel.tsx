@@ -92,7 +92,8 @@ export function ChatPanel({
       { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
     ],
     maxSteps: 5,
-    onToolCall: handleToolCall,
+    // TODO: fix this type
+    onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
   });
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
     toolsRequiringConfirmation
@@ -191,7 +192,8 @@ export function ChatPanel({
                                           {Object.entries(args).map(
                                             ([key, value]) => (
                                               <div key={key}>
-                                                <strong>{key}</strong>: {value}
+                                                <strong>{key}</strong>:{' '}
+                                                {value as any}
                                               </div>
                                             )
                                           )}

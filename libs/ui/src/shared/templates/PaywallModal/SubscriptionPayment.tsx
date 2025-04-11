@@ -104,7 +104,7 @@ export const SubscriptionPayment: FC = () => {
   useEffect(() => {
     if (!isPollingData) {
       if (intervalId != null) {
-        clearInterval(intervalId);
+        clearInterval(intervalId as unknown as number);
       }
       return;
     }
@@ -124,7 +124,7 @@ export const SubscriptionPayment: FC = () => {
 
     return () => {
       if (intervalId != null) {
-        clearInterval(intervalId);
+        clearInterval(intervalId as unknown as number);
       }
     };
   }, [
