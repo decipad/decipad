@@ -35,7 +35,6 @@ const UnprotectedMagicNumber: PlateComponent = ({
   const setEditingVariable = useNotebookWithIdState(
     (s) => s.setEditingVariable
   );
-  const navigateToDefinition = useNavigateToDefinition();
 
   const result = computer.getBlockIdResult$.use(blockId)?.result;
 
@@ -50,6 +49,7 @@ const UnprotectedMagicNumber: PlateComponent = ({
   // formulas not be seen `Table.Column`
   const isTableReference = !exp.includes('.');
   const sourceId = computer.getVarBlockId$.use(exp);
+  const navigateToDefinition = useNavigateToDefinition(sourceId);
 
   const onClick = useCallback(() => {
     if (typeof sourceId !== 'string' || !isTableReference) {
@@ -60,17 +60,11 @@ const UnprotectedMagicNumber: PlateComponent = ({
     setEditingVariable(sourceId);
   }, [sourceId, isTableReference, setEditingVariable]);
 
-  const onGoToDefinition = useCallback(() => {
-    if (typeof sourceId === 'string') {
-      navigateToDefinition(sourceId);
-    }
-  }, [navigateToDefinition, sourceId]);
-
   return (
     <span {...attributes}>
       <UIMagicNumber
         tempId={blockId}
-        onGoToDefinition={onGoToDefinition}
+        onGoToDefinition={navigateToDefinition}
         loadingState={loadingState}
         result={result}
         expression={exp}

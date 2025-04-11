@@ -6,7 +6,6 @@ import { FC } from 'react';
 import { Warning } from '../../../icons';
 import { CodeVariable } from '../CodeVariable/CodeVariable';
 import { cssVar } from '../../../primitives';
-import { noop } from 'lodash';
 
 export type SmartRefProps = {
   readonly symbolName?: string;
@@ -29,7 +28,7 @@ export const SmartRef: FC<SmartRefProps> = ({
   hasPreviousContent,
   hasNextContent,
   decoration,
-  onGoToDefinition = noop,
+  onGoToDefinition,
 }: SmartRefProps) => {
   const [tableName, columnName] = isTableIdentifier(symbolName);
 

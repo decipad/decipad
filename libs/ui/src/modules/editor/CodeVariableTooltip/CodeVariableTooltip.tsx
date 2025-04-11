@@ -4,7 +4,6 @@ import { Tooltip } from '../../../shared';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { componentCssVars, p12Regular } from '../../../primitives';
 import { useComputer } from '@decipad/editor-hooks';
-import { noop } from '@decipad/utils';
 
 const goToDefStyles = css(p12Regular, {
   color: componentCssVars('TooltipText'),
@@ -26,7 +25,7 @@ export const CodeVariableTooltip: FC<CodeVariableTooltipProps> = ({
   children,
   defBlockId,
   provideDefinitionLink,
-  onGoToDefinition: goToDefinition = noop,
+  onGoToDefinition: goToDefinition,
 }) => {
   const hasValue = useComputer().getBlockIdResult$.useWithSelectorDebounced(
     tooltipDebounceMs,
@@ -43,7 +42,7 @@ export const CodeVariableTooltip: FC<CodeVariableTooltipProps> = ({
       href={`#${defBlockId}`}
       onClick={(ev) => {
         ev.preventDefault();
-        goToDefinition();
+        goToDefinition?.();
       }}
       data-testid="go-to-definition"
     >
@@ -60,7 +59,7 @@ export const CodeVariableTooltip: FC<CodeVariableTooltipProps> = ({
       open={enableTooltip ? undefined : false}
     >
       {tooltipResult}
-      {goToDefinitionLink}
+      {goToDefinition && goToDefinitionLink}
     </Tooltip>
   );
 };
