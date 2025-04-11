@@ -190,10 +190,14 @@ const MetricValueField = ({
     <div>
       <DropdownFieldLabel
         id={fieldId}
-        button={{
-          label: navigateToDefinition ? 'Definition' : 'Edit',
-          onClick: handleNavigationButtonClick,
-        }}
+        button={
+          ifVaries(blockIdProperty, true)
+            ? {
+                label: navigateToDefinition ? 'Definition' : 'Edit',
+                onClick: handleNavigationButtonClick,
+              }
+            : undefined
+        }
       >
         {label}
       </DropdownFieldLabel>
