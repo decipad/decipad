@@ -187,7 +187,12 @@ const ChatMessageContent = React.forwardRef<
       className={cn(chatMessageContentVariants({ variant, type, className }))}
       {...props}
     >
-      {content.length > 0 && <MarkdownContent id={id} content={content} />}
+      {content.length > 0 && (
+        <MarkdownContent
+          id={id}
+          content={content.replaceAll('<|python_start|>', '')}
+        />
+      )}
       {children}
     </div>
   );
