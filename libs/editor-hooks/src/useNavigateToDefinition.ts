@@ -1,15 +1,24 @@
-import { useNotebookWithIdState } from '@decipad/notebook-state';
+// importuseEditorController,  { useNotebookWithIdState } from '@decipad/notebook-state';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
 import { useTabs } from './useTabs';
+import { useEditorController } from '@decipad/notebook-state';
 
-export const useNavigateToDefinition = () => {
-  const controller = useNotebookWithIdState((s) => s.controller);
-  const routeParams = useRouteParams(notebooks({}).notebook);
+type useNavigateToDefinitionType = (
+  defBlockId: string | null | undefined
+) => (() => void) | undefined;
+
+export const useNavigateToDefinition: useNavigateToDefinitionType = (
+  defBlockId
+) => {
+  const notebookNav = notebooks({}).notebook;
+  const routeParams = useRouteParams(notebookNav);
   const navigate = useNavigate();
   const tabs = useTabs(false);
 
-  return (defBlockId: string | null | undefined) => {
+  try {
+    const controller = useEditorController();
+
     if (!defBlockId) return;
     if (controller == null) return;
 
@@ -19,11 +28,19 @@ export const useNavigateToDefinition = () => {
 
     if (!tabId) return;
 
-    const notebookNav = notebooks({}).notebook;
     const url = `${
       notebookNav({ ...routeParams, tab: tabId }).$
     }#${defBlockId}`;
 
-    navigate(url);
-  };
+    return () => {
+      navigate(url);
+      const anchor = document.getElementById(defBlockId);
+      if (anchor) {
+        anchor.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+  } catch (error) {
+    console.error(error);
+    return undefined;
+  }
 };

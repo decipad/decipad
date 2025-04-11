@@ -70,17 +70,19 @@ const IntrospectMagicNumber: FC<ResultResultProps> = ({
   isReference,
   readOnly,
   children,
-  onGoToDefinition = noop,
+  onGoToDefinition,
 }) => {
   if (!isReference && readOnly) {
     return <span>{children}</span>;
   }
-  return (
+  return onGoToDefinition ? (
     <Tooltip trigger={<span>{children}</span>}>
       <p onClick={onGoToDefinition} css={clickableStyles}>
         Definition &rarr;
       </p>
     </Tooltip>
+  ) : (
+    <span>{children}</span>
   );
 };
 
@@ -100,7 +102,7 @@ export const MagicNumber = ({
   readOnly = false,
   isReference = true,
   onClick = noop,
-  onGoToDefinition = noop,
+  onGoToDefinition,
   expression,
   element,
 }: MagicNumberProps): ReturnType<React.FC> => {

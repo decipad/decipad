@@ -13,7 +13,7 @@ import {
 } from '../proxy';
 import { setNodeProperty } from './utils';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
-import { FC } from 'react';
+import { FC, useCallback, useId, useMemo } from 'react';
 import { FormWrapper } from '../FormWrapper';
 import {
   ColorOption,
@@ -31,10 +31,15 @@ import {
   availableAggregations,
   getAggregationShortName,
 } from '@decipad/language-aggregations';
-import { Button, InputFieldTextArea } from '@decipad/ui';
+import { Button, DropdownFieldLabel, InputFieldTextArea } from '@decipad/ui';
 import { Trash } from 'libs/ui/src/icons';
 import { capitalize } from 'lodash';
-import { useMetricAggregation } from '@decipad/editor-hooks';
+import {
+  useMetricAggregation,
+  useNavigateToDefinition,
+} from '@decipad/editor-hooks';
+import { useResults } from '../../hooks';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 export const metricConfig = {
   key: 'metric' as const,
@@ -160,53 +165,89 @@ const MetricValueField = ({
   onSetAggregationId,
   onSetAggregation,
 }: MetricValueFieldProps) => {
-  return (
-    <div
-      css={{
-        display: 'flex',
-        gap: 4,
-      }}
-    >
-      <div css={{ flexGrow: 1 }}>
-        <ProxyVariableDropdownField
-          editor={editor}
-          filterType={filterMetricType}
-          label={label}
-          placeholder="Choose value..."
-          property={blockIdProperty}
-          onChange={onSetBlockId}
-        />
-      </div>
+  const fieldId = `metric-value-field-${useId()}`;
+  const allResults = useResults({ enabled: true });
 
-      {aggregationOptions.length > 0 && (
-        <div css={{ width: 95 }}>
-          <ProxyDropdownField
+  const result = useMemo(() => {
+    if (blockIdProperty === 'varies') return null;
+    return allResults.find((r) => r.blockId === blockIdProperty.value) ?? null;
+  }, [allResults, blockIdProperty]);
+
+  const navigateToDefinition = useNavigateToDefinition(result?.blockId);
+  const setEditingVariable = useNotebookWithIdState(
+    (s) => s.setEditingVariable
+  );
+
+  const handleNavigationButtonClick = useCallback(() => {
+    if (navigateToDefinition) {
+      navigateToDefinition();
+    } else if (result?.blockId) {
+      setEditingVariable(result.blockId);
+    }
+  }, [navigateToDefinition, result?.blockId, setEditingVariable]);
+
+  return (
+    <div>
+      <DropdownFieldLabel
+        id={fieldId}
+        button={
+          ifVaries(blockIdProperty, true)
+            ? {
+                label: navigateToDefinition ? 'Definition' : 'Edit',
+                onClick: handleNavigationButtonClick,
+              }
+            : undefined
+        }
+      >
+        {label}
+      </DropdownFieldLabel>
+      <div
+        css={{
+          display: 'flex',
+          gap: 4,
+        }}
+      >
+        <div css={{ flexGrow: 1 }}>
+          <ProxyVariableDropdownField
             editor={editor}
-            label={<span css={invisibleText}>Aggregation</span>}
-            property={aggregationIdProperty}
-            onChange={onSetAggregationId}
-            options={aggregationOptions.map(({ id }) => id)}
-            labelForValue={(id) => getAggregationShortName(id) ?? 'Select'}
+            filterType={filterMetricType}
+            label={label}
+            placeholder="Choose value..."
+            property={blockIdProperty}
+            onChange={onSetBlockId}
           />
         </div>
-      )}
 
-      {showNoneOption && ifVaries(blockIdProperty, true) && (
-        <div css={{ alignSelf: 'end' }}>
-          <Button
-            size="square"
-            type="ghost"
-            onClick={() => {
-              onSetBlockId(editor, '');
-              onSetAggregation(editor, undefined);
-            }}
-          >
-            <div css={{ width: 16, height: 16, display: 'grid' }}>
-              <Trash />
-            </div>
-          </Button>
-        </div>
-      )}
+        {aggregationOptions.length > 0 && (
+          <div css={{ width: 95 }}>
+            <ProxyDropdownField
+              editor={editor}
+              label={<span css={invisibleText}>Aggregation</span>}
+              property={aggregationIdProperty}
+              onChange={onSetAggregationId}
+              options={aggregationOptions.map(({ id }) => id)}
+              labelForValue={(id) => getAggregationShortName(id) ?? 'Select'}
+            />
+          </div>
+        )}
+
+        {showNoneOption && ifVaries(blockIdProperty, true) && (
+          <div css={{ alignSelf: 'end' }}>
+            <Button
+              size="square"
+              type="ghost"
+              onClick={() => {
+                onSetBlockId(editor, '');
+                onSetAggregation(editor, undefined);
+              }}
+            >
+              <div css={{ width: 16, height: 16, display: 'grid' }}>
+                <Trash />
+              </div>
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

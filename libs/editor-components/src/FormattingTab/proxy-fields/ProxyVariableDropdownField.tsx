@@ -1,17 +1,11 @@
 import { useCallback, useId, useMemo, useState } from 'react';
 import { ProxyFieldProps } from './types';
 import { useResults } from '../../hooks';
-import {
-  DropdownMenu,
-  SelectItems,
-  DropdownFieldLabel,
-  DropdownFieldTrigger,
-} from '@decipad/ui';
+import { DropdownMenu, SelectItems, DropdownFieldTrigger } from '@decipad/ui';
 import { SerializedType } from '@decipad/language-interfaces';
 
 export const ProxyVariableDropdownField = ({
   editor,
-  label,
   property,
   onChange,
   placeholder,
@@ -54,7 +48,6 @@ export const ProxyVariableDropdownField = ({
 
   return (
     <div data-testid="proxy-variable-dropdown-field">
-      <DropdownFieldLabel id={id}>{label}</DropdownFieldLabel>
       <DropdownMenu
         open={open}
         setOpen={setOpen}
