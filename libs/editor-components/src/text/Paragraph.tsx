@@ -20,18 +20,6 @@ import { useSelected } from 'slate-react';
 import { ParagraphAIPanel } from '../AIPanel';
 import { DraggableBlock } from '../block-management';
 
-// const isSelected = (editor: MyEditor, element: AnyElement) => {
-//   if (!editor.selection) {
-//     return false;
-//   }
-//   const path = ReactEditor.findPath(editor as ReactEditor, element);
-//   if (!path) {
-//     return false;
-//   }
-//   const range = getRangeSafe(editor, path);
-//   return !!(range && Range.intersection(range, editor.selection));
-// };
-
 export const Paragraph: PlateComponent = ({
   attributes,
   children,
