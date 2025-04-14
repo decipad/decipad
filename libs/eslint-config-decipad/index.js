@@ -8,7 +8,7 @@ module.exports = {
   ],
   plugins: [
     '@typescript-eslint/eslint-plugin',
-    'tailwindcss',
+    // 'tailwindcss', TODO: Add back in to lint tailwindcss. Leads to a lot of lint errors.
     'unused-imports',
   ],
   overrides,

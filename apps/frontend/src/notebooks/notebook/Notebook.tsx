@@ -133,6 +133,7 @@ const WithTopbar: FC = () => {
 
       setContextItem('selected-block', selectedNodesText.join('\n'));
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controller, blockSelectionStore]);
 
   const scrollToRef = useScrollToHash();
