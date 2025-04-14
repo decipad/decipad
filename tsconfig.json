@@ -208,7 +208,7 @@
   },
   "files": [],
   "exclude": ["node_modules", "dist"],
-  "include": ["apps/frontend/src/@types/tailwindcss.d.ts"],
+  "include": [],
   "ts-node": {
     "compilerOptions": {
       "module": "commonjs"
