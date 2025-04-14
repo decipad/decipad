@@ -145,146 +145,140 @@ export function ChatPanel({
         scrollButtonAlignment="center"
         className="w-full px-4 py-8 space-y-4"
       >
-        {messages.map((message, index) => {
-          const isLastMessage = index === messages.length - 1;
+        {messages.map((message) => {
           if (message.role !== 'user') {
             return (
               <>
                 <ChatMessage key={message.id} id={message.id}>
-                  <div>
-                    <ChatMessageAvatar
-                      css={isLoading && isLastMessage && pulseStyle}
-                    />
-                  </div>
                   <div className="flex flex-col gap-4">
-                    {!!message.parts.filter((p) => p.type !== 'text')
-                      .length && (
-                      <Card className="p-4 gap-1 bg-gray-50">
-                        {message.parts.map((part) => {
-                          switch (part.type) {
-                            case 'tool-invocation':
-                              const { toolInvocation } = part;
-                              const { toolCallId, toolName, state, args } =
-                                toolInvocation;
+                    {!!message.parts.length &&
+                      message.parts.map((part) => {
+                        console.info('🚀 ~ {messages.map ~ part:', part);
+                        switch (part.type) {
+                          case 'text':
+                            return (
+                              <ChatMessageContent
+                                className="pl-2"
+                                content={part.text}
+                              />
+                            );
 
-                              // render confirmation tool (client-side tool with user interaction)
-                              if (
-                                toolsRequiringConfirmationKeys.includes(
-                                  toolName
-                                ) &&
-                                state === 'call'
-                              ) {
-                                let confirmationMessage;
+                          case 'tool-invocation':
+                            const { toolInvocation } = part;
+                            const { toolCallId, toolName, state, args } =
+                              toolInvocation;
 
-                                switch (toolName) {
-                                  case 'confirmSaveData':
-                                  default:
-                                    confirmationMessage = (
-                                      <div className="flex flex-col gap-2">
-                                        <div>
-                                          Do you confirm the action{' '}
-                                          <code className="font-mono text-xs bg-gray-100 p-1 rounded">
-                                            {toolName}
-                                          </code>{' '}
-                                          with the following arguments?
-                                        </div>
-                                        <div className="flex flex-col gap-2 text-xs">
-                                          {Object.entries(args).map(
-                                            ([key, value]) => (
-                                              <div key={key}>
-                                                <strong>{key}</strong>:{' '}
-                                                {value as any}
-                                              </div>
-                                            )
-                                          )}
-                                        </div>
-                                      </div>
-                                    );
-                                }
+                            // render confirmation tool (client-side tool with user interaction)
+                            if (
+                              toolsRequiringConfirmationKeys.includes(
+                                toolName
+                              ) &&
+                              state === 'call'
+                            ) {
+                              let confirmationMessage;
 
-                                return (
-                                  <div className="flex flex-col gap-2">
-                                    <div>{confirmationMessage}</div>
-                                    <div className="flex gap-2 pt-2">
-                                      <Button
-                                        onClick={() =>
-                                          addToolResult({
-                                            toolCallId,
-                                            result: APPROVAL.YES,
-                                          })
-                                        }
-                                      >
-                                        Yes
-                                      </Button>
-                                      <Button
-                                        variant="destructive"
-                                        onClick={() =>
-                                          addToolResult({
-                                            toolCallId,
-                                            result: APPROVAL.NO,
-                                          })
-                                        }
-                                      >
-                                        No
-                                      </Button>
-                                    </div>
-                                  </div>
-                                );
-                              } else {
-                                switch (toolName) {
-                                  case 'getData':
-                                    return (
-                                      <div className="flex items-center gap-2 text-sm flex-wrap">
-                                        <Check className="size-4" /> Got the
-                                        data for
-                                        <code className="font-mono text-xs px-1 border rounded-sm">
-                                          {args.varName}
-                                        </code>
-                                      </div>
-                                    );
-
-                                  case 'getSchema':
-                                    return (
-                                      <div className="flex items-center gap-2 text-sm flex-wrap">
-                                        {state === 'call' ? (
-                                          <Loading width={16} height={16} />
-                                        ) : (
-                                          <Check className="size-4" />
-                                        )}
-                                        Get the schema for
-                                        {args.tableNames.map((x: string) => (
-                                          <code
-                                            className="font-mono text-xs px-1 border rounded-sm"
-                                            key={x}
-                                          >
-                                            {x}
-                                          </code>
-                                        ))}
-                                      </div>
-                                    );
-
-                                  default:
-                                    return (
+                              switch (toolName) {
+                                case 'confirmSaveData':
+                                default:
+                                  confirmationMessage = (
+                                    <div className="flex flex-col gap-2 p-2 mb-2 rounded-md bg-gray-50">
                                       <div>
                                         <div className="flex items-center gap-2 text-sm flex-wrap">
                                           <Check className="size-4" />
                                           Calling {toolName}
                                         </div>
-                                        {/* <div className="text-gray-500 text-sm ml-8">
-                                      Params: {JSON.stringify(args)}
-                                    </div> */}
                                       </div>
-                                    );
-                                }
+                                      <div className="flex flex-col gap-2 text-xs">
+                                        {Object.entries(args).map(
+                                          ([key, value]) => (
+                                            <div key={key}>
+                                              <strong>{key}</strong>:{' '}
+                                              {/* TODO: fix this type */}
+                                              {value as any}{' '}
+                                            </div>
+                                          )
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
                               }
-                          }
 
-                          return null;
-                        })}
-                      </Card>
-                    )}
+                              return (
+                                <Card className="flex flex-col gap-2 p-2 mb-2 rounded-md bg-gray-50">
+                                  <div>{confirmationMessage}</div>
+                                  <div className="flex gap-2 pt-2">
+                                    <Button
+                                      onClick={() =>
+                                        addToolResult({
+                                          toolCallId,
+                                          result: APPROVAL.YES,
+                                        })
+                                      }
+                                    >
+                                      Yes
+                                    </Button>
+                                    <Button
+                                      variant="destructive"
+                                      onClick={() =>
+                                        addToolResult({
+                                          toolCallId,
+                                          result: APPROVAL.NO,
+                                        })
+                                      }
+                                    >
+                                      No
+                                    </Button>
+                                  </div>
+                                </Card>
+                              );
+                            } else {
+                              switch (toolName) {
+                                case 'getData':
+                                  return (
+                                    <div className="flex items-center gap-2 text-sm flex-wrap p-2 rounded-md bg-gray-50">
+                                      <Check className="size-4" /> Got the data
+                                      for
+                                      <code className="font-mono text-xs px-1 border rounded-sm">
+                                        {args.varName}
+                                      </code>
+                                    </div>
+                                  );
 
-                    <ChatMessageContent content={message.content} />
+                                case 'getSchema':
+                                  return (
+                                    <div className="flex items-center gap-2 text-sm flex-wrap p-2 rounded-md bg-gray-50">
+                                      {state === 'call' ? (
+                                        <Loading width={16} height={16} />
+                                      ) : (
+                                        <Check className="size-4" />
+                                      )}
+                                      Get the schema for
+                                      {args.tableNames.map((x: string) => (
+                                        <code
+                                          className="font-mono text-xs px-1 border rounded-sm"
+                                          key={x}
+                                        >
+                                          {x}
+                                        </code>
+                                      ))}
+                                    </div>
+                                  );
+
+                                default:
+                                  return (
+                                    <div>
+                                      <div className="flex items-center gap-2 text-sm flex-wrap p-2 rounded-md bg-gray-50">
+                                        <Check className="size-4" />
+                                        Calling {toolName}
+                                      </div>
+                                    </div>
+                                  );
+                              }
+                            }
+                        }
+
+                        return null;
+                      })}
                   </div>
                 </ChatMessage>
               </>
@@ -296,6 +290,7 @@ export function ChatPanel({
               id={message.id}
               variant="bubble"
               type="outgoing"
+              className="pl-[33%] py-4"
             >
               <ChatMessageContent content={message.content} />
             </ChatMessage>

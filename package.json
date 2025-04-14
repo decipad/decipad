@@ -397,6 +397,7 @@
     "slate-hyperscript": "0.100.0",
     "slate-react": "0.110.1",
     "slug": "10.0.0",
+    "sql-formatter": "^15.5.2",
     "stream-browserify": "3.0.0",
     "strip-markdown": "^6.0.0",
     "stripe": "^17.4.0",
