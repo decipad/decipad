@@ -1,7 +1,6 @@
 import { formatDataStreamPart, Message } from '@ai-sdk/ui-utils';
 import {
   convertToCoreMessages,
-  CoreMessage,
   DataStreamWriter,
   ToolExecutionOptions,
   ToolSet,
