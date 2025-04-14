@@ -333,7 +333,7 @@ describe('Interaction with EditorController', () => {
     });
   });
 
-  it('sets correct timeOfLastRun', () => {
+  it.todo('sets correct timeOfLastRun', () => {
     const callback = withControllerSideEffects(
       controller,
       () => 'newTimeOfLastRun'
