@@ -15,7 +15,7 @@ import {
   MyValue,
   ParagraphElement,
   TabElement,
-  TitleElement
+  TitleElement,
 } from '@decipad/editor-types';
 import { EditorController } from './EditorController';
 import { nanoid } from 'nanoid';
@@ -31,7 +31,7 @@ describe.sequential('EditorController', () => {
       nanoid: () => {
         mockedId += 1;
         return mockedId.toString();
-      }
+      },
     };
   });
 
@@ -43,29 +43,29 @@ describe.sequential('EditorController', () => {
         {
           children: [
             {
-              text: 'Welcome to Decipad!'
-            }
+              text: 'Welcome to Decipad!',
+            },
           ],
-          type: 'title'
+          type: 'title',
         },
         {
           type: ELEMENT_DATA_TAB,
-          children: []
+          children: [],
         },
         {
           children: [
             {
               children: [
                 {
-                  text: ''
-                }
+                  text: '',
+                },
               ],
-              type: 'p'
-            }
+              type: 'p',
+            },
           ],
           name: 'First tab',
-          type: 'tab'
-        }
+          type: 'tab',
+        },
       ]);
     });
 
@@ -77,36 +77,36 @@ describe.sequential('EditorController', () => {
         node: {
           id: nanoid(),
           type: ELEMENT_H1,
-          children: [{ text: 'this should be a title' }]
-        }
+          children: [{ text: 'this should be a title' }],
+        },
       });
       expect(controller.children).toMatchObject([
         {
           children: [
             {
-              text: 'this should be a title'
-            }
+              text: 'this should be a title',
+            },
           ],
-          type: 'title'
+          type: 'title',
         },
         {
           type: ELEMENT_DATA_TAB,
-          children: []
+          children: [],
         },
         {
           children: [
             {
               children: [
                 {
-                  text: ''
-                }
+                  text: '',
+                },
               ],
-              type: 'p'
-            }
+              type: 'p',
+            },
           ],
           name: 'First tab',
-          type: 'tab'
-        }
+          type: 'tab',
+        },
       ]);
     });
 
@@ -119,8 +119,8 @@ describe.sequential('EditorController', () => {
           node: {
             id: 'title-id',
             type: ELEMENT_H1,
-            children: [{ text: 'this should be a title' }]
-          }
+            children: [{ text: 'this should be a title' }],
+          },
         });
         controller.apply({
           type: 'insert_node',
@@ -128,37 +128,37 @@ describe.sequential('EditorController', () => {
           node: {
             id: 'p-id',
             type: ELEMENT_PARAGRAPH,
-            children: [{ text: 'this is a paragraph' }]
-          }
+            children: [{ text: 'this is a paragraph' }],
+          },
         });
       });
       expect(controller.children).toMatchObject([
         {
           children: [
             {
-              text: 'this should be a title'
-            }
+              text: 'this should be a title',
+            },
           ],
-          type: 'title'
+          type: 'title',
         },
         {
           type: ELEMENT_DATA_TAB,
-          children: []
+          children: [],
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'this is a paragraph'
-                }
+                  text: 'this is a paragraph',
+                },
               ],
-              type: 'p'
-            }
+              type: 'p',
+            },
           ],
           name: 'First tab',
-          type: 'tab'
-        }
+          type: 'tab',
+        },
       ]);
     });
 
@@ -171,8 +171,8 @@ describe.sequential('EditorController', () => {
           node: {
             id: 'title-id',
             type: ELEMENT_H1,
-            children: [{ text: 'this should be a title' }]
-          }
+            children: [{ text: 'this should be a title' }],
+          },
         });
         controller.apply({
           type: 'insert_node',
@@ -180,8 +180,8 @@ describe.sequential('EditorController', () => {
           node: {
             id: 'p1-id',
             type: ELEMENT_PARAGRAPH,
-            children: [{ text: 'this is a paragraph' }]
-          }
+            children: [{ text: 'this is a paragraph' }],
+          },
         });
         controller.apply({
           type: 'insert_node',
@@ -189,45 +189,45 @@ describe.sequential('EditorController', () => {
           node: {
             id: 'p2-id',
             type: ELEMENT_PARAGRAPH,
-            children: [{ text: 'this is another paragraph' }]
-          }
+            children: [{ text: 'this is another paragraph' }],
+          },
         });
       });
       expect(controller.children).toMatchObject([
         {
           children: [
             {
-              text: 'this should be a title'
-            }
+              text: 'this should be a title',
+            },
           ],
-          type: 'title'
+          type: 'title',
         },
         {
           type: ELEMENT_DATA_TAB,
-          children: []
+          children: [],
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'this is a paragraph'
-                }
+                  text: 'this is a paragraph',
+                },
               ],
-              type: 'p'
+              type: 'p',
             },
             {
               children: [
                 {
-                  text: 'this is another paragraph'
-                }
+                  text: 'this is another paragraph',
+                },
               ],
-              type: 'p'
-            }
+              type: 'p',
+            },
           ],
           name: 'First tab',
-          type: 'tab'
-        }
+          type: 'tab',
+        },
       ]);
     });
   });
@@ -243,8 +243,8 @@ describe.sequential('EditorController', () => {
           node: {
             type: ELEMENT_TITLE,
             id: 'title_id',
-            children: [{ text: '' }]
-          } satisfies TitleElement
+            children: [{ text: '' }],
+          } satisfies TitleElement,
         });
 
         controller.apply({
@@ -260,10 +260,10 @@ describe.sequential('EditorController', () => {
               {
                 type: 'p',
                 id: 'p_id',
-                children: [{ text: '' }]
-              }
-            ]
-          } satisfies TabElement
+                children: [{ text: '' }],
+              },
+            ],
+          } satisfies TabElement,
         });
       });
 
@@ -274,14 +274,14 @@ describe.sequential('EditorController', () => {
 
       editor.select({
         anchor: { path: [0, 0], offset: 0 },
-        focus: { path: [0, 0], offset: 0 }
+        focus: { path: [0, 0], offset: 0 },
       });
 
       expect(editor.children).toMatchObject([
         {
           type: 'p',
-          children: [{ text: '' }]
-        }
+          children: [{ text: '' }],
+        },
       ]);
     });
   });
@@ -293,36 +293,36 @@ describe.sequential('EditorController', () => {
         {
           children: [
             {
-              text: 'How rich would you be if you invested in bitcoin'
-            }
+              text: 'How rich would you be if you invested in bitcoin',
+            },
           ],
           type: 'h1',
-          id: 'h1Id'
+          id: 'h1Id',
         },
         {
           children: [
             {
-              text: "Well, this one is definitely going to be depressing, but how rich would you be if you invested in bitcoin back in the day? Let's see"
-            }
+              text: "Well, this one is definitely going to be depressing, but how rich would you be if you invested in bitcoin back in the day? Let's see",
+            },
           ],
           type: 'p',
-          id: 'Ho0wgc5lpqjdyvoLQfkYk'
+          id: 'Ho0wgc5lpqjdyvoLQfkYk',
         },
         {
           children: [
             {
-              text: 'The query above uses the Binance API to retrieve the price of bitcoin from every month.'
-            }
+              text: 'The query above uses the Binance API to retrieve the price of bitcoin from every month.',
+            },
           ],
           type: 'p',
           id: 'VMaJvlGY0llAkyccSLDWL',
-          colorScheme: 'multicolor_yellow'
+          colorScheme: 'multicolor_yellow',
         },
         {
           children: [
             {
-              text: ''
-            }
+              text: '',
+            },
           ],
           id: 'iKc1mep7U5DwEBUIhzMaA',
           type: 'plot',
@@ -335,74 +335,74 @@ describe.sequential('EditorController', () => {
           sizeColumnName: '',
           colorColumnName: '',
           y2ColumnName: '',
-          colorScheme: 'multicolor_yellow'
+          colorScheme: 'multicolor_yellow',
         },
         {
           children: [
             {
-              text: ''
-            }
+              text: '',
+            },
           ],
           id: 'wUdBS9E3cN2Nx6sdY3tdX',
-          type: 'p'
+          type: 'p',
         },
         {
           children: [
             {
-              text: "In the chart above we can see what the bitcoin price has done each month going back to 2017 (Binance doesn't seem to want to give me anymore data)."
-            }
+              text: "In the chart above we can see what the bitcoin price has done each month going back to 2017 (Binance doesn't seem to want to give me anymore data).",
+            },
           ],
           type: 'p',
-          id: 'vGwo3C8btS6ZWCt2Gs35z'
+          id: 'vGwo3C8btS6ZWCt2Gs35z',
         },
         {
           children: [
             {
-              text: 'The power of hindsight'
-            }
+              text: 'The power of hindsight',
+            },
           ],
           type: 'h2',
-          id: 'l7FU0K0ziuA-CU1rhF07g'
+          id: 'l7FU0K0ziuA-CU1rhF07g',
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'InvestedAmount'
-                }
+                  text: 'InvestedAmount',
+                },
               ],
               type: 'structured_varname',
-              id: '6KV2uteKFc8b9UQSR_xqi'
+              id: '6KV2uteKFc8b9UQSR_xqi',
             },
             {
               children: [
                 {
-                  text: '$100'
-                }
+                  text: '$100',
+                },
               ],
               type: 'code_line_v2_code',
-              id: 'Q8aAp3Uz6vT-UghTm_uaX'
-            }
+              id: 'Q8aAp3Uz6vT-UghTm_uaX',
+            },
           ],
           id: '9tOykJ2nbeJWndvLyv_l0',
-          type: 'code_line_v2'
+          type: 'code_line_v2',
         },
         {
           children: [
             {
-              text: "Let's say you invest "
+              text: "Let's say you invest ",
             },
             {
               text: 'exprRef_9tOykJ2nbeJWndvLyv_l0',
-              magicnumberz: true
+              magicnumberz: true,
             },
             {
-              text: ' each month, and sold it:'
-            }
+              text: ' each month, and sold it:',
+            },
           ],
           type: 'p',
-          id: '8q0Loson_clz58M3tu0Vp'
+          id: '8q0Loson_clz58M3tu0Vp',
         },
         {
           children: [
@@ -411,426 +411,426 @@ describe.sequential('EditorController', () => {
                 {
                   children: [
                     {
-                      text: 'Today latest price'
-                    }
+                      text: 'Today latest price',
+                    },
                   ],
                   type: 'lic',
-                  id: 'KdNmH3lzbSutPrIHl1WdJ'
-                }
+                  id: 'KdNmH3lzbSutPrIHl1WdJ',
+                },
               ],
               type: 'li',
-              id: 'uqaxtCJd7IjSrExuRKDv4'
+              id: 'uqaxtCJd7IjSrExuRKDv4',
             },
             {
               children: [
                 {
                   children: [
                     {
-                      text: 'Peak price'
-                    }
+                      text: 'Peak price',
+                    },
                   ],
                   type: 'lic',
-                  id: 'A_Jb5oFPN5MkB2X24FSuA'
-                }
+                  id: 'A_Jb5oFPN5MkB2X24FSuA',
+                },
               ],
               type: 'li',
-              id: 's6lVMNN9629kooQGr31db'
-            }
+              id: 's6lVMNN9629kooQGr31db',
+            },
           ],
           type: 'ul',
-          id: '3ipL1Lm3hzLkMnWCWdciu'
+          id: '3ipL1Lm3hzLkMnWCWdciu',
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'BitcoinPrice'
-                }
+                  text: 'BitcoinPrice',
+                },
               ],
               type: 'structured_varname',
-              id: 'RVzwFywQjfQwRXaCWe9tH'
+              id: 'RVzwFywQjfQwRXaCWe9tH',
             },
             {
               children: [
                 {
-                  text: ''
+                  text: '',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: 'NswFHPrcweKD_YDPskRCz',
                   type: 'smart-ref',
                   blockId: 'GyuCJCNpOJdZK9kKGvokx',
                   columnId: 'GyuCJCNpOJdZK9kKGvokx--1',
-                  lastSeenVariableName: 'BitcoinData.price'
+                  lastSeenVariableName: 'BitcoinData.price',
                 },
                 {
-                  text: ' in $ per BTC'
-                }
+                  text: ' in $ per BTC',
+                },
               ],
               type: 'code_line_v2_code',
-              id: 'fuBc5tvKrjL3teeMjWIHL'
-            }
+              id: 'fuBc5tvKrjL3teeMjWIHL',
+            },
           ],
           id: 'jdMTopGHktAVGlCh91rYX',
-          type: 'code_line_v2'
+          type: 'code_line_v2',
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'PeakPrice'
-                }
+                  text: 'PeakPrice',
+                },
               ],
               type: 'structured_varname',
-              id: 'QI1OG88F37Z02BAf3v_gi'
+              id: 'QI1OG88F37Z02BAf3v_gi',
             },
             {
               children: [
                 {
-                  text: 'max('
+                  text: 'max(',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: 'nQyllzIgqekxfdDn9Nm4i',
                   type: 'smart-ref',
                   blockId: 'jdMTopGHktAVGlCh91rYX',
                   columnId: null,
-                  lastSeenVariableName: 'BitcoinPrice'
+                  lastSeenVariableName: 'BitcoinPrice',
                 },
                 {
-                  text: ')'
-                }
+                  text: ')',
+                },
               ],
               type: 'code_line_v2_code',
-              id: '2qH5JNWkJfmRbrAWUJhZg'
-            }
+              id: '2qH5JNWkJfmRbrAWUJhZg',
+            },
           ],
           id: 'k3jCfFqYC0z_v7GF8tk-r',
-          type: 'code_line_v2'
+          type: 'code_line_v2',
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'TodaysPrice'
-                }
+                  text: 'TodaysPrice',
+                },
               ],
               type: 'structured_varname',
-              id: 'vf7EyIa4tyMcDVD3hIDQR'
+              id: 'vf7EyIa4tyMcDVD3hIDQR',
             },
             {
               children: [
                 {
-                  text: 'last('
+                  text: 'last(',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: 'GTrNC6wWEwbUJ6CJtY9m-',
                   type: 'smart-ref',
                   blockId: 'jdMTopGHktAVGlCh91rYX',
                   columnId: null,
-                  lastSeenVariableName: 'BitcoinPrice'
+                  lastSeenVariableName: 'BitcoinPrice',
                 },
                 {
-                  text: ')'
-                }
+                  text: ')',
+                },
               ],
               type: 'code_line_v2_code',
-              id: 'N1iJv0lvd1FHuAogNCe70'
-            }
+              id: 'N1iJv0lvd1FHuAogNCe70',
+            },
           ],
           id: 'mERL-ku9eNOlqHRf8pXnW',
-          type: 'code_line_v2'
+          type: 'code_line_v2',
         },
         {
           children: [
             {
-              text: "Let's take the prices of the time, and multiply them by our "
+              text: "Let's take the prices of the time, and multiply them by our ",
             },
             {
               text: 'InvestedAmount',
-              magicnumberz: true
+              magicnumberz: true,
             },
             {
-              text: ' '
-            }
+              text: ' ',
+            },
           ],
           type: 'p',
-          id: 'ZyoVc0-yXtYftxuF2ttcA'
+          id: 'ZyoVc0-yXtYftxuF2ttcA',
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'BitcoinsAmount'
-                }
+                  text: 'BitcoinsAmount',
+                },
               ],
               type: 'structured_varname',
-              id: 'vS96FDzrzssQM7zdXdrt4'
+              id: 'vS96FDzrzssQM7zdXdrt4',
             },
             {
               children: [
                 {
-                  text: ''
+                  text: '',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: '_iFMMsi1r01NMsJOuoMSm',
                   type: 'smart-ref',
                   blockId: '9tOykJ2nbeJWndvLyv_l0',
                   columnId: null,
-                  lastSeenVariableName: 'InvestedAmount'
+                  lastSeenVariableName: 'InvestedAmount',
                 },
                 {
-                  text: ' / '
+                  text: ' / ',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: 'qLq8QfoRKQHURUQFfUEG7',
                   type: 'smart-ref',
                   blockId: 'jdMTopGHktAVGlCh91rYX',
                   columnId: null,
-                  lastSeenVariableName: 'BitcoinPrice'
+                  lastSeenVariableName: 'BitcoinPrice',
                 },
                 {
-                  text: ''
-                }
+                  text: '',
+                },
               ],
               type: 'code_line_v2_code',
-              id: '1ueLNygk1pF2Jw9oEs2Nu'
-            }
+              id: '1ueLNygk1pF2Jw9oEs2Nu',
+            },
           ],
           id: '12xKR72aofcJvJiLTeamW',
-          type: 'code_line_v2'
+          type: 'code_line_v2',
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'SellValueAtPeak'
-                }
+                  text: 'SellValueAtPeak',
+                },
               ],
               type: 'structured_varname',
-              id: 'Fqg90kv51B9mrhVaQfe0c'
+              id: 'Fqg90kv51B9mrhVaQfe0c',
             },
             {
               children: [
                 {
-                  text: ''
+                  text: '',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: '8pKpLMlh2rNtE1XtTcNZ_',
                   type: 'smart-ref',
                   blockId: '12xKR72aofcJvJiLTeamW',
                   columnId: null,
-                  lastSeenVariableName: 'BitcoinsAmount'
+                  lastSeenVariableName: 'BitcoinsAmount',
                 },
                 {
-                  text: ' * '
+                  text: ' * ',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: 'ob1eb0AsVhOdBNhSax1sz',
                   type: 'smart-ref',
                   blockId: 'k3jCfFqYC0z_v7GF8tk-r',
                   columnId: null,
-                  lastSeenVariableName: 'PeakPrice'
+                  lastSeenVariableName: 'PeakPrice',
                 },
                 {
-                  text: ''
-                }
+                  text: '',
+                },
               ],
               type: 'code_line_v2_code',
-              id: 'yTebXhOFO9KX4kBAts2Yg'
-            }
+              id: 'yTebXhOFO9KX4kBAts2Yg',
+            },
           ],
           id: 'Lck_-CP4psWuu8emv-roz',
-          type: 'code_line_v2'
+          type: 'code_line_v2',
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'SellValueToday'
-                }
+                  text: 'SellValueToday',
+                },
               ],
               type: 'structured_varname',
-              id: 'EfHfNIziuH8XtOuflg_cK'
+              id: 'EfHfNIziuH8XtOuflg_cK',
             },
             {
               children: [
                 {
-                  text: ''
+                  text: '',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: '2XaGSZdyYDZaXWK2f9W47',
                   type: 'smart-ref',
                   blockId: '12xKR72aofcJvJiLTeamW',
                   columnId: null,
-                  lastSeenVariableName: 'BitcoinsAmount'
+                  lastSeenVariableName: 'BitcoinsAmount',
                 },
                 {
-                  text: ' * '
+                  text: ' * ',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: 'Pk5nrylTt095ro61yYRLD',
                   type: 'smart-ref',
                   blockId: 'mERL-ku9eNOlqHRf8pXnW',
                   columnId: null,
-                  lastSeenVariableName: 'TodaysPrice'
+                  lastSeenVariableName: 'TodaysPrice',
                 },
                 {
-                  text: ''
-                }
+                  text: '',
+                },
               ],
               type: 'code_line_v2_code',
-              id: 'uywhgnrSue5a9gBCyrOk0'
-            }
+              id: 'uywhgnrSue5a9gBCyrOk0',
+            },
           ],
           id: 'fwjX8cr7yq-zXNW2H9jdu',
-          type: 'code_line_v2'
+          type: 'code_line_v2',
         },
         {
           children: [
             {
-              text: 'So the most you would sell'
-            }
+              text: 'So the most you would sell',
+            },
           ],
           type: 'p',
-          id: 'XfFU8iEd2K1neoyXvbPTr'
+          id: 'XfFU8iEd2K1neoyXvbPTr',
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'SellAtPeakMax'
-                }
+                  text: 'SellAtPeakMax',
+                },
               ],
               type: 'structured_varname',
-              id: 'Do6sy-XG0FnbscMDde2Ao'
+              id: 'Do6sy-XG0FnbscMDde2Ao',
             },
             {
               children: [
                 {
-                  text: 'max('
+                  text: 'max(',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: '0bCB7rYc5d1HsUAKAZpYC',
                   type: 'smart-ref',
                   blockId: 'Lck_-CP4psWuu8emv-roz',
                   columnId: null,
-                  lastSeenVariableName: 'SellValueAtPeak'
+                  lastSeenVariableName: 'SellValueAtPeak',
                 },
                 {
-                  text: ')'
-                }
+                  text: ')',
+                },
               ],
               type: 'code_line_v2_code',
-              id: 'tDu3GvENJXsVkgKYFg143'
-            }
+              id: 'tDu3GvENJXsVkgKYFg143',
+            },
           ],
           id: 'UvZ77_XB62cwHyJvbZVjA',
-          type: 'code_line_v2'
+          type: 'code_line_v2',
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'SellAtToday'
-                }
+                  text: 'SellAtToday',
+                },
               ],
               type: 'structured_varname',
-              id: 'LStGxOAWqazV9S0cMJ9rG'
+              id: 'LStGxOAWqazV9S0cMJ9rG',
             },
             {
               children: [
                 {
-                  text: 'max('
+                  text: 'max(',
                 },
                 {
                   children: [
                     {
-                      text: ''
-                    }
+                      text: '',
+                    },
                   ],
                   id: 'X3DWZ1KQX5mxBXUZgEO7u',
                   type: 'smart-ref',
                   blockId: 'fwjX8cr7yq-zXNW2H9jdu',
                   columnId: null,
-                  lastSeenVariableName: 'SellValueToday'
+                  lastSeenVariableName: 'SellValueToday',
                 },
                 {
-                  text: ')'
-                }
+                  text: ')',
+                },
               ],
               type: 'code_line_v2_code',
-              id: 'gT2a44UYOSjTGdwDByS5z'
-            }
+              id: 'gT2a44UYOSjTGdwDByS5z',
+            },
           ],
           id: 'hLEUKd__b9hHCtBoRHjbo',
-          type: 'code_line_v2'
+          type: 'code_line_v2',
         },
         {
           children: [
             {
-              text: ''
-            }
+              text: '',
+            },
           ],
           type: 'p',
-          id: 'BFG8l8jyf7_r3C3VK8YD3'
-        }
+          id: 'BFG8l8jyf7_r3C3VK8YD3',
+        },
       ];
 
       const controller = new EditorController('id', []);
@@ -839,7 +839,7 @@ describe.sequential('EditorController', () => {
           controller.apply({
             type: 'insert_node',
             path: [i],
-            node: notebook[i]
+            node: notebook[i],
           });
         }
       });
@@ -853,10 +853,10 @@ describe.sequential('EditorController', () => {
       expect(controller.children[TITLE_INDEX]).toMatchObject({
         children: [
           {
-            text: 'How rich would you be if you invested in bitcoin'
-          }
+            text: 'How rich would you be if you invested in bitcoin',
+          },
         ],
-        type: 'title'
+        type: 'title',
       });
 
       // Really just making sure
@@ -879,13 +879,13 @@ describe.sequential('EditorController', () => {
         {
           type: 'p',
           id: 'p1',
-          children: [{ text: 'This is a paragraph' }]
+          children: [{ text: 'This is a paragraph' }],
         },
         {
           type: 'p',
           id: 'p2',
-          children: [{ text: 'This is another paragraph' }]
-        }
+          children: [{ text: 'This is another paragraph' }],
+        },
       ];
 
       controller.withoutNormalizing(() => {
@@ -895,8 +895,8 @@ describe.sequential('EditorController', () => {
           node: {
             type: 'title',
             id: 'titleId',
-            children: [{ text: 'My Title' }]
-          } satisfies TitleElement
+            children: [{ text: 'My Title' }],
+          } satisfies TitleElement,
         });
 
         controller.apply({
@@ -910,22 +910,22 @@ describe.sequential('EditorController', () => {
               {
                 type: 'p',
                 id: 'p-tab-1',
-                children: [{ text: 'inside tab' }]
-              }
-            ]
-          } satisfies TabElement
+                children: [{ text: 'inside tab' }],
+              },
+            ],
+          } satisfies TabElement,
         });
 
         controller.apply({
           type: 'insert_node',
           path: [2],
-          node: mixed[0]
+          node: mixed[0],
         });
 
         controller.apply({
           type: 'insert_node',
           path: [3],
-          node: mixed[1]
+          node: mixed[1],
         });
       });
 
@@ -933,50 +933,50 @@ describe.sequential('EditorController', () => {
         {
           children: [
             {
-              text: 'My Title'
-            }
+              text: 'My Title',
+            },
           ],
           id: expect.any(String),
-          type: 'title'
+          type: 'title',
         },
         {
           type: ELEMENT_DATA_TAB,
-          children: []
+          children: [],
         },
         {
           children: [
             {
               children: [
                 {
-                  text: 'inside tab'
-                }
+                  text: 'inside tab',
+                },
               ],
               id: expect.any(String),
-              type: 'p'
+              type: 'p',
             },
             {
               children: [
                 {
-                  text: 'This is a paragraph'
-                }
+                  text: 'This is a paragraph',
+                },
               ],
               id: expect.any(String),
-              type: 'p'
+              type: 'p',
             },
             {
               children: [
                 {
-                  text: 'This is another paragraph'
-                }
+                  text: 'This is another paragraph',
+                },
               ],
               id: expect.any(String),
-              type: 'p'
-            }
+              type: 'p',
+            },
           ],
           id: expect.any(String),
           name: 'hello',
-          type: 'tab'
-        }
+          type: 'tab',
+        },
       ]);
     });
   });
@@ -1000,7 +1000,7 @@ describe.sequential('EditorController', () => {
         type: ELEMENT_TAB,
         id,
         name: 'My Name!',
-        children: expect.any(Array)
+        children: expect.any(Array),
       });
     });
 
@@ -1048,11 +1048,11 @@ describe.sequential('EditorController', () => {
                 {
                   id: nanoid(),
                   type: ELEMENT_PARAGRAPH,
-                  children: [{ text: 'I am a paragraph' }]
-                }
-              ]
+                  children: [{ text: 'I am a paragraph' }],
+                },
+              ],
             } satisfies TabElement,
-            path: [0]
+            path: [0],
           });
         });
 
@@ -1060,31 +1060,31 @@ describe.sequential('EditorController', () => {
           {
             children: [
               {
-                text: 'Welcome to Decipad!'
-              }
+                text: 'Welcome to Decipad!',
+              },
             ],
-            type: 'title'
+            type: 'title',
           },
           {
             type: ELEMENT_DATA_TAB,
-            children: []
+            children: [],
           },
           {
             children: [
               {
                 children: [
                   {
-                    text: 'I am a paragraph'
-                  }
+                    text: 'I am a paragraph',
+                  },
                 ],
-                type: 'p'
-              }
+                type: 'p',
+              },
             ],
             icon: 'Deci',
             isHidden: false,
             name: 'Tab',
-            type: 'tab'
-          }
+            type: 'tab',
+          },
         ]);
       });
 
@@ -1100,9 +1100,9 @@ describe.sequential('EditorController', () => {
               name: 'Tab',
               icon: 'Deci',
               isHidden: false,
-              children: []
+              children: [],
             } satisfies TabElement,
-            path: [0]
+            path: [0],
           });
         });
 
@@ -1110,27 +1110,27 @@ describe.sequential('EditorController', () => {
           {
             children: [
               {
-                text: 'Welcome to Decipad!'
-              }
+                text: 'Welcome to Decipad!',
+              },
             ],
-            type: 'title'
+            type: 'title',
           },
           {
             type: ELEMENT_DATA_TAB,
-            children: []
+            children: [],
           },
           {
             children: [
               {
                 type: 'p',
-                children: [{ text: '' }]
-              }
+                children: [{ text: '' }],
+              },
             ],
             icon: 'Deci',
             isHidden: false,
             name: 'Tab',
-            type: 'tab'
-          }
+            type: 'tab',
+          },
         ]);
       });
 
@@ -1142,39 +1142,39 @@ describe.sequential('EditorController', () => {
           node: {
             id: 'titleid',
             type: 'title',
-            children: [{ text: 'my title' }]
+            children: [{ text: 'my title' }],
           } satisfies TitleElement,
-          path: [0]
+          path: [0],
         });
 
         expect(controller.children).toMatchObject([
           {
             children: [
               {
-                text: 'my title'
-              }
+                text: 'my title',
+              },
             ],
             id: 'titleid',
-            type: 'title'
+            type: 'title',
           },
           {
             type: ELEMENT_DATA_TAB,
-            children: []
+            children: [],
           },
           {
             children: [
               {
                 children: [
                   {
-                    text: ''
-                  }
+                    text: '',
+                  },
                 ],
-                type: 'p'
-              }
+                type: 'p',
+              },
             ],
             name: 'First tab',
-            type: 'tab'
-          }
+            type: 'tab',
+          },
         ]);
       });
 
@@ -1192,11 +1192,11 @@ describe.sequential('EditorController', () => {
                 {
                   type: ELEMENT_PARAGRAPH,
                   id: nanoid(),
-                  children: [{ text: '' }]
-                }
-              ]
+                  children: [{ text: '' }],
+                },
+              ],
             } satisfies TabElement,
-            path: [0]
+            path: [0],
           });
 
           controller.apply({
@@ -1204,9 +1204,9 @@ describe.sequential('EditorController', () => {
             node: {
               id: 'titleid',
               type: 'title',
-              children: [{ text: 'title' }]
+              children: [{ text: 'title' }],
             } satisfies TitleElement,
-            path: [1]
+            path: [1],
           });
         });
 
@@ -1216,29 +1216,29 @@ describe.sequential('EditorController', () => {
           {
             children: [
               {
-                text: 'title'
-              }
+                text: 'title',
+              },
             ],
-            type: 'title'
+            type: 'title',
           },
           {
             type: ELEMENT_DATA_TAB,
-            children: []
+            children: [],
           },
           {
             children: [
               {
                 children: [
                   {
-                    text: ''
-                  }
+                    text: '',
+                  },
                 ],
-                type: 'p'
-              }
+                type: 'p',
+              },
             ],
             name: 'tabname',
-            type: 'tab'
-          }
+            type: 'tab',
+          },
         ]);
       });
 
@@ -1252,9 +1252,9 @@ describe.sequential('EditorController', () => {
           children: [
             {
               type: 'p',
-              children: [{ text: '' }]
-            }
-          ]
+              children: [{ text: '' }],
+            },
+          ],
         });
       });
     }
@@ -1268,8 +1268,8 @@ describe.sequential('EditorController', () => {
         path: [0],
         node: {
           type: ELEMENT_TITLE,
-          children: [{ text: 'title here' }]
-        }
+          children: [{ text: 'title here' }],
+        },
       });
 
       controller.insertTab('tab1');
@@ -1288,8 +1288,8 @@ describe.sequential('EditorController', () => {
         path: [0],
         node: {
           type: ELEMENT_TITLE,
-          children: [{ text: 'title here' }]
-        }
+          children: [{ text: 'title here' }],
+        },
       });
 
       controller.insertTab('tab1');
@@ -1312,7 +1312,7 @@ describe.sequential('EditorController', () => {
   describe.sequential('With sub-editor plugins', () => {
     it('works with a plugin that ensures a paragraph on every sub-editor', () => {
       const controller = new EditorController('id', [
-        createTrailingParagraphPlugin()
+        createTrailingParagraphPlugin(),
       ]);
       controller.forceNormalize();
 
@@ -1320,7 +1320,7 @@ describe.sequential('EditorController', () => {
         controller.apply({
           type: 'insert_node',
           path: [2, 1],
-          node: { type: ELEMENT_PARAGRAPH, children: [{ text: 'not empty' }] }
+          node: { type: ELEMENT_PARAGRAPH, children: [{ text: 'not empty' }] },
         });
       });
 
@@ -1328,45 +1328,45 @@ describe.sequential('EditorController', () => {
         {
           children: [
             {
-              text: 'Welcome to Decipad!'
-            }
+              text: 'Welcome to Decipad!',
+            },
           ],
-          type: 'title'
+          type: 'title',
         },
         {
           type: ELEMENT_DATA_TAB,
-          children: []
+          children: [],
         },
         {
           children: [
             {
               children: [
                 {
-                  text: ''
-                }
+                  text: '',
+                },
               ],
-              type: 'p'
+              type: 'p',
             },
             {
               children: [
                 {
-                  text: 'not empty'
-                }
+                  text: 'not empty',
+                },
               ],
-              type: 'p'
+              type: 'p',
             },
             {
               children: [
                 {
-                  text: ''
-                }
+                  text: '',
+                },
               ],
-              type: 'p'
-            }
+              type: 'p',
+            },
           ],
           name: 'First tab',
-          type: 'tab'
-        }
+          type: 'tab',
+        },
       ]);
     });
   });
@@ -1393,8 +1393,8 @@ describe.sequential('EditorController', () => {
         path: [0],
         node: {
           type: 'title',
-          children: [{ text: 'my title' }]
-        }
+          children: [{ text: 'my title' }],
+        },
       });
 
       expect(controller.getTitle()).toBe('my title');
@@ -1416,15 +1416,15 @@ describe.sequential('EditorController', () => {
             {
               id: 'calc-name-1',
               type: ELEMENT_STRUCTURED_VARNAME,
-              children: [{ text: 'My Var Name' }]
+              children: [{ text: 'My Var Name' }],
             },
             {
               id: 'calc-code-1',
               type: ELEMENT_CODE_LINE_V2_CODE,
-              children: [{ text: '5' }]
-            }
-          ]
-        } satisfies DataTabChildrenElement
+              children: [{ text: '5' }],
+            },
+          ],
+        } satisfies DataTabChildrenElement,
       });
     });
   });
@@ -1445,15 +1445,15 @@ describe('Actions', () => {
       node: {
         id: 'h2',
         type: ELEMENT_H2,
-        children: [{ text: 'h2 text' }]
-      }
+        children: [{ text: 'h2 text' }],
+      },
     });
 
     controller.insertTab();
     controller.apply({
       type: 'move_node',
       path: [FIRST_TAB_INDEX, 0],
-      newPath: [FIRST_TAB_INDEX + 1, 0]
+      newPath: [FIRST_TAB_INDEX + 1, 0],
     });
 
     expect(controller.children[FIRST_TAB_INDEX]).toMatchObject({
@@ -1461,14 +1461,14 @@ describe('Actions', () => {
         {
           children: [
             {
-              text: ''
-            }
+              text: '',
+            },
           ],
-          type: 'p'
-        }
+          type: 'p',
+        },
       ],
       name: 'First tab',
-      type: 'tab'
+      type: 'tab',
     });
 
     expect(controller.children[FIRST_TAB_INDEX + 1]).toMatchObject({
@@ -1476,23 +1476,23 @@ describe('Actions', () => {
         {
           children: [
             {
-              text: 'h2 text'
-            }
+              text: 'h2 text',
+            },
           ],
           id: 'h2',
-          type: 'h2'
+          type: 'h2',
         },
         {
           children: [
             {
-              text: ''
-            }
+              text: '',
+            },
           ],
-          type: 'p'
-        }
+          type: 'p',
+        },
       ],
       name: 'New tab',
-      type: 'tab'
+      type: 'tab',
     });
   });
 
@@ -1507,8 +1507,8 @@ describe('Actions', () => {
       node: {
         id: 'h2',
         type: ELEMENT_H2,
-        children: [{ text: 'h2 text' }]
-      }
+        children: [{ text: 'h2 text' }],
+      },
     });
 
     expect(controller.children[DATA_TAB_INDEX].children).toHaveLength(0);
@@ -1518,7 +1518,7 @@ describe('Actions', () => {
       controller.apply({
         type: 'move_node',
         newPath: [DATA_TAB_INDEX, 0],
-        path: [FIRST_TAB_INDEX, 0]
+        path: [FIRST_TAB_INDEX, 0],
       });
 
       expect(controller.children[DATA_TAB_INDEX]).toMatchObject({
@@ -1526,13 +1526,13 @@ describe('Actions', () => {
           {
             children: [
               {
-                text: 'h2 text'
-              }
+                text: 'h2 text',
+              },
             ],
-            type: 'h2'
-          }
+            type: 'h2',
+          },
         ],
-        type: 'data-tab'
+        type: 'data-tab',
       });
     });
 
@@ -1546,8 +1546,8 @@ describe('Actions', () => {
       node: {
         id: 'h2',
         type: ELEMENT_H2,
-        children: [{ text: 'h2 text' }]
-      }
+        children: [{ text: 'h2 text' }],
+      },
     });
 
     expect(controller.children[DATA_TAB_INDEX].children).toHaveLength(0);
@@ -1557,7 +1557,7 @@ describe('Actions', () => {
       controller.apply({
         type: 'move_node',
         newPath: [TITLE_INDEX, 0],
-        path: [FIRST_TAB_INDEX, 0]
+        path: [FIRST_TAB_INDEX, 0],
       });
 
       expect(controller.children[TITLE_INDEX]).toMatchObject({
@@ -1565,16 +1565,16 @@ describe('Actions', () => {
           {
             children: [
               {
-                text: 'h2 text'
-              }
+                text: 'h2 text',
+              },
             ],
-            type: 'h2'
+            type: 'h2',
           },
           {
-            text: 'Welcome to Decipad!'
-          }
+            text: 'Welcome to Decipad!',
+          },
         ],
-        type: 'title'
+        type: 'title',
       });
     });
   });
@@ -1594,8 +1594,8 @@ describe('Actions', () => {
       node: {
         id: 'h2',
         type: ELEMENT_H2,
-        children: [{ text: 'h2 text' }]
-      }
+        children: [{ text: 'h2 text' }],
+      },
     });
 
     onMoveToTab(controller, 'h2', 'tab-2');
@@ -1610,11 +1610,11 @@ describe('Actions', () => {
     expect(controller.children[FIRST_TAB_INDEX + 1].children).toContainEqual({
       children: [
         {
-          text: 'h2 text'
-        }
+          text: 'h2 text',
+        },
       ],
       id: 'h2',
-      type: 'h2'
+      type: 'h2',
     });
   });
 });
@@ -1637,21 +1637,21 @@ describe('findNodeEntry', () => {
       node: {
         id: 'my-id',
         type: ELEMENT_PARAGRAPH,
-        children: [{ text: 'some-text' }]
-      } satisfies ParagraphElement
+        children: [{ text: 'some-text' }],
+      } satisfies ParagraphElement,
     });
 
     expect(controller.findNodeEntryById('my-id')).toMatchObject([
       {
         children: [
           {
-            text: 'some-text'
-          }
+            text: 'some-text',
+          },
         ],
         id: 'my-id',
-        type: 'p'
+        type: 'p',
       },
-      [2, 0]
+      [2, 0],
     ]);
   });
 
@@ -1666,23 +1666,23 @@ describe('findNodeEntry', () => {
           {
             id: 'my-id2',
             type: ELEMENT_PARAGRAPH,
-            children: [{ text: 'some-text' }]
-          } satisfies ParagraphElement
-        ]
-      } satisfies LayoutElement
+            children: [{ text: 'some-text' }],
+          } satisfies ParagraphElement,
+        ],
+      } satisfies LayoutElement,
     });
 
     expect(controller.findNodeEntryById('my-id2')).toMatchObject([
       {
         children: [
           {
-            text: 'some-text'
-          }
+            text: 'some-text',
+          },
         ],
         id: 'my-id2',
-        type: 'p'
+        type: 'p',
       },
-      [2, 0, 0]
+      [2, 0, 0],
     ]);
   });
 });

@@ -5,17 +5,16 @@ import {
   getUsedVariables,
   getVariableChangeObservable,
   withControllerSideEffects,
-  withVariableDependencies
+  withVariableDependencies,
 } from './integrations';
 import { EditorController } from '../EditorController';
-import { FIRST_TAB_INDEX } from '../constants';
 import {
   DATA_TAB_INDEX,
   ELEMENT_INTEGRATION,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_TABLE_COLUMN_FORMULA,
   IntegrationTypes,
-  TableColumnFormulaElement
+  TableColumnFormulaElement,
 } from '@decipad/editor-types';
 import { assert, noop } from '@decipad/utils';
 import { Computer, getComputer, parseBlockOrThrow } from '@decipad/computer';
@@ -34,13 +33,13 @@ describe('Inserting / Updating intergrations', () => {
       renameIntegration: noop,
       updateFormulas: noop,
       updateColumns: noop,
-      deleteIntegration: noop
+      deleteIntegration: noop,
     });
 
     upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: Date.now().toString(),
-      children: [{ text: 'name' }]
+      children: [{ text: 'name' }],
     } as any);
 
     expect(blockIds).toMatchObject(['my-block-id']);
@@ -57,7 +56,7 @@ describe('Inserting / Updating intergrations', () => {
       renameIntegration: noop,
       updateFormulas: noop,
       updateColumns: noop,
-      deleteIntegration: noop
+      deleteIntegration: noop,
     });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -67,14 +66,14 @@ describe('Inserting / Updating intergrations', () => {
     upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date,
-      children: [{ text: 'name' }]
+      children: [{ text: 'name' }],
     } as any);
     expect(blockIds).toMatchObject(['my-block-id']);
 
     upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date,
-      children: [{ text: 'name' }]
+      children: [{ text: 'name' }],
     } as any);
     expect(blockIds).toMatchObject(['my-block-id']);
   });
@@ -90,20 +89,20 @@ describe('Inserting / Updating intergrations', () => {
       renameIntegration: noop,
       updateFormulas: noop,
       updateColumns: noop,
-      deleteIntegration: noop
+      deleteIntegration: noop,
     });
 
     upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: null,
-      children: [{ text: 'name' }]
+      children: [{ text: 'name' }],
     } as any);
     expect(blockIds).toMatchObject(['my-block-id']);
 
     upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: null,
-      children: [{ text: 'name' }]
+      children: [{ text: 'name' }],
     } as any);
 
     expect(blockIds).toMatchObject(['my-block-id', 'my-block-id']);
@@ -123,7 +122,7 @@ describe('Inserting / Updating intergrations', () => {
       },
       updateFormulas: noop,
       updateColumns: noop,
-      deleteIntegration: noop
+      deleteIntegration: noop,
     });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -132,7 +131,7 @@ describe('Inserting / Updating intergrations', () => {
     upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
-      children: [{ text: 'name' }]
+      children: [{ text: 'name' }],
     } as any);
 
     expect(renamingBlockIds).toMatchObject([]);
@@ -141,7 +140,7 @@ describe('Inserting / Updating intergrations', () => {
     upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
-      children: [{ text: 'new-name' }]
+      children: [{ text: 'new-name' }],
     } as any);
 
     expect(blockIds).toMatchObject(['my-block-id']);
@@ -162,7 +161,7 @@ describe('Inserting / Updating intergrations', () => {
         updatedFormulasBlockIds.push(block.id);
       },
       updateColumns: noop,
-      deleteIntegration: noop
+      deleteIntegration: noop,
     });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -171,7 +170,7 @@ describe('Inserting / Updating intergrations', () => {
     upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
-      children: [{ text: 'name' }]
+      children: [{ text: 'name' }],
     } as any);
 
     expect(updatedFormulasBlockIds).toMatchObject([]);
@@ -186,9 +185,9 @@ describe('Inserting / Updating intergrations', () => {
           id: 'formula-1',
           type: ELEMENT_TABLE_COLUMN_FORMULA,
           columnId: 'formula-1',
-          children: [{ text: '1+1' }]
-        } satisfies TableColumnFormulaElement
-      ]
+          children: [{ text: '1+1' }],
+        } satisfies TableColumnFormulaElement,
+      ],
     } as any);
 
     expect(blockIds).toMatchObject(['my-block-id']);
@@ -209,7 +208,7 @@ describe('Inserting / Updating intergrations', () => {
         updatedFormulasBlockIds.push(block.id);
       },
       updateColumns: noop,
-      deleteIntegration: noop
+      deleteIntegration: noop,
     });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -218,7 +217,7 @@ describe('Inserting / Updating intergrations', () => {
     upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
-      children: [{ text: 'name' }]
+      children: [{ text: 'name' }],
     } as any);
 
     expect(updatedFormulasBlockIds).toMatchObject([]);
@@ -234,9 +233,9 @@ describe('Inserting / Updating intergrations', () => {
           type: ELEMENT_TABLE_COLUMN_FORMULA,
           columnId: 'formula-1',
           varName: 'name',
-          children: [{ text: '1+1' }]
-        } satisfies TableColumnFormulaElement
-      ]
+          children: [{ text: '1+1' }],
+        } satisfies TableColumnFormulaElement,
+      ],
     } as any);
 
     expect(blockIds).toMatchObject(['my-block-id']);
@@ -252,15 +251,15 @@ describe('Inserting / Updating intergrations', () => {
           type: ELEMENT_TABLE_COLUMN_FORMULA,
           columnId: 'formula-1',
           varName: 'name-changed',
-          children: [{ text: '1+1' }]
-        } satisfies TableColumnFormulaElement
-      ]
+          children: [{ text: '1+1' }],
+        } satisfies TableColumnFormulaElement,
+      ],
     } as any);
 
     expect(blockIds).toMatchObject(['my-block-id']);
     expect(updatedFormulasBlockIds).toMatchObject([
       'my-block-id',
-      'my-block-id'
+      'my-block-id',
     ]);
   });
 
@@ -278,7 +277,7 @@ describe('Inserting / Updating intergrations', () => {
       updateColumns: (block) => {
         updatedColumnBlockIds.push(block.id);
       },
-      deleteIntegration: noop
+      deleteIntegration: noop,
     });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -288,7 +287,7 @@ describe('Inserting / Updating intergrations', () => {
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [{ text: 'name' }],
-      typeMappings: { col1: { type: { kind: 'number' } } }
+      typeMappings: { col1: { type: { kind: 'number' } } },
     } as any);
 
     expect(updatedColumnBlockIds).toMatchObject([]);
@@ -298,7 +297,7 @@ describe('Inserting / Updating intergrations', () => {
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [{ text: 'name' }],
-      typeMappings: { col1: { type: { kind: 'string' } } }
+      typeMappings: { col1: { type: { kind: 'string' } } },
     } as any);
 
     expect(blockIds).toMatchObject(['my-block-id']);
@@ -315,13 +314,13 @@ describe('Interaction with EditorController', () => {
       {
         type: ELEMENT_STRUCTURED_VARNAME,
         id: '1-1',
-        children: [{ text: 'name ' }]
-      }
+        children: [{ text: 'name ' }],
+      },
     ],
     timeOfLastRun: 'oldTimeOfLastRun',
     typeMappings: {},
     integrationType: { type: 'csv', csvUrl: 'some-url' },
-    isFirstRowHeader: true
+    isFirstRowHeader: true,
   };
 
   beforeEach(() => {
@@ -330,7 +329,7 @@ describe('Interaction with EditorController', () => {
     controller.apply({
       type: 'insert_node',
       node: integrationBlock,
-      path: [DATA_TAB_INDEX, 0]
+      path: [DATA_TAB_INDEX, 0],
     });
   });
 
@@ -361,17 +360,17 @@ describe('Variable change management', () => {
       {
         id: 'id',
         type: ELEMENT_STRUCTURED_VARNAME,
-        children: [{ text: 'varname' }]
-      }
+        children: [{ text: 'varname' }],
+      },
     ],
     filters: [],
     timeOfLastRun: undefined,
     integrationType: {
       type: 'mysql',
       url: 'url',
-      query: ''
+      query: '',
     },
-    isFirstRowHeader: false
+    isFirstRowHeader: false,
   };
 
   it('doesnt update the integration if no variable exists', () => {
@@ -386,7 +385,7 @@ describe('Variable change management', () => {
       },
       getDependencyObservable() {
         return new Observable();
-      }
+      },
     });
 
     assert(integrationBlock.integrationType.type === 'mysql');
@@ -409,7 +408,7 @@ describe('Variable change management', () => {
       },
       getDependencyObservable() {
         return new Observable();
-      }
+      },
     });
 
     updateIntegration(integrationBlock);
@@ -431,7 +430,7 @@ describe('Variable change management', () => {
       },
       getDependencyObservable() {
         return subject.asObservable();
-      }
+      },
     });
 
     updateIntegration(integrationBlock);
@@ -457,7 +456,7 @@ describe('Variable change management', () => {
         },
         getDependencyObservable() {
           return subject.asObservable();
-        }
+        },
       });
 
     updateIntegration(integrationBlock);
@@ -501,7 +500,7 @@ describe('Variable change management', () => {
         },
         getDependencyObservable() {
           return subject.asObservable();
-        }
+        },
       });
 
     updateIntegration(integrationBlock);
@@ -532,7 +531,7 @@ describe('Variable change management', () => {
             usedVariablesGetter,
             computer
           )(block);
-        }
+        },
       });
 
     assert(integrationBlock.integrationType.type === 'mysql');
@@ -544,10 +543,10 @@ describe('Variable change management', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 5', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
     });
 
     updateIntegration(integrationBlock);
@@ -570,17 +569,17 @@ describe('Variable change computer observable', () => {
       {
         id: 'id',
         type: ELEMENT_STRUCTURED_VARNAME,
-        children: [{ text: 'varname' }]
-      }
+        children: [{ text: 'varname' }],
+      },
     ],
     filters: [],
     timeOfLastRun: undefined,
     integrationType: {
       type: 'mysql',
       url: 'url',
-      query: ''
+      query: '',
     },
-    isFirstRowHeader: false
+    isFirstRowHeader: false,
   };
 
   let computer = getComputer();
@@ -599,10 +598,10 @@ describe('Variable change computer observable', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 5', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
     });
 
     const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
@@ -624,10 +623,10 @@ describe('Variable change computer observable', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 6', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable = 6', 'id'),
+          },
+        ],
+      },
     });
 
     expect(counter).toBe(1);
@@ -645,10 +644,10 @@ describe('Variable change computer observable', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 5', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
     });
 
     const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
@@ -670,10 +669,10 @@ describe('Variable change computer observable', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 5', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
     });
 
     expect(counter).toBe(1);
@@ -684,10 +683,10 @@ describe('Variable change computer observable', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 5', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
     });
 
     expect(counter).toBe(1);
@@ -705,10 +704,10 @@ describe('Variable change computer observable', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 5', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
     });
 
     const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
@@ -730,10 +729,10 @@ describe('Variable change computer observable', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 5', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
     });
 
     expect(counter).toBe(1);
@@ -744,10 +743,10 @@ describe('Variable change computer observable', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 6', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable = 6', 'id'),
+          },
+        ],
+      },
     });
 
     expect(counter).toBe(2);
@@ -765,15 +764,15 @@ describe('Variable change computer observable', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 5', 'id')
+            block: parseBlockOrThrow('Variable = 5', 'id'),
           },
           {
             id: 'id-2',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable2 = 5', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable2 = 5', 'id'),
+          },
+        ],
+      },
     });
 
     const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
@@ -795,15 +794,15 @@ describe('Variable change computer observable', () => {
           {
             id: 'id',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable = 5', 'id')
+            block: parseBlockOrThrow('Variable = 5', 'id'),
           },
           {
             id: 'id-2',
             type: 'identified-block',
-            block: parseBlockOrThrow('Variable2 = 5', 'id')
-          }
-        ]
-      }
+            block: parseBlockOrThrow('Variable2 = 5', 'id'),
+          },
+        ],
+      },
     });
 
     expect(counter).toBe(1);

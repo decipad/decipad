@@ -18,8 +18,8 @@ describe('Serializer', () => {
       {
         id: 'id',
         type: 'identified-block',
-        block: parseBlockOrThrow('var = 5', 'id')
-      }
+        block: parseBlockOrThrow('var = 5', 'id'),
+      },
     ]);
 
     await expect(serializer.getVariables()).resolves.toMatchInlineSnapshot(`
@@ -36,18 +36,18 @@ describe('Serializer', () => {
       {
         id: 'id-0',
         type: 'identified-block',
-        block: parseBlockOrThrow('var0 = 5', 'id-0')
+        block: parseBlockOrThrow('var0 = 5', 'id-0'),
       },
       {
         id: 'id-1',
         type: 'identified-block',
-        block: parseBlockOrThrow('var1 = "hello"', 'id-1')
+        block: parseBlockOrThrow('var1 = "hello"', 'id-1'),
       },
       {
         id: 'id-2',
         type: 'identified-block',
-        block: parseBlockOrThrow('var2 = true', 'id-2')
-      }
+        block: parseBlockOrThrow('var2 = true', 'id-2'),
+      },
     ]);
 
     await expect(serializer.getVariables()).resolves.toMatchInlineSnapshot(`
