@@ -37,7 +37,7 @@ export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
 
 export type PartialOptions<
   T extends ImporterTypes,
-  O extends Record<string, any>,
+  O extends Record<string, any>
 > = Omit<Options<T, O>, 'runner'> & {
   runner: Partial<Options<T, O>['runner']>;
 };
@@ -48,12 +48,12 @@ type GenericImportOptions<T extends ImporterTypes> = {
 
 export const isRunnerOfType = <T extends ImporterTypes>(
   runner: Runner,
-  typ: T,
+  typ: T
 ): runner is Runner<T> => runner.type === typ;
 
 export abstract class Runner<
   T extends ImporterTypes = ImporterTypes,
-  O extends Record<string, any> = Record<string, any>,
+  O extends Record<string, any> = Record<string, any>
 > {
   public abstract readonly type: T;
   protected _types: TypeMap = {};
@@ -75,7 +75,7 @@ export abstract class Runner<
 
   constructor(
     id: string,
-    { name, types, importer, padId, runner, filters }: PartialOptions<T, O>,
+    { name, types, importer, padId, runner, filters }: PartialOptions<T, O>
   ) {
     this.name = name;
     this._id = id;
@@ -110,18 +110,18 @@ export abstract class Runner<
   public async renameColumn(
     computer: Computer,
     currentColumnName: string,
-    desiredColumnName: string,
+    desiredColumnName: string
   ): Promise<void> {
     assert(this._nameToColumnId != null);
 
     const sanitizedColumnName = desiredColumnName.replaceAll(
       /[^A-z0-9_-]/g,
-      '',
+      ''
     );
 
     if (this.nameToColumnId == null) {
       throw new Error(
-        'You cant call this function if no import has taken place',
+        'You cant call this function if no import has taken place'
       );
     }
 
@@ -177,13 +177,13 @@ export abstract class Runner<
 
   public setColumnType(
     name: string,
-    type: SimpleTableCellType | undefined,
+    type: SimpleTableCellType | undefined
   ): void {
     const rebuiltTypes = { ...this._types };
 
     const originalName =
       Object.entries(rebuiltTypes).find(
-        ([_, t]) => t?.desiredName === name,
+        ([_, t]) => t?.desiredName === name
       )?.[0] ?? name;
 
     const existingType = rebuiltTypes[originalName];
@@ -202,7 +202,7 @@ export abstract class Runner<
 
   protected abstract fetchData(
     computer: Computer,
-    abortController?: AbortController,
+    abortController?: AbortController
   ): Promise<Uint8Array>;
 
   public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
@@ -219,7 +219,7 @@ export abstract class Runner<
 
   public async import(
     computer: Computer,
-    abortController?: AbortController,
+    abortController?: AbortController
   ): Promise<string> {
     assert(!!this.name);
     const options = this.assertedOptions();
@@ -255,7 +255,7 @@ export abstract class Runner<
                 astNode(
                   'assign',
                   astNode('def', this.name),
-                  astNode('externalref', this._id),
+                  astNode('externalref', this._id)
                 ),
               ],
             },
@@ -273,32 +273,29 @@ export abstract class Runner<
                       'table-column-assign',
                       astNode('tablepartialdef', this.name!),
                       astNode('coldef', col.columnName),
-                      astNode('externalref', col.blockId!),
+                      astNode('externalref', col.blockId!)
                     ),
                   ],
                 },
                 isArtificial: true,
                 artificiallyDerivedFrom: [this.id],
-              }) satisfies IdentifiedBlock,
+              } satisfies IdentifiedBlock)
           ),
         ],
       },
       external: {
         upsert: {
           [this._id]: emptyTable,
-          ...previousColumns.reduce(
-            (prev, next) => {
-              // eslint-disable-next-line no-param-reassign
-              prev[next.blockId!] = {
-                type: { kind: 'pending' },
-                value: Unknown,
-                meta: undefined,
-              };
+          ...previousColumns.reduce((prev, next) => {
+            // eslint-disable-next-line no-param-reassign
+            prev[next.blockId!] = {
+              type: { kind: 'pending' },
+              value: Unknown,
+              meta: undefined,
+            };
 
-              return prev;
-            },
-            {} as Record<string, Result.Result>,
-          ),
+            return prev;
+          }, {} as Record<string, Result.Result>),
         },
       },
     });
@@ -338,7 +335,7 @@ export abstract class Runner<
                   return [k, { type: 'string' }];
               }
             })
-            .filter((i): i is [string, DeciType] => !!i),
+            .filter((i): i is [string, DeciType] => !!i)
         ),
       },
       metaColumnOptions: Object.fromEntries(
@@ -349,11 +346,10 @@ export abstract class Runner<
             k,
             {
               ...v,
-              unit:
-                type && 'unit' in type ? (type.unit ?? undefined) : undefined,
+              unit: type && 'unit' in type ? type.unit ?? undefined : undefined,
             },
           ];
-        }),
+        })
       ),
     });
 
@@ -389,7 +385,7 @@ export abstract class Runner<
       Object.values(nonHiddenColumns),
       Object.keys(nonHiddenColumns),
       filterExpression(this.filters),
-      importedResult.rowCount,
+      importedResult.rowCount
     );
 
     this._nameToColumnId = importedResult.columnNamesToId;

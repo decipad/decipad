@@ -3,43 +3,22 @@ import {
   useNodePath,
   useNodeText,
 } from '@decipad/editor-hooks';
-import type {
-  MyEditor,
-  AnyElement,
-  ParagraphElement,
-  PlateComponent,
-} from '@decipad/editor-types';
+import type { ParagraphElement, PlateComponent } from '@decipad/editor-types';
 import { ELEMENT_PARAGRAPH, useMyEditorRef } from '@decipad/editor-types';
-import { getRangeSafe } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { ParagraphPlaceholder, Paragraph as UIParagraph } from '@decipad/ui';
 import {
   findNodePath,
-  getNodeString,
   insertNodes,
   insertText,
   isElementEmpty,
   isSelectionExpanded,
 } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
-import { useEffect, useState } from 'react';
-import { Range } from 'slate';
-import { ReactEditor, useSelected } from 'slate-react';
+import { useState } from 'react';
+import { useSelected } from 'slate-react';
 import { ParagraphAIPanel } from '../AIPanel';
 import { DraggableBlock } from '../block-management';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
-
-const isSelected = (editor: MyEditor, element: AnyElement) => {
-  if (!editor.selection) {
-    return false;
-  }
-  const path = ReactEditor.findPath(editor as ReactEditor, element);
-  if (!path) {
-    return false;
-  }
-  const range = getRangeSafe(editor, path);
-  return !!(range && Range.intersection(range, editor.selection));
-};
 
 export const Paragraph: PlateComponent = ({
   attributes,
@@ -66,7 +45,7 @@ export const Paragraph: PlateComponent = ({
         !isSelectionExpanded(editor)),
     {
       debounceTimeMs: 0,
-    },
+    }
   );
 
   const placeholder =
@@ -105,7 +84,7 @@ export const Paragraph: PlateComponent = ({
                 ],
                 {
                   at: [(path?.[0] ?? 0) + 1],
-                },
+                }
               );
             }
           }}

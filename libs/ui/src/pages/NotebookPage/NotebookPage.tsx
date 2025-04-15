@@ -60,7 +60,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     isEmbed = false,
     articleRef,
     dataDrawer,
-    isDataDrawerOpen,
   } = props;
 
   const sidebarComponent = useNotebookMetaData(

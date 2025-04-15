@@ -11,7 +11,11 @@ import { getConnectionConfig } from '../utils/getConnectionConfig';
 import { checkConnection } from '../services/checkConnection';
 import { processCustomSyncNotification } from '../services/processCustomSyncNotification';
 import { getWorkspaceSchema } from '../services/getWorkspaceSchema';
-import { getWorkspaceQuery, protectNotebook, protectWorkspace } from '../utils/workspace';
+import {
+  getWorkspaceQuery,
+  protectNotebook,
+  protectWorkspace,
+} from '../utils/workspace';
 
 export const routes = (): Route[] => [
   {

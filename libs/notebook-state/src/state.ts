@@ -83,7 +83,7 @@ export type AnnotationsState = {
   setAnnotations: (
     annotations: NonNullable<
       GetNotebookAnnotationsQuery['getAnnotationsByPadId']
-    >,
+    >
   ) => void;
 
   expandedBlockId: string | undefined;
