@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
 import { Message } from '@ai-sdk/ui-utils';
 import { ResponseStream, streamifyResponse } from 'lambda-stream';
-import { pipeDataStreamToResponse, streamText } from 'ai';
+import { generateText, pipeDataStreamToResponse, streamText, tool } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createDeepInfra } from '@ai-sdk/deepinfra';
 import { createVertex } from '@ai-sdk/google-vertex';
@@ -10,6 +10,10 @@ import { getDefined } from '@decipad/utils';
 import { badRequest, boomify, notFound } from '@hapi/boom';
 import { HttpResponseStream } from './HttpResponseStream';
 import { expectAuthenticated } from '@decipad/services/authentication';
+import {
+  dataAnalystAgentPrompt,
+  dataAnalystAgentTools,
+} from 'libs/ai-shared/src/agents/data-analyst';
 
 import {
   getWorkspace,
@@ -170,6 +174,9 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       getData: tools.getData,
       saveData: tools.saveData,
       getTableSchema: tools.getTableSchema,
+      think: tools.think,
+      planNotebookSteps: tools.planNotebookSteps,
+      replyMessage: tools.replyMessage,
     };
 
     // Select tools based on mode
@@ -205,14 +212,8 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             },
             {
               // Tools that are automatically executed in the backend
-              // @ts-expect-error TODO: fix this type
-              replyMessage: async (args) => args,
-              // @ts-expect-error TODO: fix this type
-              planNotebookSteps: async (args) => {
-                return args;
-              },
-              // @ts-expect-error TODO: fix this type
-              thinkAboutStep: async (args) => args,
+              think: async () => 'done',
+              planNotebookSteps: async () => 'done',
               // @ts-expect-error TODO: fix this type
               getTableSchema: async ({ tableNames }) => {
                 try {
@@ -230,6 +231,105 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   return `Error in getTableSchema: ${error}`;
                 }
               },
+              // @ts-expect-error TODO: fix this type
+              handoverAnalysis: async (args) => {
+                try {
+                  const [processedAnalystMessages, processedAnalystTools] =
+                    await processToolCalls(
+                      {
+                        messages,
+                        dataStream,
+                        tools: dataAnalystAgentTools,
+                      },
+                      {
+                        // Tools that require confirmation
+                        confirmSaveData: async ({ varName }) =>
+                          `You may now safely call saveData with varName=${varName}`,
+                      },
+                      {
+                        fetchDataQuery: async ({ query }) => {
+                          try {
+                            const data = await getWorkspaceQuery(
+                              body.notebookId,
+                              { query, time: +new Date() },
+                              authUser.user
+                            );
+                            return data;
+                          } catch (error) {
+                            console.error('Error in fetchDataQuery:', error);
+                            let suggestion = '';
+
+                            if (query.includes('WITH')) {
+                              suggestion = `Suggestion: Replace the first "WITH" clause with ","`;
+                            }
+
+                            return `Error. Fix the query and call the tool again. \n\n${error}\n\n---\n\n${suggestion}`;
+                          }
+                        },
+                        getTableSchema: async ({ tableNames }) => {
+                          try {
+                            const data = await getTableSchema(
+                              tableNames,
+                              body.notebookId,
+                              workspaceId,
+                              authUser.user
+                            );
+                            return data;
+                          } catch (error) {
+                            console.error('Error in getTableSchema:', error);
+                            return `Error in getTableSchema: ${error}`;
+                          }
+                        },
+                        thinkAnalytically: async ({ nextStep }) =>
+                          `Do this: ${nextStep}`,
+                        reportInsights: async () => 'done',
+                      }
+                    );
+
+                  const { steps } = await generateText({
+                    system: dataAnalystAgentPrompt(new Date(), workspaceId),
+                    model: provider(model),
+                    tools: processedAnalystTools,
+                    maxSteps: 15,
+                    toolChoice: 'required',
+                    messages: [
+                      ...processedAnalystMessages,
+                      { content: args.request, role: 'user' },
+                    ],
+                    onStepFinish: (step) => {
+                      if (!step.toolResults) return;
+
+                      step.toolResults.forEach((toolResult) => {
+                        const toolStep = {
+                          type: 'tool-invocation',
+                          origin: 'handoverAnalysis',
+                          toolInvocation: {
+                            ...toolResult,
+                            state: 'result',
+                          },
+                        };
+                        console.log(
+                          '🚀 ~ step.toolResults.forEach ~ toolStep:',
+                          toolStep
+                        );
+                        // Simulate the tool invocation state
+                        dataStream.writeMessageAnnotation(toolStep);
+                      });
+                    },
+                  });
+
+                  return JSON.stringify(
+                    steps
+                      .filter((step) => step.stepType === 'tool-result')
+                      .map((step) => [step.text, step.toolResults]),
+                    null,
+                    2
+                  );
+                } catch (error) {
+                  console.error('Error in handoverAnalysis:', error);
+                  return `Error in handoverAnalysis: ${error}`;
+                }
+              },
             }
           );
 
@@ -244,7 +344,11 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             // toolChoice: 'required',
             seed: 42,
             onFinish: (finish) => {
-              console.log('🚀 ~ execute: ~ onFinish:', finish);
+              console.log(
+                '🚀 ~ execute: ~ onFinish:',
+                finish.finishReason,
+                finish.usage
+              );
             },
             onError: ({ error }) => {
               console.error("\n\nError on streamText's onError:", error);
@@ -258,7 +362,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       }
     );
   } catch (error) {
-    console.error(error);
+    console.error('☠️ Error in handler:', error);
     replyWithError(responseStream, error as Error);
   }
 });

@@ -1,29 +1,30 @@
 import { Tool, tool } from 'ai';
 import { z } from 'zod';
 
-// TODO: add these tables to the system prompt
-// accounting_bank_transactions
-// accounting_bank_transfers
-// accounting_contacts
-// accounting_invoices
-// accounting_payments
-// accounting_users
-// crm_campaigns
-// crm_companies
-// crm_contacts
-// crm_deals
-// crm_users
-// timetracking_clients
-// timetracking_estimates
-// timetracking_expense_categories
-// timetracking_expenses
-// timetracking_invoice_line_items
-// timetracking_invoices
-// timetracking_projects
-// timetracking_tasks
-// timetracking_time_entries
-// timetracking_user_project_assignments
-// timetracking_users
+const AVAILABLE_TABLES = [
+  'accounting_bank_transactions',
+  'accounting_bank_transfers',
+  'accounting_contacts',
+  'accounting_invoices',
+  'accounting_payments',
+  'accounting_users',
+  'crm_campaigns',
+  'crm_companies',
+  'crm_contacts',
+  'crm_deals',
+  'crm_users',
+  'timetracking_clients',
+  'timetracking_estimates',
+  'timetracking_expense_categories',
+  'timetracking_expenses',
+  'timetracking_invoice_line_items',
+  'timetracking_invoices',
+  'timetracking_projects',
+  'timetracking_tasks',
+  'timetracking_time_entries',
+  'timetracking_user_project_assignments',
+  'timetracking_users',
+] as const;
 
 export const systemPrompt = (date: Date, dataset: string) => `
 ## About you
@@ -34,9 +35,10 @@ Ask the user for more information if needed to make sure you understand the requ
 ## Planning
 - When the user asks for something that requires multiple steps to accomplish, use the planNotebookSteps tool
 - Don't need to tell the plan after calling the tool, the user will see the tool results in the chat
-- After calling any other tool, use the thinkAboutStep tool to verify the results and to think about the next step
+- After calling any other tool, use the think tool to verify the results and to think about the next step
 - Follow the plan step by step, guide the user back to the plan if needed
 - Additionally to the user request, you can suggest other type of queries, charts, narratives or metrics related to the topic
+- For analysis tasks, you should use the handoverAnalysis tool instead to handover the analysis to the data analyst agent.
 
 ## Using the think tool
 Before taking any action or user after getting tool results, always use the think tool as a scratchpad to:
@@ -68,14 +70,9 @@ FYI today is ${date.toLocaleDateString('en-US', {
   day: 'numeric',
 })}.
 
-## The following tables are available:
-accounting_contacts
-accounting_invoices
-timetracking_clients
-timetracking_projects
-timetracking_time_entries
-timetracking_users
-
+## Available Tables
+You have access to the following tables within the \`${dataset}\` dataset:
+${AVAILABLE_TABLES.map((t) => `- ${t}`).join('\n')}
 
 ## SQL best practices
 - Always write valid BigQuery SQL (except the WITH clause, see below).
@@ -110,7 +107,13 @@ When a confirmation is not granted you should not proceed, but don't make a big 
 ## Widgets
 Widgets are a way to display data in a notebook. When the user asks for adding a kpi, metric, or a number derived from a table you should use the appendMetric tool.
 
-When adding widgets also make sure that is has a compelling data narrative about it other wise add it with appendText.`;
+When adding widgets also make sure that is has a compelling data narrative about it other wise add it with appendText.
+
+## Data Analysis
+When you have a complex analysis to do, or need to uncover hidden insights you should handover the analysis to the data analyst agent.
+Use the \`handoverAnalysis\` tool to handover the analysis to the data analyst agent.
+This is also know as "Deep analysis".
+`;
 
 // Tools
 export const tools: Record<string, Tool> = {
@@ -233,7 +236,7 @@ e.g.: Ask about preferences, constraints, and any relevant information.`,
     }),
   }),
 
-  thinkAboutStep: tool({
+  think: tool({
     description: `Use the tool to think about something.
 It will not obtain new information or make any changes, but just log the thought.
 Use it when complex reasoning or brainstorming is needed.
@@ -242,6 +245,18 @@ Alternatively, call this tool to brainstorm ways to think how experts and other 
 Think step by step`,
     parameters: z.object({
       thought: z.string().describe(`Your thoughts.`),
+    }),
+  }),
+
+  handoverAnalysis: tool({
+    description: `Handover the analysis to the data analyst agent.
+For extracting insights from the data. It will return a list of insights. AKA "Deep analysis".`,
+    parameters: z.object({
+      request: z
+        .string()
+        .describe(
+          'The summary of the user request with all the relevant context'
+        ),
     }),
   }),
 };

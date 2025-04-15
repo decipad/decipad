@@ -93,7 +93,6 @@ export async function processToolCalls<
         const toolInstance = executeOfConfirmationFunctions[toolName];
         if (toolInstance) {
           result = await toolInstance(toolInvocation.args, {
-            // @ts-expect-error TODO: fix type difference between ai and ai-sdk-ui-utils
             messages: convertToCoreMessages(messages),
             toolCallId: toolInvocation.toolCallId,
           });

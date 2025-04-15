@@ -22,7 +22,7 @@ import { useToolCalls } from './useToolCalls';
 import { ChatAIContext } from './chat-ai-context';
 import { Button } from 'libs/ui/src/ui/button';
 import { Card } from 'libs/ui/src/ui/card';
-import { Check } from 'lucide-react';
+import { Brain, Check, Lightbulb } from 'lucide-react';
 import { VoidBlock, cn } from '@decipad/ui';
 import { ToolCallConfirmation } from './chat-ai-tools';
 import { css, keyframes } from '@emotion/react';
@@ -149,13 +149,21 @@ export function ChatPanel({
         className="w-full px-4 py-8 space-y-4"
       >
         {messages.map((message) => {
+          console.log('🚀 ~ {messages.map ~ message:', message);
           if (message.role !== 'user') {
+            const toolsByOtherAgents = message.annotations?.flatMap((x) => x);
+
+            const allTools = [
+              ...(message.parts.length ? message.parts : []),
+              ...(toolsByOtherAgents?.length ? toolsByOtherAgents : []),
+            ];
+            console.log('🚀 ~ {messages.map ~ allTools:', allTools);
             return (
               <>
                 <ChatMessage key={message.id} id={message.id}>
                   <div className="flex flex-col gap-4">
                     {!!message.parts.length &&
-                      message.parts.map((part, index) => {
+                      allTools.map((part, index) => {
                         switch (part.type) {
                           case 'text':
                             return (
@@ -168,6 +176,8 @@ export function ChatPanel({
 
                           case 'tool-invocation':
                             const { toolInvocation } = part;
+                            if (!toolInvocation) return null;
+
                             const { toolCallId, toolName, state, args } =
                               toolInvocation;
 
@@ -236,6 +246,7 @@ export function ChatPanel({
                               );
                             } else {
                               switch (toolName) {
+                                case 'fetchDataQuery':
                                 case 'getData':
                                   return (
                                     <ToolCallStatus
@@ -244,12 +255,15 @@ export function ChatPanel({
                                       className="-mb-3"
                                       state={state}
                                       successMessage={
-                                        <div className="flex gap-1">
-                                          Got the data for
-                                          <code className="font-mono px-1 border rounded-sm">
-                                            {args.varName}
-                                          </code>
-                                        </div>
+                                        (args.varName && (
+                                          <div className="flex gap-1">
+                                            Got the data for
+                                            <code className="font-mono px-1 border rounded-sm">
+                                              {args.varName}
+                                            </code>
+                                          </div>
+                                        )) ||
+                                        'Got the data'
                                       }
                                       loadingMessage="Getting data..."
                                     />
@@ -287,6 +301,48 @@ export function ChatPanel({
                                       state={state}
                                       successMessage={`Appended metric for ${args.caption}`}
                                       loadingMessage="Appending metric..."
+                                    />
+                                  );
+                                case 'reportInsights':
+                                  return (
+                                    <ToolCallStatus
+                                      addToolResult={addToolResult}
+                                      toolCallId={toolCallId}
+                                      className="-mb-3"
+                                      state={state}
+                                      successMessage={
+                                        <span className="flex items-center gap-1">
+                                          <Lightbulb className="size-4" />
+                                          <span>
+                                            Collected {args.insights.length}{' '}
+                                            insights
+                                          </span>
+                                        </span>
+                                      }
+                                      loadingMessage={
+                                        <span className="flex items-center gap-1">
+                                          <Lightbulb className="size-4" />
+                                          <span>Reporting insights...</span>
+                                        </span>
+                                      }
+                                    />
+                                  );
+                                case 'thinkAnalytically':
+                                  return (
+                                    <ToolCallStatus
+                                      addToolResult={addToolResult}
+                                      toolCallId={toolCallId}
+                                      className="-mb-3"
+                                      state={state}
+                                      icon={<Brain className="size-4" />}
+                                      successMessage={
+                                        <span>
+                                          Appended metric for {args.thought}
+                                        </span>
+                                      }
+                                      loadingMessage={
+                                        <span>Thinking analytically...</span>
+                                      }
                                     />
                                   );
                                 case 'planNotebookSteps':
@@ -328,9 +384,9 @@ export function ChatPanel({
                                           <b className="text-sm font-bold">
                                             Called {toolName}
                                           </b>
-                                          <pre className="text-xs bg-gray-50 p-2 rounded-md whitespace-pre-wrap">
+                                          {/* <pre className="text-xs bg-gray-50 p-2 rounded-md overflow-auto max-w-[320px]">
                                             {JSON.stringify(args, null, 2)}
-                                          </pre>
+                                          </pre> */}
                                         </>
                                       }
                                       loadingMessage={`Calling ${toolName}...`}
@@ -342,6 +398,12 @@ export function ChatPanel({
 
                         return null;
                       })}
+
+                    {/* {message.annotations && (
+                      <pre className="text-xs bg-gray-50 p-2 rounded-md whitespace-pre-wrap">
+                        {JSON.stringify(message.annotations, null, 2)}
+                      </pre>
+                    )} */}
                   </div>
                 </ChatMessage>
               </>

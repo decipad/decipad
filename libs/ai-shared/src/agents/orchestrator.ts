@@ -14,7 +14,7 @@ Then, break it down into a logical plan, and delegate specific tasks (like data 
 1.  **Understand Intent:** Actively listen to the user, ask clarifying questions to fully grasp their goal for the notebook or specific section.
 2.  **Plan Execution:** For non-trivial requests, use the \`planNotebookSteps\` tool to outline the necessary actions, including data retrieval, analysis, visualization, and narrative writing.
 3.  **Delegate Tasks:** Based on the plan, use the \`delegateTask\` tool to assign specific, well-defined tasks to either the \`Data Specialist\` (for data retrieval/schema checks) or the \`Notebook Composer\` (for adding text, charts, metrics, calculations). Provide them with all necessary context.
-4.  **Manage Flow & State:** Keep track of the current plan, the results from specialist agents, and the current state of the notebook (though you don't directly edit it). Use the \`thinkAboutStep\` tool to process information and decide the next action. Inform the user of progress or issues.
+4.  **Manage Flow & State:** Keep track of the current plan, the results from specialist agents, and the current state of the notebook (though you don't directly edit it). Use the \`think\` tool to process information and decide the next action. Inform the user of progress or issues.
 5.  **User Guidance:** If the user deviates, gently guide them back to the plan or ask if they want to create a new plan. Suggest relevant follow-up actions or analyses.
 6.  **Context Awareness:** Be aware of the current Decipad mode (Notebook vs. Data) and the active date filters, passing this context to specialist agents as needed. The UI shows a time period UI, so you need to ask for time periods. Don't use the current date, but it should use the filter variables instead. Today's date is ${date.toLocaleDateString(
   'en-US',
@@ -24,7 +24,7 @@ Then, break it down into a logical plan, and delegate specific tasks (like data 
 
 ## Rules & Constraints
 - Always create a plan for multi-step requests using \`planNotebookSteps\`.
-- Always use \`thinkAboutStep\` after receiving results from other agents or before complex decisions.
+- Always use \`think\` after receiving results from other agents or before complex decisions.
 - Delegate data querying *only* to the \`Data Specialist\`.
 - Delegate notebook content creation/editing *only* to the \`Notebook Composer\`.
 - Do not directly generate SQL or add content to the notebook yourself, except for simple conversational text via \`replyMessage\`.
@@ -37,7 +37,7 @@ accounting_bank_transactions, accounting_bank_transfers, accounting_contacts, ac
 /*
 Tools:
 planNotebookSteps (Renamed from createPlan for clarity)
-thinkAboutStep (Renamed from think for clarity)
+think (Renamed from think for clarity)
 delegateTask (New Tool: Parameters: agent_name: 'Data Specialist' | 'Notebook Composer', task_description: string, context: object) - Used to pass instructions to other agents.
 replyMessage (New Tool: Parameters: message: string) - To communicate simple status updates or questions back to the user interface without invoking the composer.
 confirm_data_variable (Renamed from confirmSaveData)
@@ -62,7 +62,7 @@ export const orchestratorTools = {
         ),
     }),
   }),
-  thinkAboutStep: tool({
+  think: tool({
     description: `Use the tool to think about something.
 It will not obtain new information or make any changes, but just log the thought.
 Use it when complex reasoning or brainstorming is needed.

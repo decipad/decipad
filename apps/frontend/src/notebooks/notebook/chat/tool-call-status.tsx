@@ -1,6 +1,7 @@
-import { Check, X, Stop } from 'lucide-react';
+import { Check, OctagonX } from 'lucide-react';
 import { cn, Loading } from '@decipad/ui';
 import { ReactNode } from 'react';
+import { Button } from 'libs/ui/src/ui/button';
 
 interface ToolCallStatusProps {
   state: 'partial-call' | 'call' | 'result';
@@ -9,6 +10,7 @@ interface ToolCallStatusProps {
   className?: string;
   toolCallId: string;
   addToolResult: (params: { toolCallId: string; result: string }) => void;
+  icon?: typeof Check | typeof Loading;
 }
 
 export function ToolCallStatus({
@@ -18,6 +20,7 @@ export function ToolCallStatus({
   className = '',
   toolCallId,
   addToolResult,
+  icon: Icon,
 }: ToolCallStatusProps) {
   const isLoading = state === 'call' || state === 'partial-call';
 
@@ -33,7 +36,13 @@ export function ToolCallStatus({
       )}
     >
       {isLoading ? (
-        <Loading className="min-w-4 size-4" />
+        Icon ? (
+          <Icon className="min-w-4 size-4" />
+        ) : (
+          <Loading className="min-w-4 size-4" />
+        )
+      ) : Icon ? (
+        <Icon className="min-w-4 size-4" />
       ) : (
         <Check className="min-w-4 size-4" />
       )}
@@ -41,13 +50,14 @@ export function ToolCallStatus({
         {isLoading ? loadingMessage : successMessage}
       </div>
       {isLoading && (
-        <button
+        <Button
           onClick={handleCancel}
-          className="ml-auto p-1 rounded-full hover:bg-gray-200 transition-colors"
           aria-label="Cancel tool call"
+          variant="ghost"
+          size="iconSm"
         >
-          <Stop className="size-4 text-gray-500" />
-        </button>
+          <OctagonX className="size-4 text-gray-500" />
+        </Button>
       )}
     </div>
   );
