@@ -289,7 +289,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return 'Chart appended';
         }
         case 'editSelectedText': {
-          const id = aiContext.get('selected-block-id');
+          const id = aiContext.get('selected-block');
           if (id == null) {
             return undefined;
           }
@@ -297,7 +297,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
           const entry = controller?.getEntryFromId(id);
 
           if (entry == null) {
-            console.log('🚀 ~ entry:', entry);
+            console.info('🚀 ~ entry:', entry);
             return undefined;
           }
 

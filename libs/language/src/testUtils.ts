@@ -228,7 +228,9 @@ export const objectToMap = <K extends string, V, Obj extends ObjectOf<V>>(
 // External data utils
 
 export function dataUrl(data: Buffer | string, contentType: string): string {
-  return `data:${contentType};base64,${Buffer.from(data).toString('base64')}`;
+  return `data:${contentType};base64,${Buffer.from(data as Buffer).toString(
+    'base64'
+  )}`;
 }
 
 /** Stringify units (for testing/snapshots ONLY) */

@@ -1,14 +1,7 @@
 import { cn } from 'libs/lib/utils';
 import { marked } from 'marked';
 import type * as React from 'react';
-import {
-  Suspense,
-  isValidElement,
-  memo,
-  useMemo,
-  useState,
-  useEffect,
-} from 'react';
+import { isValidElement, memo, useMemo, useState, useEffect } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';

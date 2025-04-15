@@ -92,7 +92,8 @@ export function ChatPanel({
       { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
     ],
     maxSteps: 5,
-    onToolCall: handleToolCall,
+    // TODO: fix this type
+    onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
   });
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
     toolsRequiringConfirmation
@@ -144,8 +145,7 @@ export function ChatPanel({
         scrollButtonAlignment="center"
         className="w-full px-4 py-8 space-y-4"
       >
-        {messages.map((message, index) => {
-          const isLastMessage = index === messages.length - 1;
+        {messages.map((message) => {
           if (message.role !== 'user') {
             return (
               <>
@@ -153,7 +153,7 @@ export function ChatPanel({
                   <div className="flex flex-col gap-4">
                     {!!message.parts.length &&
                       message.parts.map((part) => {
-                        console.log('🚀 ~ {messages.map ~ part:', part);
+                        console.info('🚀 ~ {messages.map ~ part:', part);
                         switch (part.type) {
                           case 'text':
                             return (
@@ -192,7 +192,9 @@ export function ChatPanel({
                                         {Object.entries(args).map(
                                           ([key, value]) => (
                                             <div key={key}>
-                                              <strong>{key}</strong>: {value}
+                                              <strong>{key}</strong>:{' '}
+                                              {/* TODO: fix this type */}
+                                              {value as any}{' '}
                                             </div>
                                           )
                                         )}

@@ -41,11 +41,11 @@ import { convertExpressionToSmartRef } from '@decipad/editor-utils';
 
 type NormalizePlugin = (entry: TNodeEntry) => boolean;
 type CurriedNormalizePlugin = <T extends Value = Value>(
-  editor: TEditor<T>,
+  editor: TEditor<T>
 ) => NormalizePlugin;
 type CurriedNormalizerPluginWithIdGenerator = (
   editor: TEditor,
-  idGenerator: () => string,
+  idGenerator: () => string
 ) => NormalizePlugin;
 
 //
@@ -117,12 +117,12 @@ const ensureOneTabPlugin: CurriedNormalizePlugin = (editor) => (entry) => {
 
   if (editor.children.length < 2) {
     throw new Error(
-      'findOrInsertTitlePlugin` should have ran before this, and ensured a title, and `ensureDataTab` as well.',
+      'findOrInsertTitlePlugin` should have ran before this, and ensured a title, and `ensureDataTab` as well.'
     );
   }
 
   const tabIndex = editor.children.findIndex(
-    (n: any) => n.type === ELEMENT_TAB,
+    (n: any) => n.type === ELEMENT_TAB
   );
 
   if (tabIndex === -1) {
@@ -187,7 +187,7 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
 
     if (title?.type !== ELEMENT_TITLE) {
       throw new Error(
-        `0th child should always be title. Got ${JSON.stringify(title)}`,
+        `0th child should always be title. Got ${JSON.stringify(title)}`
       );
     }
 
@@ -217,7 +217,7 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
   // Null chaining, just in case.
   if (tab?.type !== ELEMENT_TAB) {
     throw new Error(
-      `First element should always be a tab. Got ${JSON.stringify(tab)}`,
+      `First element should always be a tab. Got ${JSON.stringify(tab)}`
     );
   }
 
@@ -428,7 +428,7 @@ const ensureDataTab: CurriedNormalizePlugin = (editor) => (entry) => {
   for (const [i, tab] of dataTabs.slice(1)) {
     if (i === 1) {
       throw new Error(
-        'ASSERTION: Should never remove the first data tab at this stage.',
+        'ASSERTION: Should never remove the first data tab at this stage.'
       );
     }
 
@@ -538,7 +538,7 @@ const migrateInlineNumbers: CurriedNormalizerPluginWithIdGenerator =
         {
           expression: content.text,
           idGenerator,
-        },
+        }
       );
 
       const inlineNumberPath = [...path, ...childPath];
@@ -571,7 +571,7 @@ const preventDuplicateWorkspaceNumber: CurriedNormalizePlugin =
 
     const workspaceNumbers = node.children.filter(
       (c): c is DataTabWorkspaceResultElement =>
-        c.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+        c.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
     );
     const existingIds = new Set<string>();
 
@@ -600,7 +600,7 @@ const migrateMoveIntegrations: CurriedNormalizePlugin =
     }
 
     const integrationIndex = node.children.findIndex(
-      (n) => n.type === ELEMENT_INTEGRATION,
+      (n) => n.type === ELEMENT_INTEGRATION
     );
     if (integrationIndex === -1) {
       return false;
@@ -617,7 +617,7 @@ const migrateMoveIntegrations: CurriedNormalizePlugin =
 
 export const normalizers = <T extends Value = Value>(
   editor: TEditor<T>,
-  idGenerator: () => string = nanoid,
+  idGenerator: () => string = nanoid
 ): Array<NormalizePlugin> => [
   findOrInsertTitlePlugin(editor),
   ensureDataTab(editor),

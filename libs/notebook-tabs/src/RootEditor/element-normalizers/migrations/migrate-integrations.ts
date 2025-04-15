@@ -1,5 +1,4 @@
 import {
-  DATA_TAB_INDEX,
   ELEMENT_STRUCTURED_VARNAME,
   StructuredVarnameElement,
 } from '@decipad/editor-types';

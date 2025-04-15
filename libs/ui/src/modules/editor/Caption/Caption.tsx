@@ -182,7 +182,7 @@ export const Caption: FC<CaptionProps> = ({
 
     return () => {
       if (intervalRef.current) {
-        clearInterval(intervalRef.current);
+        clearInterval(intervalRef.current as any);
       }
     };
   }, [isRenaming]);

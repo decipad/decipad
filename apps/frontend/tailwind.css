@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* @source '../../../../apps/frontend/src'; */
-/* @source '../ui'; */
+/* @source '../../../../apps/frontend/src';
+@source '../ui'; */
 
 @source '../../libs/ui/src';
 @source './src';

@@ -3,7 +3,6 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import wasm from 'vite-plugin-wasm';
-import tailwindcss from '@tailwindcss/vite';
 
 const plugins = [
   react({
@@ -12,7 +11,6 @@ const plugins = [
   }),
   tsconfigPaths(),
   wasm(),
-  tailwindcss(),
 ];
 
 const viteConfig: UserConfig = {
@@ -20,6 +18,9 @@ const viteConfig: UserConfig = {
   build: {
     sourcemap: true,
     outDir: './dist/apps/frontend',
+  },
+  css: {
+    postcss: './postcss.config.js',
   },
   define: {
     'process.env': {},

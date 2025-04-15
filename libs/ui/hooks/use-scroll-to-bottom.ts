@@ -77,7 +77,7 @@ export function useScrollToBottom<T extends HTMLElement>(): [
         viewport.scrollTo({
           top: viewport.scrollHeight,
 
-          behavior: 'instant',
+          behavior: 'auto',
         });
       }
       updateScrollState(viewport);
@@ -116,7 +116,7 @@ export function useScrollToBottom<T extends HTMLElement>(): [
     setShouldAutoScroll(true);
     viewport.scrollTo({
       top: viewport.scrollHeight,
-      behavior: isGrowing.current ? 'instant' : 'smooth',
+      behavior: isGrowing.current ? 'auto' : 'smooth',
     });
   };
 

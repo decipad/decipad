@@ -200,6 +200,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             },
             {
               // Tools that are automatically executed in the backend
+              // @ts-expect-error TODO: fix this type
               getSchema: async ({ tableNames }) => {
                 try {
                   console.log('🚀 ~ execute: ~ getSchema:', tableNames);
@@ -220,11 +221,11 @@ export const handler = streamifyResponse(async (event, responseStream) => {
           );
 
           const system = systemPrompt(new Date(), workspaceId);
-          console.log('🚀 ~ execute: ~ system:', system);
+          console.info('🚀 ~ execute: ~ system:', system);
 
           const result = streamText({
             model: provider(model),
-            messages: processedMessages,
+            messages: processedMessages as any, // TODO: fix this type
             tools: processedTools,
             system,
             seed: 42,
