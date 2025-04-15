@@ -211,6 +211,9 @@ export const massageComputeResult = (
   if (type.errorCause) {
     return [type, Value.UnknownValue, Unknown];
   }
+  if (type.pending) {
+    return [type, Value.UnknownValue, Unknown];
+  }
   if (statement.type === 'table' && variableName) {
     return massageTableComputeResult(realm, variableName, statement);
   }
