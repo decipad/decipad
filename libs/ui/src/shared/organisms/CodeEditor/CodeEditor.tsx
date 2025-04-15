@@ -217,17 +217,26 @@ export const CodeEditor: FC<CodeEditorProps> = ({
 const mainStyles = css(jsCode, {
   width: '100%',
   height: '100%',
+  border: '1px solid var(--color-slate-200)',
+  borderRadius: '8px !important',
+  overflow: 'hidden',
+
+  '&:focus-within': {
+    borderColor: 'var(--color-slate-400)',
+  },
+
   '> div:first-of-type': {
     height: '100%',
+  },
+  '.cm-gutters': {
+    backgroundColor: 'var(--color-slate-50)',
+    borderRight: '1px solid var(--color-slate-200)',
   },
   '.cm-focused': {
     outline: 0,
   },
   '.cm-content': {
     paddingRight: '5em',
-  },
-  '.cm-theme, .cm-editor,': {
-    borderRadius: '12px',
   },
   '.cm-scroller::-webkit-scrollbar': {
     width: defaultScrollbarWidth,

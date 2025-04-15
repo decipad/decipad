@@ -119,7 +119,7 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
-  padding: '6px 12px 12px 12px',
+  padding: '0px 12px 12px 12px',
   marginTop: '12px',
 
   [tabletScreenQuery]: {
@@ -241,7 +241,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     borderRadius: '16px',
     zIndex: 40,
     overflow: 'visible',
-    padding: '6px 12px 12px 0',
+    padding: '0px 12px 12px 0',
     marginTop: '12px',
 
     '& > :first-child': {
