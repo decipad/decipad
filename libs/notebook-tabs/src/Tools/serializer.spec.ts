@@ -3,7 +3,7 @@ import { createSerializer } from './serializer';
 import { Computer, parseBlockOrThrow } from '@decipad/computer';
 import { EditorController } from '../EditorController';
 
-describe.todo('Serializer', () => {
+describe('Serializer', () => {
   let computer = new Computer();
   const controller = new EditorController('id', []);
   let serializer = createSerializer(computer, controller);
@@ -18,15 +18,17 @@ describe.todo('Serializer', () => {
       {
         id: 'id',
         type: 'identified-block',
-        block: parseBlockOrThrow('var = 5', 'id'),
-      },
+        block: parseBlockOrThrow('var = 5', 'id')
+      }
     ]);
 
-    expect(serializer.getVariables()).toMatchInlineSnapshot(`
-			[
-			  "var = 5",
-			]
-		`);
+    await expect(serializer.getVariables()).resolves.toMatchInlineSnapshot(`
+      [
+        "\`\`\`deci
+      var = 5
+      \`\`\`",
+      ]
+    `);
   });
 
   it('Can serialize notebook variables (number, string, boolean)', async () => {
@@ -34,26 +36,32 @@ describe.todo('Serializer', () => {
       {
         id: 'id-0',
         type: 'identified-block',
-        block: parseBlockOrThrow('var0 = 5', 'id-0'),
+        block: parseBlockOrThrow('var0 = 5', 'id-0')
       },
       {
         id: 'id-1',
         type: 'identified-block',
-        block: parseBlockOrThrow('var1 = "hello"', 'id-1'),
+        block: parseBlockOrThrow('var1 = "hello"', 'id-1')
       },
       {
         id: 'id-2',
         type: 'identified-block',
-        block: parseBlockOrThrow('var2 = true', 'id-2'),
-      },
+        block: parseBlockOrThrow('var2 = true', 'id-2')
+      }
     ]);
 
-    expect(serializer.getVariables()).toMatchInlineSnapshot(`
-			[
-			  "var0 = 5",
-			  "var1 = "hello"",
-			  "var2 = true",
-			]
-		`);
+    await expect(serializer.getVariables()).resolves.toMatchInlineSnapshot(`
+      [
+        "\`\`\`deci
+      var0 = 5
+      \`\`\`",
+        "\`\`\`deci
+      var1 = "hello"
+      \`\`\`",
+        "\`\`\`deci
+      var2 = true
+      \`\`\`",
+      ]
+    `);
   });
 });
