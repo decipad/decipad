@@ -22,11 +22,13 @@ describe('Serializer', () => {
       },
     ]);
 
-    expect(serializer.getVariables()).toMatchInlineSnapshot(`
-			[
-			  "var = 5",
-			]
-		`);
+    await expect(serializer.getVariables()).resolves.toMatchInlineSnapshot(`
+      [
+        "\`\`\`deci
+      var = 5
+      \`\`\`",
+      ]
+    `);
   });
 
   it('Can serialize notebook variables (number, string, boolean)', async () => {
@@ -48,12 +50,18 @@ describe('Serializer', () => {
       },
     ]);
 
-    expect(serializer.getVariables()).toMatchInlineSnapshot(`
-			[
-			  "var0 = 5",
-			  "var1 = "hello"",
-			  "var2 = true",
-			]
-		`);
+    await expect(serializer.getVariables()).resolves.toMatchInlineSnapshot(`
+      [
+        "\`\`\`deci
+      var0 = 5
+      \`\`\`",
+        "\`\`\`deci
+      var1 = "hello"
+      \`\`\`",
+        "\`\`\`deci
+      var2 = true
+      \`\`\`",
+      ]
+    `);
   });
 });
