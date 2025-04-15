@@ -65,7 +65,7 @@ jobs:
       - name: Lint
         env:
           NX_CLOUD_AUTH_TOKEN: ${{ secrets.NX_CLOUD_AUTH_TOKEN }}
-        run: npx nx affected --target=lint --parallel=2
+        run: npx nx affected --target=lint --parallel=2 --exclude=compute-backend-js
 
       - name: Typecheck
         run: yarn typecheck

@@ -184,7 +184,7 @@ export class Computer implements ComputerInterface {
             done: resolve,
             error: reject,
           });
-        }),
+        })
     );
   }
 
@@ -198,7 +198,7 @@ export class Computer implements ComputerInterface {
 
   public async pushExtraProgramBlocks(
     id: string,
-    blocks: ProgramBlock[],
+    blocks: ProgramBlock[]
   ): Promise<void> {
     return this.pushComputeDelta({
       extra: { upsert: new Map([[id, blocks]]) },
@@ -216,7 +216,7 @@ export class Computer implements ComputerInterface {
   }
 
   public async pushExternalDataUpdate(
-    values: Array<[string, Result.Result]>,
+    values: Array<[string, Result.Result]>
   ): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       this.computeRequests.next({
@@ -255,7 +255,7 @@ export class Computer implements ComputerInterface {
             computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
               data,
               importer,
-              importOptions,
+              importOptions
             );
 
           const table: Result.Result = {
@@ -294,7 +294,7 @@ export class Computer implements ComputerInterface {
                 .map((col) =>
                   metaColumnOptions[col.name]?.isHidden
                     ? undefined
-                    : (metaColumnOptions[col.name]?.desiredName ?? col.name),
+                    : metaColumnOptions[col.name]?.desiredName ?? col.name
                 )
                 .filter((name): name is string => name != null),
               indexName: tableResult.columns[0]?.name,
@@ -311,11 +311,11 @@ export class Computer implements ComputerInterface {
                       computeBackendSingleton.computeBackend.get_slice(
                         col.id,
                         BigInt(start ?? 0),
-                        BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1),
+                        BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
                       ) ?? [];
 
                     const fullResult = deserializeResult(
-                      slice as SerializedResult,
+                      slice as SerializedResult
                     ) as Result.Result<'column'>;
 
                     if (fullResult.type.kind !== 'column') {
@@ -353,7 +353,7 @@ export class Computer implements ComputerInterface {
                 tableResult.columns.map((col) => [
                   metaColumnOptions[col.name]?.desiredName ?? col.name,
                   col.name,
-                ]),
+                ])
               ),
             },
           } satisfies ImportedExternalDataResult;
@@ -363,7 +363,7 @@ export class Computer implements ComputerInterface {
             error: new Error(RustErrorToString[error as ComputeErrors]),
           };
         }
-      }),
+      })
     );
   }
 
@@ -390,7 +390,7 @@ export class Computer implements ComputerInterface {
             error(err);
             return {};
           }
-        }),
+        })
       )
       .subscribe(({ done, result }) => {
         if (result) {
@@ -443,10 +443,10 @@ export class Computer implements ComputerInterface {
     (blockId) => {
       if (blockId) {
         const observable = this.computing.pipe(
-          filter((v) => v?.[0] === blockId),
+          filter((v) => v?.[0] === blockId)
         );
         const subject = new BehaviorSubject<ComputingBlockState | undefined>(
-          undefined,
+          undefined
         );
         const sub = observable.subscribe(subject);
         const oldUnsubscribe = subject.unsubscribe.bind(subject);
@@ -463,7 +463,7 @@ export class Computer implements ComputerInterface {
         return state;
       }
       return state?.[0] === blockId ? state : undefined;
-    },
+    }
   );
 
   results$ = listenerHelper(this.results, identity);
@@ -480,15 +480,15 @@ export class Computer implements ComputerInterface {
     (
       result,
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      _blockId?: string | null,
+      _blockId?: string | null
     ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined => {
       return result;
     },
-    areBlockResultsEqual,
+    areBlockResultsEqual
   );
 
   getVarBlockId$ = listenerHelper(this.results, (_, varName: string) =>
-    this.getVarBlockId(varName),
+    this.getVarBlockId(varName)
   );
 
   getVarResult(varName: string): BlockResult | undefined {
@@ -506,7 +506,7 @@ export class Computer implements ComputerInterface {
     (result): IdentifiedError | IdentifiedResult | undefined => {
       return result;
     },
-    areBlockResultsEqual,
+    areBlockResultsEqual
   );
 
   getAllColumnsIndexedBy$ = listenerHelper(
@@ -522,7 +522,7 @@ export class Computer implements ComputerInterface {
         }
         return [];
       });
-    },
+    }
   );
 
   getSymbolDefinedInBlock(blockId: string): string | undefined {
@@ -553,7 +553,7 @@ export class Computer implements ComputerInterface {
       return (
         programBlock?.definesVariable || this.getSymbolDefinedInBlock(blockId)
       );
-    },
+    }
   );
 
   /** Used for smart refs, which use [string, string | null] to identify a variable or column. May return undefined if definesVariable is unknown for the block in question */
@@ -571,11 +571,11 @@ export class Computer implements ComputerInterface {
       }
 
       return [blockId, null];
-    },
+    }
   );
 
   isInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
-    this.isInUse(...blockIds),
+    this.isInUse(...blockIds)
   );
 
   /** Is this blockId used in some expression elsewhere? */
@@ -585,7 +585,7 @@ export class Computer implements ComputerInterface {
 
   /** Information about block usage */
   blocksInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
-    this.blocksInUse(...blockIds),
+    this.blocksInUse(...blockIds)
   );
 
   blocksInUse(...blockIds: string[]) {
@@ -594,7 +594,7 @@ export class Computer implements ComputerInterface {
 
   programDependencies$ = listenerHelper(
     this.results,
-    (_, ...blockIds: string[]) => this.programDependencies(...blockIds),
+    (_, ...blockIds: string[]) => this.programDependencies(...blockIds)
   );
 
   programDependencies(...blockIds: string[]) {
@@ -603,7 +603,7 @@ export class Computer implements ComputerInterface {
 
   getSymbolDefinedInBlock$ = listenerHelper(
     this.results,
-    (_, blockId: string) => this.getSymbolDefinedInBlock(blockId),
+    (_, blockId: string) => this.getSymbolDefinedInBlock(blockId)
   );
 
   getParseableTypeInBlock(blockId: string) {
@@ -616,11 +616,11 @@ export class Computer implements ComputerInterface {
 
   getParseableTypeInBlock$ = listenerHelper(
     this.results,
-    (_, blockId: string) => this.getParseableTypeInBlock(blockId),
+    (_, blockId: string) => this.getParseableTypeInBlock(blockId)
   );
 
   private _getNamesDefined(
-    inBlockId?: string,
+    inBlockId?: string
   ): AutocompleteNameWithSerializedType[] {
     const program = getGoodBlocks(this.latestProgram.asSequence);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
@@ -635,7 +635,7 @@ export class Computer implements ComputerInterface {
   }
 
   getNamesDefined$ = listenerHelper(this.results, (_, inBlockId?: string) =>
-    this._getNamesDefined(inBlockId),
+    this._getNamesDefined(inBlockId)
   );
 
   getFunctionDefinition(_funcName: string): AST.FunctionDefinition | undefined {
@@ -648,7 +648,7 @@ export class Computer implements ComputerInterface {
   }
 
   getFunctionDefinition$ = listenerHelper(this.results, (_, funcName: string) =>
-    this.getFunctionDefinition(funcName),
+    this.getFunctionDefinition(funcName)
   );
 
   /** Does `name` exist? Ignores a block ID if you pass the second argument */
@@ -680,7 +680,7 @@ export class Computer implements ComputerInterface {
     this.results,
     async (
       _,
-      result: Result.Result<'materialized-column'> | Result.Result<'column'>,
+      result: Result.Result<'materialized-column'> | Result.Result<'column'>
     ): Promise<DimensionExplanation[] | undefined> => {
       const dimensions = linearizeType(deserializeType(result.type));
       dimensions.pop(); // remove tip
@@ -705,10 +705,10 @@ export class Computer implements ComputerInterface {
               .map(
                 async (indexName) =>
                   this.getVarResult(getDefined(indexName))?.result?.meta?.()
-                    ?.labels,
-              ),
+                    ?.labels
+              )
           )
-        ).reduce((acc, l) => acc?.concat(l ?? []), []),
+        ).reduce((acc, l) => acc?.concat(l ?? []), [])
       );
 
       return zip(dimensions, deepLengths, labels).map(
@@ -725,9 +725,9 @@ export class Computer implements ComputerInterface {
             labels: thisDimLabels,
             dimensionLength: dimensionLength ?? 0,
           } satisfies DimensionExplanation;
-        },
+        }
       );
-    },
+    }
   );
 
   getAllTables$ = listenerHelper(this.results, (results): TableDesc[] => {
@@ -744,12 +744,12 @@ export class Computer implements ComputerInterface {
   public getAllColumns$ = listenerHelper(
     this.results,
     (results: NotebookResults, filterForBlockId?: string): ColumnDesc[] =>
-      this.getAllColumns(results, filterForBlockId),
+      this.getAllColumns(results, filterForBlockId)
   );
 
   getAllColumns(
     results: NotebookResults,
-    filterForBlockId?: string,
+    filterForBlockId?: string
   ): ColumnDesc[] {
     return (
       Object.values(results.blockResults)
@@ -804,7 +804,7 @@ export class Computer implements ComputerInterface {
         }
       }
       return undefined;
-    },
+    }
   );
 
   getSetOfNamesDefined$ = listenerHelper(this.results, (): Set<string> => {
@@ -823,7 +823,7 @@ export class Computer implements ComputerInterface {
 
     return this.results.pipe(
       switchMap(async () => this.expressionResult(exp)),
-      distinctUntilChanged((cur, next) => dequal(cur, next)),
+      distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }
 
@@ -836,9 +836,9 @@ export class Computer implements ComputerInterface {
         });
       }),
       map((result) =>
-        serializeResult(result.type, result.value, () => result.meta),
+        serializeResult(result.type, result.value, () => result.meta)
       ),
-      distinctUntilChanged((cur, next) => dequal(cur, next)),
+      distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }
 
@@ -853,7 +853,7 @@ export class Computer implements ComputerInterface {
         if (statement?.type === 'ref') {
           const refName = statement.args[0];
           const block = this.latestProgram.asSequence.find(
-            (block) => getExprRef(block.id) === refName,
+            (block) => getExprRef(block.id) === refName
           );
           if (block) {
             statement = block.block?.args[0];
@@ -862,15 +862,15 @@ export class Computer implements ComputerInterface {
         return statement;
       }),
       switchMap(async (statement) =>
-        statement ? `<math>${await statementToML(statement, this)}</math>` : '',
-      ),
+        statement ? `<math>${await statementToML(statement, this)}</math>` : ''
+      )
     );
   }
 
   private computationQueue = fnQueue();
   private async enqueueComputation<T>(
     fn: () => Promise<T>,
-    priority = false,
+    priority = false
   ): Promise<T> {
     return new Promise((resolve, reject) => {
       if (priority) {
@@ -891,11 +891,11 @@ export class Computer implements ComputerInterface {
     return this.enqueueComputation(async (): Promise<Result.Result> => {
       const [expression] = statementWithAbstractRefs(
         _expression,
-        this.latestVarNameToBlockMap,
+        this.latestVarNameToBlockMap
       );
       const type = await inferExpression(
         this.computationRealm.interpreterRealm,
-        expression,
+        expression
       );
 
       if (type.errorCause) {
@@ -905,12 +905,12 @@ export class Computer implements ComputerInterface {
       try {
         const value = await evaluateStatement(
           this.computationRealm.interpreterRealm,
-          expression,
+          expression
         );
 
         return buildResult(
           serializeType(type),
-          (await value.getData()) as Result.OneResult,
+          (await value.getData()) as Result.OneResult
         );
       } catch (err) {
         return {
@@ -931,19 +931,19 @@ export class Computer implements ComputerInterface {
   async expressionType(expression: AST.Expression): Promise<SerializedType> {
     const type = await inferExpression(
       this.computationRealm.interpreterRealm,
-      expression,
+      expression
     );
     return serializeType(type);
   }
 
   /** Take stock of new program (came from editorToProgram) and update caching */
   private ingestComputeRequest(
-    delta: ComputeDeltaRequest,
+    delta: ComputeDeltaRequest
   ): IngestComputeRequestResponse {
     const { program, externalData } = updateProgram(
       this.latestProgram,
       this.latestExternalData,
-      delta,
+      delta
     );
 
     const {
@@ -952,7 +952,7 @@ export class Computer implements ComputerInterface {
       blockDependents,
     } = programWithAbstractNamesAndReferences(
       topologicalSort(flattenTableDeclarations(program)),
-      this.latestVarNameToBlockMap,
+      this.latestVarNameToBlockMap
     );
 
     const newParse = topologicalSort(newProgram);
@@ -961,12 +961,12 @@ export class Computer implements ComputerInterface {
 
     const newComputerProgram = programToComputerProgram(newParse);
     const newGoodBlocksComputerProgram = programToComputerProgram(
-      getGoodBlocks(newParse),
+      getGoodBlocks(newParse)
     );
 
     this.computationRealm.evictCache({
       oldProgram: programToComputerProgram(
-        getGoodBlocks(this.latestProgram.asSequence),
+        getGoodBlocks(this.latestProgram.asSequence)
       ),
       newProgram: newGoodBlocksComputerProgram,
       oldExternalData: this.latestExternalData,
@@ -981,7 +981,7 @@ export class Computer implements ComputerInterface {
       Array.from(varNameToBlockMap.entries()).map(([varName, block]) => [
         getExprRef(block.id),
         block.definesVariable ?? varName,
-      ]),
+      ])
     );
     this.latestBlockDependents = blockDependents;
 
@@ -991,7 +991,7 @@ export class Computer implements ComputerInterface {
   }
 
   public async computeDeltaRequest(
-    req: ComputeDeltaRequest,
+    req: ComputeDeltaRequest
   ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {
       this.computationRealm.epoch += 1n;
@@ -1002,7 +1002,7 @@ export class Computer implements ComputerInterface {
 
         const computeResults = await computeProgram(
           programToComputerProgram(goodBlocks),
-          this,
+          this
         );
 
         const updates: Array<IdentifiedError | IdentifiedResult> = [];
@@ -1017,7 +1017,7 @@ export class Computer implements ComputerInterface {
 
         return {
           blockResults: Object.fromEntries(
-            updates.map((result) => [result.id, result]),
+            updates.map((result) => [result.id, result])
           ),
         };
       } catch (error) {
@@ -1056,7 +1056,7 @@ export class Computer implements ComputerInterface {
   getAvailableIdentifier(
     prefix: string,
     start = 2,
-    attemptNumberless = true,
+    attemptNumberless = true
   ): string {
     const existingVars = new Set([
       ...this.computationRealm.inferContext.stack.globalVariables.keys(),
@@ -1093,7 +1093,7 @@ export class Computer implements ComputerInterface {
     const [stmt] = statementWithAbstractRefs(ast, this.latestVarNameToBlockMap);
     const expr = await inferExpression(
       this.computationRealm.interpreterRealm,
-      stmt,
+      stmt
     );
     return expr.unit;
   }

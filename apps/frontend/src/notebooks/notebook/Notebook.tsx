@@ -4,10 +4,7 @@ import {
   useGetNotebookMetaQuery,
   useRecordPadEventMutation,
 } from '@decipad/graphql-client';
-import {
-  useEditorController,
-  useNotebookWithIdState,
-} from '@decipad/notebook-state';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import {
   CategoriesContextProvider,
   useAiCreditsStore,
@@ -51,7 +48,7 @@ import { Editor, Sidebar, Tabs, Topbar } from './LoadComponents';
 import { analytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import { NotebookLogs } from './NotebookLogs';
-import { createSerializer, EditorController } from '@decipad/notebook-tabs';
+import { EditorController } from '@decipad/notebook-tabs';
 import { Outlet, useLocation } from 'react-router-dom';
 
 // TODO: fix this import.
@@ -67,10 +64,7 @@ import { ToolbarContainer } from 'libs/ui/src/ui/toolbar-container';
 import { GlobalFilters } from '@decipad/editor';
 import { useNotebookTitleChange } from './Editor.helpers';
 import { Deci } from 'libs/ui/src/icons';
-import {
-  blockSelectionSelectors,
-  blockSelectionStore,
-} from '@udecode/plate-selection';
+import { blockSelectionStore } from '@udecode/plate-selection';
 import { getNodeString } from '@udecode/plate-common';
 
 const inLocalDev =
@@ -107,7 +101,7 @@ const WithTopbar: FC = () => {
   const actions = useNotebookStateAndActions();
 
   const [controller, setContextItem] = useNotebookWithIdState(
-    (s) => [s.controller, s.setContextItem] as const,
+    (s) => [s.controller, s.setContextItem] as const
   );
 
   useEffect(() => {
@@ -130,15 +124,16 @@ const WithTopbar: FC = () => {
         .map(c.getEntryFromId.bind(c))
         .filter(
           (e): e is NonNullable<ReturnType<typeof c.getEntryFromId>> =>
-            e != null,
+            e != null
         )
         .map((e) => e[0])
         .map(getNodeString);
 
-      console.log(selectedNodesText.join('\n'));
+      // console.log(selectedNodesText.join('\n'));
 
       setContextItem('selected-block', selectedNodesText.join('\n'));
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controller, blockSelectionStore]);
 
   const scrollToRef = useScrollToHash();
@@ -154,7 +149,7 @@ const WithTopbar: FC = () => {
     return (
       isFlagEnabled('NAV_SIDEBAR') &&
       ['ADMIN', 'WRITE'].includes(
-        notebookMetaData.getPadById.myPermissionType || '',
+        notebookMetaData.getPadById.myPermissionType || ''
       ) &&
       isNavBarVisible &&
       !isEmbed
@@ -205,7 +200,11 @@ const WithTopbar: FC = () => {
               />
             </ToolbarContainer>
             <GlobalFilters />
-            <MainWrapper isEmbed={isEmbed} ref={scrollToRef}>
+            <MainWrapper
+              isEmbed={isEmbed}
+              ref={scrollToRef as React.RefObject<HTMLDivElement>}
+              hasTabs={true}
+            >
               {/* <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
                 <SidebarExtra
                   isDataDrawerOpen={isDataDrawerOpen}
@@ -235,7 +234,7 @@ export const NotebookEditor: FC = () => {
   const { notebookId, isEmbed } = useNotebookRoute();
 
   const [docsync, isDataDrawerOpen] = useNotebookWithIdState(
-    (s) => [s.editor, s.isDataDrawerOpen] as const,
+    (s) => [s.editor, s.isDataDrawerOpen] as const
   );
 
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
@@ -352,7 +351,7 @@ export const Notebook: FC = memo(() => {
         });
       }
     },
-    [notebookId, recordPadEvent, aliasId],
+    [notebookId, recordPadEvent, aliasId]
   );
 
   // TODO: fix all this stuffs

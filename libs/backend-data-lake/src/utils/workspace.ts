@@ -1,7 +1,6 @@
 import { resource } from '@decipad/backend-resources';
 import type { PermissionType, User } from '@decipad/backendtypes';
-import { notFound, unauthorized } from '@hapi/boom';
-import { badRequest } from '@hapi/boom';
+import { notFound, unauthorized, badRequest } from '@hapi/boom';
 import { tables } from '@decipad/tables';
 import { queryWorkspace } from '../services/queryWorkspace';
 

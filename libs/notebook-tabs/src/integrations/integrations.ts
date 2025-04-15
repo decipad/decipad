@@ -48,14 +48,14 @@ const hasValidResult = (computer: Computer, resultId: string): boolean => {
 type IntegrationProcessFunc = (
   notebookId: string,
   computer: Computer,
-  block: IntegrationTypes.IntegrationBlock,
+  block: IntegrationTypes.IntegrationBlock
 ) => Promise<void>;
 
 export const pushIntegrationsAndFormulas =
   (abortController?: AbortController): IntegrationProcessFunc =>
   (...props) => {
     return pushIntegration(abortController)(...props).then(() =>
-      pushIntegrationFormulas(...props),
+      pushIntegrationFormulas(...props)
     );
   };
 
@@ -91,7 +91,7 @@ export const pushIntegration =
         throw err;
       });
 
-    if (result instanceof Error) {
+    if ((result as any) instanceof Error) {
       throw result;
     }
 
@@ -102,7 +102,7 @@ export const pushFormulas = async (
   computer: Computer,
   name: string,
   formulaElements: Array<TableColumnFormulaElement>,
-  randomIds = false,
+  randomIds = false
 ): Promise<void> => {
   const deciLangFormulas = formulaElements
     .map(getCodeLineSource)
@@ -115,14 +115,14 @@ export const pushFormulas = async (
         'table-column-assign',
         astNode('tablepartialdef', name),
         astNode('coldef', formulaElements[i].varName!),
-        expression,
-      ),
+        expression
+      )
     )
     .map((node, i) =>
       statementToIdentifiedBlock(
         randomIds ? nanoid() : formulaElements[i].id,
-        node,
-      ),
+        node
+      )
     );
 
   return computer.pushComputeDelta({ program: { upsert: deciLangFormulas } });
@@ -130,7 +130,7 @@ export const pushFormulas = async (
 
 export const pushIntegrationFormulasWithName = async (
   [_id, computer, block]: Parameters<IntegrationProcessFunc>,
-  name: string,
+  name: string
 ): ReturnType<IntegrationProcessFunc> => {
   const [, ...formulas] = block.children;
 
@@ -140,7 +140,7 @@ export const pushIntegrationFormulasWithName = async (
 export const pushIntegrationFormulas: IntegrationProcessFunc = async (
   _id,
   computer,
-  block,
+  block
 ) => {
   const [name, ...formulas] = block.children;
   const varName = getNodeString(name);
@@ -161,7 +161,7 @@ export const renameResultInComputer =
     const computerResult = computer.getBlockIdResult(block.id);
     assert(
       computerResult != null,
-      "Result should be defined, if you're trying to rename it.",
+      "Result should be defined, if you're trying to rename it."
     );
 
     if (
@@ -184,16 +184,16 @@ export const renameResultInComputer =
           .map(([name, t]) =>
             t?.desiredName == null
               ? undefined
-              : ([t.desiredName, name] as const),
+              : ([t.desiredName, name] as const)
           )
-          .filter((i): i is [string, string] => i != null),
+          .filter((i): i is [string, string] => i != null)
       ),
     });
   };
 
 export const withControllerSideEffects = (
   controller: EditorController,
-  callback: (block: IntegrationTypes.IntegrationBlock) => string,
+  callback: (block: IntegrationTypes.IntegrationBlock) => string
 ): ((block: IntegrationTypes.IntegrationBlock) => string) => {
   return (block) => {
     const timeOfLastRun = callback(block);
@@ -221,7 +221,7 @@ export const withControllerSideEffects = (
 export const withComputerCacheIntegration = (
   notebookId: string,
   computer: Computer,
-  fn: IntegrationProcessFunc,
+  fn: IntegrationProcessFunc
 ): ((block: IntegrationTypes.IntegrationBlock) => string) => {
   let hasTriedCache = false;
 
@@ -392,15 +392,15 @@ export const getUsedVariables =
 export const getVariableChangeObservable =
   (
     getUsedVariablesCallback: (
-      block: IntegrationTypes.IntegrationBlock,
+      block: IntegrationTypes.IntegrationBlock
     ) => Array<string>,
-    computer: Computer,
+    computer: Computer
   ) =>
   (block: IntegrationTypes.IntegrationBlock): Observable<IdentifiedResult> => {
     const usedVariables = getUsedVariablesCallback(block);
 
     const usedVariableObservables = usedVariables.map(
-      computer.getVarResult$.observe,
+      computer.getVarResult$.observe
     );
 
     const pipedVariableObservables = usedVariableObservables.map((usedVar) =>
@@ -412,16 +412,16 @@ export const getVariableChangeObservable =
           const nextValue = (next as IdentifiedResult).result!;
 
           return dequal(omit(prevValue, 'meta'), omit(nextValue, 'meta'));
-        }),
-      ),
+        })
+      )
     );
 
     const observable = merge(
-      ...pipedVariableObservables,
+      ...pipedVariableObservables
     ) as Observable<IdentifiedResult>;
 
     return observable.pipe(
-      distinctUntilChanged((prev, next) => prev.epoch === next.epoch),
+      distinctUntilChanged((prev, next) => prev.epoch === next.epoch)
     );
   };
 
@@ -440,16 +440,16 @@ export const debounceWithLeading = <T>(time: number) => {
               return timer(time).pipe(
                 tap(() => {
                   allowLeading = true;
-                }), // Reset after debounce time
+                }) // Reset after debounce time
               );
             }
             return timer(time).pipe(
               tap(() => {
                 observer.next(value);
                 allowLeading = true;
-              }),
+              })
             );
-          }),
+          })
         )
         .subscribe();
     });
@@ -458,7 +458,7 @@ export const debounceWithLeading = <T>(time: number) => {
 type VariableDependencyParams<T> = {
   upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
   getDependencyObservable: (
-    block: IntegrationTypes.IntegrationBlock,
+    block: IntegrationTypes.IntegrationBlock
   ) => Observable<T>;
   getVariablesUsed: (block: IntegrationTypes.IntegrationBlock) => Set<string>;
 };
@@ -477,10 +477,10 @@ export const withVariableDependencies = <T>({
     // Used only for testing.
     _integrationToSubscriptions: integrationIdToSubscriptions,
     updateIntegration(
-      updatedBlock: IntegrationTypes.IntegrationBlock,
+      updatedBlock: IntegrationTypes.IntegrationBlock
     ): boolean {
       const existingSubscription = integrationIdToSubscriptions.get(
-        updatedBlock.id,
+        updatedBlock.id
       );
 
       const variablesUsed = getVariablesUsed(updatedBlock);
@@ -498,7 +498,7 @@ export const withVariableDependencies = <T>({
       }
 
       const varChangeSubscription = getDependencyObservable(
-        updatedBlock,
+        updatedBlock
       ).subscribe(() => {
         upsertIntegration(updatedBlock);
       });

@@ -64,15 +64,20 @@ interface MainWrapperProps {
   isEmbed: boolean;
   hasTabs: boolean;
   children: React.ReactNode;
+  ref: React.RefObject<HTMLDivElement>;
 }
 
-export const MainWrapper: React.FC<MainWrapperProps> = ({ children }) => {
+export const MainWrapper: React.FC<MainWrapperProps> = ({ children, ref }) => {
   const baseClasses = [
     'relative min-h-0 h-full w-full flex justify-end gap-0',
     'print:p-0',
   ];
 
-  return <main className={clsx(baseClasses)}>{children}</main>;
+  return (
+    <main className={clsx(baseClasses)} ref={ref}>
+      {children}
+    </main>
+  );
 };
 
 export const MainPaddingWrapper: React.FC<MainWrapperProps> = ({
@@ -132,7 +137,6 @@ const MIN_DATA_DRAWER_HEIGHT = 160;
 export const EditorAndTabWrapper = styled.div({
   width: '100%',
   height: '100%',
-  maxWidth: '920px',
   margin: '0 auto',
 
   minHeight: MIN_DATA_DRAWER_HEIGHT * 2,
