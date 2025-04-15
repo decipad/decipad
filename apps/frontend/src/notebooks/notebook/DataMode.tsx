@@ -614,7 +614,7 @@ export const DataMode: FCWithChildren = ({ children }) => {
 
   return (
     <div className="flex flex-col gap-4 size-full bg-background p-3">
-      <div className="flex flex-col gap-4 size-full bg-background p-4">
+      <div className="flex flex-col gap-4 size-full bg-background p-2">
         <div className="flex-1 min-h-[40vh] overflow-x-auto" id="data-mode">
           {main}
         </div>
