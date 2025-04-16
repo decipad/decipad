@@ -335,11 +335,7 @@ const SetStartedIntegration: FC = () => {
       <div className="flex flex-col gap-4 h-full">
         <DataModeCreateHeader />
         <ConditionalResult
-          kind={
-            (result.result.type as { rowCount: number }).rowCount
-              ? 'table'
-              : 'pending'
-          }
+          kind={result.result.type.kind === 'pending' ? 'pending' : 'table'}
         >
           <div className="flex flex-row" contentEditable={false}>
             <ConnectionTable
