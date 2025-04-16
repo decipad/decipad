@@ -380,6 +380,7 @@ export const column = (
     t.cellType = cellType;
     t.atParentIndex = atParentIndex ?? null;
     t.cellCount = cellCount;
+    t.pending = cellType.pending;
   });
 
   if (cellType.errorCause != null) {

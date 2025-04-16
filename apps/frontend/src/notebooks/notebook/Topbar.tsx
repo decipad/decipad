@@ -95,7 +95,6 @@ const Topbar: FC<TopbarProps> = memo(({ workspaceId }) => {
           </TabsTrigger>
         </TabsList>
       </Tabs>
-      <div className="flex-1" />
 
       <div className="flex gap-1 items-center">
         <Button size="sm" className="gap-1" onClick={navigateToInvite}>
