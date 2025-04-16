@@ -15,15 +15,11 @@ import {
   useNotebookWithIdState,
 } from '@decipad/notebook-state';
 import {
-  Button,
   CodeResult,
   CodeVariableDefinition,
   ConditionalResult,
-  cssVar,
   EditorBlock,
-  InputField,
-  MenuItem,
-  MenuList,
+  Button as OldButton,
 } from '@decipad/ui';
 import {
   createPlateEditor,
@@ -37,7 +33,6 @@ import {
   Children,
   FC,
   ReactNode,
-  useState,
   useMemo,
   useEffect,
   useSyncExternalStore,
@@ -68,6 +63,17 @@ import { DataItem, DataItemColumn } from 'libs/ui/src/ui/data-item';
 import { Add, Code, Table } from 'libs/ui/src/icons';
 import { getIconComponentForType } from 'libs/ui/src/utils/icons';
 import { ArrowLeft, Database, Plus } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from 'libs/ui/src/ui/dropdown-menu';
+import { Button } from 'libs/ui/src/ui/button';
+import { Input } from 'libs/ui/src/ui/input';
+import { Badge } from 'libs/ui/src/ui/badge';
 
 type FormulaEditorProps = {
   isEditing?: boolean;
@@ -131,19 +137,7 @@ export const IntegrationRoute: FC = () => {
   const [varName, ...formulas] = integrationBlock.children;
 
   return (
-    <div
-      css={{
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        paddingLeft: '16px',
-        paddingRight: '16px',
-        gap: '8px',
-        overflow: 'auto',
-        backgroundColor: cssVar('backgroundMain'),
-        borderRadius: '16px',
-      }}
-    >
+    <div className="w-full flex flex-col gap-2 overflow-auto bg-background rounded-2xl p-3">
       <div>
         <CodeVariableDefinition
           empty={false}
@@ -293,7 +287,7 @@ export const DataModeIntegrationList: FC = () => {
           DragHandle={null}
           ContextualActions={null}
         >
-          <button
+          <div
             className="w-full cursor-pointer"
             onClick={() => {
               onStart(
@@ -306,7 +300,7 @@ export const DataModeIntegrationList: FC = () => {
             }}
           >
             <Integration integration={integration} />
-          </button>
+          </div>
         </EditorBlock>
       ))}
     </>
@@ -340,16 +334,6 @@ const SetStartedIntegration: FC = () => {
     return (
       <div className="flex flex-col gap-4 h-full">
         <DataModeCreateHeader />
-        {/* <FormulaEditor
-          editor={integration.formulaEditor}
-          formulas={
-            integration.dataset.type === ELEMENT_INTEGRATION
-              ? integration.formulaEditor.children
-              : []
-          }
-          isEditing
-        /> */}
-
         <ConditionalResult
           kind={
             (result.result.type as { rowCount: number }).rowCount
@@ -374,7 +358,7 @@ const SetStartedIntegration: FC = () => {
               onChangeHideColumn={integration.onChangeColumnHidden}
             />
 
-            <Button
+            <OldButton
               size="extraExtraSlim"
               onClick={() => {
                 integration.formulaEditor.insertNode({
@@ -387,12 +371,9 @@ const SetStartedIntegration: FC = () => {
               }}
             >
               <Add width={16} />
-            </Button>
+            </OldButton>
           </div>
         </ConditionalResult>
-        {/* ) : (
-          <CodeResult {...result.result} />
-        )} */}
       </div>
     );
   }
@@ -448,12 +429,11 @@ ${query}`
 
   return (
     <div className="flex flex-col gap-4 flex-1">
-      <InputField
+      <Input
         type="text"
         placeholder="Dataset Name"
-        value={integration.name}
-        onChange={integration.onSetName}
-        testId="dataset-name"
+        onChange={(event) => integration.onSetName(event.target.value)}
+        data-testid="dataset-name"
       />
 
       <SidebarPreviewActions
@@ -488,9 +468,9 @@ ${query}`
       <div>
         <Button
           className="w-full"
-          type="secondary"
+          variant="secondary"
           onClick={() => integration.onCreate(controller, onBeforeCreate)}
-          testId="add-integration"
+          data-testId="add-integration"
         >
           Save
         </Button>
@@ -510,14 +490,15 @@ const DataModeCreateHeader: FC = () => {
   return (
     <div className="flex flex-row justify-between items-center">
       <div className="flex flex-row gap-2 items-center">
-        <div
-          className="cursor-pointer w-7 h-7 bg-slate-100 rounded hover:bg-slate-200 flex items-center justify-center"
+        <Button
+          size="iconSm"
+          variant="secondary"
           onClick={() => navigate('..')}
         >
           <ArrowLeft width={16} height={16} />
-        </div>
+        </Button>
 
-        <div className="pl-2 font-medium text-slate-500">Datasets</div>
+        <div className="font-medium text-slate-500">Datasets</div>
         <p className="font-medium text-slate-500">/</p>
         <div className="font-medium text-textMain">{integration.name}</div>
       </div>
@@ -528,7 +509,6 @@ const DataModeCreateHeader: FC = () => {
 const DataModeListHeader: FC<{ numberOfIntegrations: number }> = ({
   numberOfIntegrations,
 }) => {
-  const [isDropdownOpen, setDropdownOpen] = useState(false);
   const integration = useIntegration();
 
   const computer = useComputer();
@@ -548,14 +528,14 @@ const DataModeListHeader: FC<{ numberOfIntegrations: number }> = ({
   const DATA_SOURCES = useMemo(() => {
     const sources = [
       {
-        id: 'javascript',
-        label: 'JavaScript',
-        icon: <Code width={16} />,
+        id: 'datalake',
+        label: 'Data Lake',
+        icon: <Database width={16} height={16} />,
         onSelect: () => {
           integration.onStart(
             notebookId,
             computer,
-            { type: 'codeconnection' },
+            { type: 'datalake', query: '' },
             createFormulaEditor(computer)
           );
           nav('create');
@@ -565,14 +545,14 @@ const DataModeListHeader: FC<{ numberOfIntegrations: number }> = ({
 
     if (dataLake != null) {
       sources.push({
-        id: 'datalake',
-        label: 'Data Lake',
-        icon: <Database width={16} height={16} />,
+        id: 'javascript',
+        label: 'JavaScript',
+        icon: <Code width={16} />,
         onSelect: () => {
           integration.onStart(
             notebookId,
             computer,
-            { type: 'datalake', query: '' },
+            { type: 'codeconnection' },
             createFormulaEditor(computer)
           );
           nav('create');
@@ -591,46 +571,29 @@ const DataModeListHeader: FC<{ numberOfIntegrations: number }> = ({
     <div className="flex flex-row justify-between items-center">
       <div className="flex gap-2 items-center">
         <h2 className="font-medium">Datasets</h2>
-        <p className="bg-slate-100 font-medium px-1.5 py-[2px] rounded text-sm text-textSubtle text-slate-500">
-          {numberOfIntegrations}
-        </p>
+        <Badge variant="secondary">{numberOfIntegrations}</Badge>
       </div>
-      <div className="flex flex-row gap-2">
-        <div className="relative">
-          <MenuList
-            root
-            dropdown
-            open={isDropdownOpen}
-            onChangeOpen={setDropdownOpen}
-            align="end"
-            trigger={
-              <Button
-                size="extraExtraSlim"
-                type="secondary"
-                className="gap-1 h-7"
-                onClick={() => setDropdownOpen((prev) => !prev)}
-              >
-                <Plus width={16} />
-                Add Data
-              </Button>
-            }
-          >
-            {DATA_SOURCES.map((item) => (
-              <MenuItem
-                icon={item.icon}
-                key={item.id}
-                onSelect={() => {
-                  // Handle selection
-                  setDropdownOpen(false);
-                  item.onSelect();
-                }}
-              >
-                {item.label}
-              </MenuItem>
-            ))}
-          </MenuList>
-        </div>
-      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger>
+          <Button size="sm" variant="outline">
+            <Plus width={16} /> Add Data
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuLabel>Source</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {DATA_SOURCES.map((item) => (
+            <DropdownMenuItem
+              key={item.id}
+              onSelect={() => {
+                item.onSelect();
+              }}
+            >
+              {item.icon} {item.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 };
@@ -651,7 +614,7 @@ export const DataMode: FCWithChildren = ({ children }) => {
 
   return (
     <div className="flex flex-col gap-4 size-full bg-background p-3">
-      <div className="flex flex-col gap-4 size-full bg-background p-4">
+      <div className="flex flex-col gap-4 size-full bg-background p-2">
         <div className="flex-1 min-h-[40vh] overflow-x-auto" id="data-mode">
           {main}
         </div>

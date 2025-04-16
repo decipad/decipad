@@ -51,6 +51,12 @@ export interface NotebookOptionsProps {
   readonly keepModalOpen?: (_: boolean) => void;
 }
 
+/**
+ * @deprecated Use NotebookActions from apps/frontend/src/notebooks/NotebookActions.tsx instead.
+ * The new component uses Tailwind CSS for styling and provides a more consistent UI experience.
+ * Use the new component in apps/frontend/src/notebooks/NotebookActions.tsx instead.
+ */
+
 export const NotebookOptions: FC<NotebookOptionsProps> = ({
   permissionType,
   trigger,

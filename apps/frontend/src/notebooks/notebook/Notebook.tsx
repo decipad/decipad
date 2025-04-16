@@ -66,12 +66,16 @@ import { useNotebookTitleChange } from './Editor.helpers';
 import { Deci } from 'libs/ui/src/icons';
 import { blockSelectionStore } from '@udecode/plate-selection';
 import { getNodeString } from '@udecode/plate-common';
+import { Button } from 'libs/ui/src/ui/button';
+import { Input } from 'libs/ui/src/ui/input';
+import { NotebookActions } from '../NotebookActions';
 
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
 
 const WithTopbar: FC = () => {
   const { isEmbed, notebookId } = useNotebookRoute();
+  const [isNameFocused, setIsNameFocused] = useState(false);
 
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
@@ -170,18 +174,33 @@ const WithTopbar: FC = () => {
         <ResizablePanel minSize={15} maxSize={40}>
           <div className="flex flex-col h-full bg-white max-h-[100vh]">
             <ToolbarContainer>
-              <div
+              <Button
+                size="iconSm"
                 onClick={() => navigateBack()}
-                className="flex items-center gap-2 w-8 h-8 bg-slate-100 rounded p-1 hover:bg-slate-200 cursor-pointer mx-1.5"
+                className="mr-1"
               >
                 <Deci />
+              </Button>
+              <div className="relative w-full overflow-hidden">
+                <Input
+                  type="text"
+                  value={notebookName}
+                  onChange={(e) => setNotebookName(e.target.value)}
+                  onBlur={() => {
+                    updateTitle(notebookName);
+                    setIsNameFocused(false);
+                  }}
+                  onFocus={() => setIsNameFocused(true)}
+                  className="w-full px-2 border-transparent shadow-none focus-visible:border focus-visible:shadow-xs pt-[5px] text-[16px]!"
+                />
+                {!isNameFocused && (
+                  <div className="absolute right-0 top-0 h-full w-20 bg-gradient-to-r from-transparent to-background pointer-events-none"></div>
+                )}
               </div>
-              <input
-                type="text"
-                value={notebookName}
-                onChange={(e) => setNotebookName(e.target.value)}
-                onBlur={() => updateTitle(notebookName)}
-                className="w-full px-2"
+              <NotebookActions
+                workspaces={workspaces}
+                workspaceId={workspaceId}
+                notebookId={notebookId}
               />
             </ToolbarContainer>
             <ChatPanel />
@@ -205,19 +224,6 @@ const WithTopbar: FC = () => {
               ref={scrollToRef as React.RefObject<HTMLDivElement>}
               hasTabs={true}
             >
-              {/* <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
-                <SidebarExtra
-                  isDataDrawerOpen={isDataDrawerOpen}
-                  showSidebar={shouldRenderNavigationSidebar}
-                  sidebarComponent={{ type: 'navigation-sidebar' }}
-                  position="left"
-                >
-                  <NavigationSidebar
-                    workspaceId={workspaceId}
-                    workspaces={workspaces}
-                  />
-                </SidebarExtra>
-              </Suspense> */}
               <Outlet />
             </MainWrapper>
           </div>

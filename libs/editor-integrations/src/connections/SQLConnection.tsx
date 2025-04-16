@@ -1,10 +1,11 @@
 /* eslint-disable no-param-reassign */
 import type { FC } from 'react';
 import { useEffect, useState } from 'react';
-import { CodeEditor, StatusLine, TextAndIconButton } from '@decipad/ui';
+import { CodeEditor, StatusLine } from '@decipad/ui';
 import { Play } from 'libs/ui/src/icons';
 import styled from '@emotion/styled';
 import { ConnectionProps } from './types';
+import { Button } from 'libs/ui/src/ui/button';
 
 export const SQLConnection: FC<ConnectionProps<'mysql' | 'datalake'>> = ({
   runner,
@@ -20,16 +21,14 @@ export const SQLConnection: FC<ConnectionProps<'mysql' | 'datalake'>> = ({
   return (
     <SQLConnectionWrapper>
       <StyledHeader>
-        <TextAndIconButton
-          text="Run (⌘ ⇧ Enter)"
-          size="fit"
-          color="default"
-          iconPosition="left"
-          disabled={false}
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={onRun}
+          className="text-slate-700 text-sm"
         >
-          <Play />
-        </TextAndIconButton>
+          <Play /> Run <p className="text-slate-500 text-xs">(⌘ ⇧ Enter)</p>
+        </Button>
       </StyledHeader>
       <CodeEditor
         code={query}
