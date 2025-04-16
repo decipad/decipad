@@ -13,7 +13,7 @@ import AppLoader from './AppLoader';
 import { requiresHydration } from './utils/requiresHydration';
 import { loadCrucialDependencies } from './loadCrucialDependencies';
 import { Buffer } from 'buffer';
-import { ThemeProvider } from 'libs/ui/src/components/theme-provider';
+// import { ThemeProvider } from 'libs/ui/src/components/theme-provider';
 import { TooltipProvider } from 'libs/ui/src/ui/tooltip';
 // import { registerSW } from 'virtual:pwa-register';
 
@@ -46,19 +46,19 @@ const container = document.getElementById('root');
 if (container) {
   const app = (
     <StrictMode>
-      <ThemeProvider>
-        <SessionProvider session={(window as WindowWithSession).__SESSION__}>
-          <CacheProvider value={cache}>
-            <BrowserRouter>
-              <GraphqlProvider>
-                <TooltipProvider>
-                  <AppLoader />
-                </TooltipProvider>
-              </GraphqlProvider>
-            </BrowserRouter>
-          </CacheProvider>
-        </SessionProvider>
-      </ThemeProvider>
+      {/* <ThemeProvider> */}
+      <SessionProvider session={(window as WindowWithSession).__SESSION__}>
+        <CacheProvider value={cache}>
+          <BrowserRouter>
+            <GraphqlProvider>
+              <TooltipProvider>
+                <AppLoader />
+              </TooltipProvider>
+            </GraphqlProvider>
+          </BrowserRouter>
+        </CacheProvider>
+      </SessionProvider>
+      {/* </ThemeProvider> */}
     </StrictMode>
   );
   if (requiresHydration()) {

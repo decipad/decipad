@@ -14,7 +14,7 @@ type ThemeProviderState = {
 };
 
 const initialState: ThemeProviderState = {
-  theme: 'system',
+  theme: 'light',
   setTheme: () => null,
 };
 
@@ -26,7 +26,7 @@ export function ThemeProvider({
   storageKey = 'vite-ui-theme',
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
+  const [theme] = useState<Theme>(
     () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
   );
 
@@ -48,11 +48,18 @@ export function ThemeProvider({
     root.classList.add(theme);
   }, [theme]);
 
+  // const value = {
+  //   theme,
+  //   setTheme: (_theme: Theme) => {
+  //     localStorage.setItem(storageKey, _theme);
+  //     setTheme(_theme);
+  //   },
+  // };
+
   const value = {
-    theme,
+    theme: 'light' as Theme,
     setTheme: (_theme: Theme) => {
-      localStorage.setItem(storageKey, _theme);
-      setTheme(_theme);
+      console.info('theme switcher is disabled', _theme);
     },
   };
 

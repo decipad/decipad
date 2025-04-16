@@ -9,7 +9,7 @@ import { useCallback } from 'react';
 
 import { componentCssVars, p13Regular } from '../../../primitives';
 import { inputLabel } from '../../../primitives/text';
-import { Button, Link, ColorThemeSwitch, Modal } from '../../../shared';
+import { Button, Link, Modal } from '../../../shared';
 
 import {
   AccountSettingsForm,
@@ -94,13 +94,13 @@ export const EditUserModal: React.FC = () => {
           </p>
         </div>
 
-        <div>
+        {/* <div>
           <h3 css={inputLabel}>Color theme</h3>
 
           <p css={colorSwitchContainerStyle}>
             <ColorThemeSwitch />
           </p>
-        </div>
+        </div> */}
 
         <div css={createWorkspaceButtonStyle}>
           <Button
@@ -131,10 +131,10 @@ export const EditUserModal: React.FC = () => {
   );
 };
 
-const colorSwitchContainerStyle = css({
-  padding: '8px',
-  borderRadius: '4px',
-});
+// const colorSwitchContainerStyle = css({
+//   padding: '8px',
+//   borderRadius: '4px',
+// });
 
 const createWorkspaceButtonStyle = css({
   display: 'flex',
