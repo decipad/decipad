@@ -3,7 +3,7 @@
   "rsc": true,
   "tailwind": {
     "css": "apps/frontend/tailwind.css",
-    "baseColor": "stone",
+    "baseColor": "slate",
     "cssVariables": true
   },
   "aliases": {

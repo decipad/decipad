@@ -2,7 +2,7 @@
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useNotebookRoute } from '@decipad/routing';
-import { Button, Dot, TopbarPlaceholder, p13Medium } from '@decipad/ui';
+import { Dot, TopbarPlaceholder, p13Medium } from '@decipad/ui';
 import styled from '@emotion/styled';
 import type { FC } from 'react';
 import { memo } from 'react';
@@ -10,6 +10,7 @@ import { usePublishedVersionState } from './hooks';
 import { Link, useLocation } from 'react-router-dom';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { Tabs, TabsList, TabsTrigger } from 'libs/ui/src/ui/tabs';
+import { Button } from 'libs/ui/src/ui/button';
 
 export interface TopbarProps {
   readonly isNavBarVisible?: boolean;
@@ -90,18 +91,15 @@ const Topbar: FC<TopbarProps> = memo(() => {
           </TabsTrigger>
         </TabsList>
       </Tabs>
-      <div className="flex-1" />
 
       <Button
-        className="grow-0"
-        type="primaryBrand"
+        size="sm"
         onClick={() => {
           sidebarData.toggleSidebar({ type: 'publishing' });
           if (needsUpdate) {
             sidebarData.setPublishingTab('publishing');
           }
         }}
-        testId="publish-button"
       >
         {needsUpdate && data?.myPermissionType === 'ADMIN' ? (
           <span
