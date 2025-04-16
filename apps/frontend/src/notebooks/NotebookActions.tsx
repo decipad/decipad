@@ -21,6 +21,7 @@ import { useNotebookMetaActions } from '../hooks';
 import { NotebookMetaActionsReturn } from 'libs/interfaces/src/NotebookMetaActions';
 import { analytics } from '@decipad/client-events';
 import { useToast } from '@decipad/toast';
+import { useMemo } from 'react';
 
 type Item = {
   type: 'item';
@@ -48,75 +49,80 @@ export const NotebookActions = ({
   const actions = useNotebookMetaActions();
   const toast = useToast();
 
-  const options: Array<Item | MenuSub> = [];
+  // Memoize options to prevent unnecessary re-renders
+  const options = useMemo(() => {
+    const menuOptions: Array<Item | MenuSub> = [];
 
-  // Duplicate in workspace
-  if (workspaces.length > 1) {
-    options.push({
-      type: 'sub',
-      label: (
-        <LabelWithIcon label="Duplicate in" icon={<Duplicate width={20} />} />
-      ),
-      items: workspaces.map((workspace) => ({
+    // Duplicate in workspace
+    if (workspaces.length > 1) {
+      menuOptions.push({
+        type: 'sub',
+        label: (
+          <LabelWithIcon label="Duplicate in" icon={<Duplicate width={20} />} />
+        ),
+        items: workspaces.map((workspace) => ({
+          type: 'item',
+          label: workspace.name,
+          onClick: () => duplicateNotebook(workspace.id, notebookId, actions),
+        })),
+      });
+    } else {
+      menuOptions.push({
         type: 'item',
-        label: workspace.name,
-        onClick: () => duplicateNotebook(workspace.id, notebookId, actions),
-      })),
+        label: (
+          <LabelWithIcon label="Duplicate" icon={<Duplicate width={20} />} />
+        ),
+        onClick: () => duplicateNotebook(workspaceId, notebookId, actions),
+      });
+    }
+
+    // Move to workspace
+    if (workspaces.length > 1) {
+      menuOptions.push({
+        type: 'sub',
+        label: (
+          <LabelWithIcon label="Move to workspace" icon={<Move width={20} />} />
+        ),
+        items: workspaces.map((workspace) => ({
+          type: 'item',
+          label: workspace.name,
+          onClick: () => moveNotebook(workspace.id, notebookId, actions),
+        })),
+      });
+    }
+
+    // Export options
+    menuOptions.push({
+      type: 'sub',
+      label: <LabelWithIcon label="Export" icon={<Export width={20} />} />,
+      items: [
+        {
+          type: 'item',
+          label: <>PDF</>,
+          onClick: () => exportNotebookPDF(notebookId, workspaceId, toast),
+        },
+        {
+          type: 'item',
+          label: <>JSON</>,
+          onClick: () => exportNotebookJSON(notebookId, actions),
+        },
+      ],
     });
-  } else {
-    options.push({
+
+    // Version history
+    menuOptions.push({
       type: 'item',
       label: (
-        <LabelWithIcon label="Duplicate" icon={<Duplicate width={20} />} />
+        <LabelWithIcon
+          label="Version History"
+          icon={<GitBranch width={22} className="text-slate-700" />}
+        />
       ),
-      onClick: () => duplicateNotebook(workspaceId, notebookId, actions),
+      onClick: () => exportNotebookHistory(notebookId, actions),
     });
-  }
 
-  // Move to workspace
-  if (workspaces.length > 1) {
-    options.push({
-      type: 'sub',
-      label: (
-        <LabelWithIcon label="Move to workspace" icon={<Move width={20} />} />
-      ),
-      items: workspaces.map((workspace) => ({
-        type: 'item',
-        label: workspace.name,
-        onClick: () => moveNotebook(workspace.id, notebookId, actions),
-      })),
-    });
-  }
-
-  // Export options
-  options.push({
-    type: 'sub',
-    label: <LabelWithIcon label="Export" icon={<Export width={20} />} />,
-    items: [
-      {
-        type: 'item',
-        label: <>PDF</>,
-        onClick: () => exportNotebookPDF(notebookId, workspaceId, toast),
-      },
-      {
-        type: 'item',
-        label: <>JSON</>,
-        onClick: () => exportNotebookJSON(notebookId, actions),
-      },
-    ],
-  });
-
-  // Version history
-  options.push({
-    type: 'item',
-    label: (
-      <LabelWithIcon
-        label="Version History"
-        icon={<GitBranch width={22} className="text-slate-700" />}
-      />
-    ),
-    onClick: () => exportNotebookHistory(notebookId, actions),
-  });
+    return menuOptions;
+  }, [workspaces, workspaceId, notebookId, actions, toast]);
 
   return (
     <div>
