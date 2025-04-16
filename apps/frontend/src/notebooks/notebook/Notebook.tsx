@@ -216,6 +216,7 @@ const WithTopbar: FC = () => {
                 }
                 isNavBarVisible={isNavBarVisible}
                 shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
+                workspaceId={workspaceId}
               />
             </ToolbarContainer>
             <GlobalFilters />
