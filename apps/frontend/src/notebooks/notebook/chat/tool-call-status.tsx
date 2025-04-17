@@ -37,7 +37,7 @@ export function ToolCallStatus({
     >
       {isLoading ? (
         Icon ? (
-          <Icon className="min-w-4 size-4" />
+          <Icon className="min-w-4 size-4 animate-pulse" />
         ) : (
           <Loading className="min-w-4 size-4" />
         )
@@ -47,8 +47,13 @@ export function ToolCallStatus({
         <Check className="min-w-4 size-4" />
       )}
 
-      <div className="flex gap-1 items-center flex-grow flex-wrap">
-        {isLoading ? loadingMessage : successMessage}
+      <div
+        className={cn('flex gap-1 items-center flex-grow flex-wrap', {
+          'animate-pulse': isLoading,
+        })}
+      >
+        {isLoading ? loadingMessage : successMessage}{' '}
+        {isLoading && <Loading className="min-w-4 size-4" />}
       </div>
 
       {isLoading && (

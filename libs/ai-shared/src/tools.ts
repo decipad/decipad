@@ -128,7 +128,7 @@ export const tools: Record<string, Tool> = {
         ),
       varName: z
         .string()
-        .describe('The name of the variable using Pascal_Case'),
+        .describe('The name of the variable using Pascal_Snake_Case'),
     }),
   }),
 
@@ -136,7 +136,7 @@ export const tools: Record<string, Tool> = {
   //   description:
   //     'To save data. Alway call confirmSaveData before calling this tool and only call it if the user confirms!',
   //   parameters: z.object({
-  //     varName: z.string().describe('The name of the variable using Pascal_Case'),
+  //     varName: z.string().describe('The name of the variable using Pascal_Snake_Case'),
   //   }),
   // }),
 
@@ -160,7 +160,7 @@ export const tools: Record<string, Tool> = {
   //   parameters: z.object({
   //     varName: z
   //       .string()
-  //       .describe('The name of the calculation using Pascal_Case'),
+  //       .describe('The name of the calculation using Pascal_Snake_Case'),
   //     code: z
   //       .string()
   //       .describe(
@@ -199,7 +199,7 @@ export const tools: Record<string, Tool> = {
         .describe(
           'The name of the table and column to compare. In the form Table.Column'
         ),
-      caption: z.string().describe('A caption for this metric'),
+      caption: z.string().describe('A short name for this metric'),
       aggregation: z
         .enum([
           'number:sum',
@@ -270,7 +270,7 @@ export const toolsRequiringConfirmation = {
     parameters: z.object({
       varName: z
         .string()
-        .describe('The name of the variable using Pascal_Case'),
+        .describe('The name of the variable using Pascal_Snake_Case'),
     }),
   }),
 };

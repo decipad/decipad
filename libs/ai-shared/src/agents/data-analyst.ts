@@ -100,6 +100,9 @@ export const dataAnalystAgentTools = {
         .describe(
           'A valid BigQuery SQL query string, following all best practices. Should include a comment indicating its purpose and the time period being queried.'
         ),
+      name: z
+        .string()
+        .describe('A short description of what the query is about.'),
     }),
     // Assuming this tool returns { success: boolean, varName?: string, error?: string } to the agent's internal state/next thought process
   }),

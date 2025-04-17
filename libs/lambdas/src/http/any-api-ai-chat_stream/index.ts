@@ -1,7 +1,12 @@
 /* eslint-disable camelcase */
-import { Message } from '@ai-sdk/ui-utils';
+import { JSONValue, Message, ToolInvocationUIPart } from '@ai-sdk/ui-utils';
 import { ResponseStream, streamifyResponse } from 'lambda-stream';
-import { generateText, pipeDataStreamToResponse, streamText, tool } from 'ai';
+import {
+  generateText,
+  pipeDataStreamToResponse,
+  streamText,
+  ToolResult,
+} from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createDeepInfra } from '@ai-sdk/deepinfra';
 import { createVertex } from '@ai-sdk/google-vertex';
@@ -232,7 +237,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                 }
               },
               // @ts-expect-error TODO: fix this type
-              handoverAnalysis: async (args) => {
+              handoverAnalysis: async (args, { toolCallId }) => {
                 try {
                   const [processedAnalystMessages, processedAnalystTools] =
                     await processToolCalls(
@@ -290,8 +295,9 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                     system: dataAnalystAgentPrompt(new Date(), workspaceId),
                     model: provider(model),
                     tools: processedAnalystTools,
-                    maxSteps: 15,
+                    maxSteps: 25,
                     toolChoice: 'required',
+                    temperature: 1, // mandatory for o4-mini
                     messages: [
                       ...processedAnalystMessages,
                       { content: args.request, role: 'user' },
@@ -299,22 +305,25 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                     onStepFinish: (step) => {
                       if (!step.toolResults) return;
 
-                      step.toolResults.forEach((toolResult) => {
-                        const toolStep = {
-                          type: 'tool-invocation',
-                          origin: 'handoverAnalysis',
-                          toolInvocation: {
-                            ...toolResult,
-                            state: 'result',
-                          },
-                        };
-                        console.log(
-                          '🚀 ~ step.toolResults.forEach ~ toolStep:',
-                          toolStep
-                        );
-                        // Simulate the tool invocation state
-                        dataStream.writeMessageAnnotation(toolStep);
-                      });
+                      step.toolResults.forEach(
+                        (toolResult: ToolResult<string, any, any>) => {
+                          const toolStep: ToolInvocationUIPart & {
+                            originalToolCallId: string;
+                          } = {
+                            type: 'tool-invocation',
+                            originalToolCallId: toolCallId,
+                            toolInvocation: {
+                              ...toolResult,
+                              state: 'result',
+                            },
+                          };
+
+                          // Simulate the tool invocation state
+                          dataStream.writeMessageAnnotation(
+                            toolStep as unknown as JSONValue
+                          );
+                        }
+                      );
                     },
                   });
 
@@ -334,14 +343,14 @@ export const handler = streamifyResponse(async (event, responseStream) => {
           );
 
           const system = systemPrompt(new Date(), workspaceId);
-          console.info('🚀 ~ execute: ~ system:', system);
 
           const result = streamText({
             model: provider(model),
             messages: processedMessages as any, // TODO: fix this type
             tools: processedTools,
             system,
-            toolCallStreaming: true,
+            // toolChoice: 'required',
+            temperature: 1, // mandatory for o4-mini
             seed: 42,
             onFinish: (finish) => {
               console.log(
