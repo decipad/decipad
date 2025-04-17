@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 const wrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '16px',
+  gap: '24px',
 });
 
 export const FormWrapper = ({ children }: { children: ReactNode }) => {

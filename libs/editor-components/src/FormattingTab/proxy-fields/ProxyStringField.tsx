@@ -1,14 +1,12 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { identity } from '@decipad/utils';
-import {
-  InputField,
-  InputFieldHorizontal,
-  InputFieldTextArea,
-} from '@decipad/ui';
 import { useStableCallback } from '@decipad/react-utils';
 import { ProxyFieldProps } from './types';
 import { ifVaries } from '../proxy/utils';
-
+import { Input } from 'libs/ui/src/ui/input';
+import { Label } from 'libs/ui/src/ui/label';
+import { Textarea } from 'libs/ui/src/ui/textarea';
+import { cn } from 'libs/lib/utils';
 /**
  * Certain element properties are slow to update, and may be normalized when
  * they finally do update. The simplest solution is to mimic the pattern used
@@ -74,10 +72,8 @@ export const useWriteOnBlur = <T,>(
 };
 
 export interface ProxyStringFieldProps extends ProxyFieldProps<string> {
-  as?:
-    | typeof InputField
-    | typeof InputFieldHorizontal
-    | typeof InputFieldTextArea;
+  horizontal?: boolean;
+  textarea?: boolean;
   error?: string;
   disabled?: boolean;
   placeholder?: string;
@@ -86,14 +82,14 @@ export interface ProxyStringFieldProps extends ProxyFieldProps<string> {
 
 export const ProxyStringField = ({
   editor,
-  as: Component = InputField,
+  horizontal = false,
+  textarea = false,
   label,
   property,
   placeholder,
   onChange,
   normalizeValue = identity,
   disabled,
-  error,
 }: ProxyStringFieldProps) => {
   const [value, setValue, { onFocus, onBlur, onSubmit }] = useWriteOnBlur(
     ifVaries(property, ''),
@@ -101,18 +97,51 @@ export const ProxyStringField = ({
   );
 
   return (
-    <Component
-      type="text"
-      size="small"
-      label={label}
-      value={value}
-      error={error}
-      placeholder={property === 'varies' ? 'Multiple' : placeholder}
-      disabled={disabled}
-      onChange={(newValue) => setValue(normalizeValue(newValue))}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      onEnter={onSubmit}
-    />
+    <div
+      className={cn(
+        'w-full flex flex-col gap-1.5',
+        horizontal && 'flex-row justify-between'
+      )}
+    >
+      <Label htmlFor="proxy-string-field" className="text-sm font-medium">
+        {label}
+      </Label>
+      <div>
+        {textarea ? (
+          <Textarea
+            id="proxy-string-field"
+            placeholder={property === 'varies' ? 'Multiple' : placeholder}
+            value={value}
+            onChange={(e) => setValue(normalizeValue(e.target.value))}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            disabled={disabled}
+            className={cn(horizontal ? 'w-[140px]' : 'w-full')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                onSubmit();
+              }
+            }}
+          />
+        ) : (
+          <Input
+            id="proxy-string-field"
+            type="text"
+            placeholder={property === 'varies' ? 'Multiple' : placeholder}
+            value={value}
+            onChange={(e) => setValue(normalizeValue(e.target.value))}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            disabled={disabled}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                onSubmit();
+              }
+            }}
+            className={cn(horizontal ? 'w-[140px]' : 'w-full')}
+          />
+        )}
+      </div>
+    </div>
   );
 };

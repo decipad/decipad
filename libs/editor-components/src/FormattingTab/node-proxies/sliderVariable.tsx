@@ -15,7 +15,6 @@ import { validateSliders } from './validateSliders';
 import { FC, useMemo } from 'react';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
 import { VariableForm } from './VariableForm';
-import { InputFieldHorizontal, InputFieldHorizontalGroup } from '@decipad/ui';
 import { ProxyStringField } from '../proxy-fields';
 import FormattingTabHeader from '../FormattingTabHeader';
 import { CommandSlider } from 'libs/ui/src/icons/command-icons';
@@ -81,10 +80,10 @@ export const SliderVariableForm: FC<
           placeholder="Enter value..."
         />
 
-        <InputFieldHorizontalGroup>
+        <div className="flex flex-col gap-2">
           <ProxyStringField
             editor={editor}
-            as={InputFieldHorizontal}
+            horizontal
             label="Minimum value"
             property={properties.min}
             onChange={actions.setMin}
@@ -95,7 +94,7 @@ export const SliderVariableForm: FC<
 
           <ProxyStringField
             editor={editor}
-            as={InputFieldHorizontal}
+            horizontal
             label="Maximum value"
             property={properties.max}
             onChange={actions.setMax}
@@ -106,7 +105,7 @@ export const SliderVariableForm: FC<
 
           <ProxyStringField
             editor={editor}
-            as={InputFieldHorizontal}
+            horizontal
             label="Step size"
             property={properties.step}
             onChange={actions.setStep}
@@ -114,7 +113,7 @@ export const SliderVariableForm: FC<
             error={validationErrors.step}
             placeholder="Enter value..."
           />
-        </InputFieldHorizontalGroup>
+        </div>
       </VariableForm>
     </>
   );
