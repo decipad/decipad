@@ -18,12 +18,12 @@ import { deserializeMd } from '@udecode/plate-serializer-md';
 import { format } from 'sql-formatter';
 
 import {
-  CodeLineV2Element,
-  ELEMENT_CODE_LINE_V2,
-  ELEMENT_CODE_LINE_V2_CODE,
+  // CodeLineV2Element,
+  // ELEMENT_CODE_LINE_V2,
+  // ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_METRIC,
   ELEMENT_PLOT,
-  ELEMENT_STRUCTURED_VARNAME,
+  // ELEMENT_STRUCTURED_VARNAME,
   FIRST_TAB_INDEX,
   MetricElement,
   MyElement,
@@ -32,10 +32,11 @@ import {
 import { nanoid } from 'nanoid';
 import { getNodeString } from '@udecode/plate-common';
 
-type UseToolCallsReturn = (args: {
+export type UseToolCallsReturn = (args: {
   // TODO: this should be consolidated big time.
   toolCall:
     | ToolCall<'getTableSchema', { query: string; varName: string }>
+    | ToolCall<'getData', { varName: string; query: string }>
     | ToolCall<'saveData', { varName: string }>
     | ToolCall<'appendText', { markdownText: string }>
     | ToolCall<'appendCalculation', { varName: string; code: string }>

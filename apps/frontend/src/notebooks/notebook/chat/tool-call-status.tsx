@@ -2,7 +2,7 @@ import { Check, OctagonX } from 'lucide-react';
 import { cn, Loading } from '@decipad/ui';
 import { ReactNode } from 'react';
 import { Button } from 'libs/ui/src/ui/button';
-
+import { Number as NumberIcon } from 'libs/ui/src/icons';
 interface ToolCallStatusProps {
   state: 'partial-call' | 'call' | 'result';
   successMessage: ReactNode;
@@ -10,7 +10,7 @@ interface ToolCallStatusProps {
   className?: string;
   toolCallId: string;
   addToolResult: (params: { toolCallId: string; result: string }) => void;
-  icon?: typeof Check | typeof Loading;
+  icon?: typeof Check | typeof NumberIcon;
 }
 
 export function ToolCallStatus({
@@ -31,7 +31,7 @@ export function ToolCallStatus({
   return (
     <div
       className={cn(
-        'flex items-center gap-2 text-xs p-2 rounded-md bg-gray-50',
+        'flex items-center gap-2 text-xs py-2 px-3 rounded-md bg-gray-50',
         className
       )}
     >
@@ -46,9 +46,11 @@ export function ToolCallStatus({
       ) : (
         <Check className="min-w-4 size-4" />
       )}
-      <div className="flex flex-col gap-1 flex-grow">
+
+      <div className="flex gap-1 items-center flex-grow flex-wrap">
         {isLoading ? loadingMessage : successMessage}
       </div>
+
       {isLoading && (
         <Button
           onClick={handleCancel}

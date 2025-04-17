@@ -42,7 +42,7 @@ export const notebookComposerTools = {
     parameters: z.object({
       varName: z
         .string()
-        .describe('The name for the calculation variable (Snake_Case).'),
+        .describe('The name for the calculation variable (Pascal_Case).'),
       code: z
         .string()
         .describe(

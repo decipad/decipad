@@ -126,7 +126,9 @@ export const tools: Record<string, Tool> = {
         .describe(
           'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
         ),
-      varName: z.string().describe('The name of the variable using Snake_Case'),
+      varName: z
+        .string()
+        .describe('The name of the variable using Pascal_Case'),
     }),
   }),
 
@@ -134,7 +136,7 @@ export const tools: Record<string, Tool> = {
   //   description:
   //     'To save data. Alway call confirmSaveData before calling this tool and only call it if the user confirms!',
   //   parameters: z.object({
-  //     varName: z.string().describe('The name of the variable using Snake_Case'),
+  //     varName: z.string().describe('The name of the variable using Pascal_Case'),
   //   }),
   // }),
 
@@ -158,7 +160,7 @@ export const tools: Record<string, Tool> = {
   //   parameters: z.object({
   //     varName: z
   //       .string()
-  //       .describe('The name of the calculation using Snake_Case'),
+  //       .describe('The name of the calculation using Pascal_Case'),
   //     code: z
   //       .string()
   //       .describe(
@@ -266,7 +268,9 @@ export const toolsRequiringConfirmation = {
   confirmSaveData: tool({
     description: 'To confirm the data',
     parameters: z.object({
-      varName: z.string().describe('The name of the variable using Snake_Case'),
+      varName: z
+        .string()
+        .describe('The name of the variable using Pascal_Case'),
     }),
   }),
 };

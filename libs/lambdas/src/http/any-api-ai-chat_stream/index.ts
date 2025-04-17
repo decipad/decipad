@@ -341,7 +341,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             messages: processedMessages as any, // TODO: fix this type
             tools: processedTools,
             system,
-            // toolChoice: 'required',
+            toolCallStreaming: true,
             seed: 42,
             onFinish: (finish) => {
               console.log(
@@ -356,8 +356,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             },
           });
 
-          if (result && 'mergeIntoDataStream' in result)
-            result.mergeIntoDataStream(dataStream);
+          result.mergeIntoDataStream(dataStream);
         },
       }
     );

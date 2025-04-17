@@ -22,11 +22,23 @@ import { useToolCalls } from './useToolCalls';
 import { ChatAIContext } from './chat-ai-context';
 import { Button } from 'libs/ui/src/ui/button';
 import { Card } from 'libs/ui/src/ui/card';
-import { Brain, Check, Lightbulb } from 'lucide-react';
+import {
+  Brain,
+  ChartLine,
+  ChartPie,
+  BarChart,
+  Check,
+  Database,
+  Lightbulb,
+  Table,
+  Text,
+} from 'lucide-react';
 import { VoidBlock, cn } from '@decipad/ui';
 import { ToolCallConfirmation } from './chat-ai-tools';
 import { css, keyframes } from '@emotion/react';
 import { ToolCallStatus } from './tool-call-status';
+import { JSONValue } from 'ai';
+import { Number as NumberIcon } from 'libs/ui/src/icons';
 
 // Define the pulse keyframe animation
 const pulseKeyframes = keyframes`
@@ -149,27 +161,34 @@ export function ChatPanel({
         className="w-full px-4 py-8 space-y-4"
       >
         {messages.map((message) => {
-          console.log('🚀 ~ {messages.map ~ message:', message);
           if (message.role !== 'user') {
-            const toolsByOtherAgents = message.annotations?.flatMap((x) => x);
+            const toolsByOtherAgents = message.annotations
+              ?.filter((x) => Array.isArray(x))
+              .map((x) =>
+                // Make sure the object has a type property
+                x?.filter((y) => y && typeof y === 'object' && 'type' in y)
+              );
 
             const allTools = [
               ...(message.parts.length ? message.parts : []),
               ...(toolsByOtherAgents?.length ? toolsByOtherAgents : []),
             ];
-            console.log('🚀 ~ {messages.map ~ allTools:', allTools);
+
             return (
               <>
                 <ChatMessage key={message.id} id={message.id}>
-                  <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-4 pl-1 pr-[10%]">
                     {!!message.parts.length &&
-                      allTools.map((part, index) => {
+                      allTools.filter(Boolean).map((part, index) => {
+                        if (!part) return null;
+                        if (!('type' in part)) return null;
+
                         switch (part.type) {
                           case 'text':
                             return (
                               <ChatMessageContent
-                                key={part.text + index}
-                                className="pl-2 pt-2"
+                                key={`part.text ${index}`}
+                                className="pl-1 pt-2"
                                 content={part.text}
                               />
                             );
@@ -254,14 +273,15 @@ export function ChatPanel({
                                       toolCallId={toolCallId}
                                       className="-mb-3"
                                       state={state}
+                                      icon={Table}
                                       successMessage={
                                         (args.varName && (
-                                          <div className="flex gap-1">
+                                          <>
                                             Got the data for
                                             <code className="font-mono px-1 border rounded-sm">
                                               {args.varName}
                                             </code>
-                                          </div>
+                                          </>
                                         )) ||
                                         'Got the data'
                                       }
@@ -276,6 +296,7 @@ export function ChatPanel({
                                       toolCallId={toolCallId}
                                       className="-mb-3"
                                       state={state}
+                                      icon={Database}
                                       successMessage={
                                         <>
                                           Got the schema for
@@ -298,26 +319,94 @@ export function ChatPanel({
                                       addToolResult={addToolResult}
                                       toolCallId={toolCallId}
                                       className="-mb-3"
+                                      icon={NumberIcon}
                                       state={state}
-                                      successMessage={`Appended metric for ${args.caption}`}
-                                      loadingMessage="Appending metric..."
+                                      successMessage={`Added metric for ${args.caption}`}
+                                      loadingMessage="Adding metric..."
                                     />
                                   );
-                                case 'reportInsights':
+                                case 'appendText':
                                   return (
                                     <ToolCallStatus
                                       addToolResult={addToolResult}
                                       toolCallId={toolCallId}
                                       className="-mb-3"
+                                      icon={Text}
+                                      state={state}
+                                      successMessage={`Added text`}
+                                      loadingMessage="Adding text..."
+                                    />
+                                  );
+                                case 'think':
+                                  return (
+                                    <ToolCallStatus
+                                      addToolResult={addToolResult}
+                                      toolCallId={toolCallId}
+                                      className="-mb-3"
+                                      icon={Brain}
                                       state={state}
                                       successMessage={
-                                        <span className="flex items-center gap-1">
-                                          <Lightbulb className="size-4" />
-                                          <span>
-                                            Collected {args.insights.length}{' '}
-                                            insights
-                                          </span>
-                                        </span>
+                                        <div
+                                          className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[320px]"
+                                          title={args.thought}
+                                        >
+                                          {args.thought}
+                                        </div>
+                                      }
+                                      loadingMessage="Thinking..."
+                                    />
+                                  );
+                                case 'appendChart':
+                                  return (
+                                    <ToolCallStatus
+                                      addToolResult={addToolResult}
+                                      toolCallId={toolCallId}
+                                      className="-mb-3"
+                                      icon={
+                                        args.chartType === 'line'
+                                          ? ChartLine
+                                          : args.chartType === 'bar'
+                                          ? BarChart
+                                          : ChartPie
+                                      }
+                                      state={state}
+                                      successMessage={
+                                        <>
+                                          Added chart for
+                                          <code className="font-mono px-1 border rounded-sm">
+                                            {args.sourceVarName}
+                                          </code>
+                                        </>
+                                      }
+                                      loadingMessage="Adding chart..."
+                                    />
+                                  );
+                                case 'reportInsights': {
+                                  const { insights } = toolInvocation.args as {
+                                    insights: {
+                                      description: string;
+                                      title: string;
+                                    }[];
+                                  };
+
+                                  return (
+                                    <ToolCallStatus
+                                      addToolResult={addToolResult}
+                                      toolCallId={toolCallId}
+                                      className="-mb-3"
+                                      icon={Lightbulb}
+                                      state={state}
+                                      successMessage={
+                                        <ul className="list-disc pl-2">
+                                          {insights.map((insight, i) => (
+                                            <li
+                                              key={i}
+                                              title={insight.description}
+                                            >
+                                              {insight.title}
+                                            </li>
+                                          ))}
+                                        </ul>
                                       }
                                       loadingMessage={
                                         <span className="flex items-center gap-1">
@@ -327,6 +416,7 @@ export function ChatPanel({
                                       }
                                     />
                                   );
+                                }
                                 case 'thinkAnalytically':
                                   return (
                                     <ToolCallStatus
@@ -334,10 +424,13 @@ export function ChatPanel({
                                       toolCallId={toolCallId}
                                       className="-mb-3"
                                       state={state}
-                                      icon={<Brain className="size-4" />}
+                                      icon={Brain}
                                       successMessage={
-                                        <span>
-                                          Appended metric for {args.thought}
+                                        <span
+                                          className="line-clamp-2"
+                                          title={args.thought}
+                                        >
+                                          {args.thought}
                                         </span>
                                       }
                                       loadingMessage={
@@ -355,7 +448,7 @@ export function ChatPanel({
                                       <ToolCallStatus
                                         addToolResult={addToolResult}
                                         toolCallId={toolCallId}
-                                        className="-mb-5"
+                                        className="-my-3"
                                         state={state}
                                         successMessage={
                                           <div className="flex flex-col gap-0">
@@ -363,9 +456,6 @@ export function ChatPanel({
                                               {x.title}
                                             </strong>
                                             <p>{x.description}</p>
-                                            <div className="text-xs">
-                                              @{x.assignTo}
-                                            </div>
                                           </div>
                                         }
                                         loadingMessage="Creating a plan..."
@@ -381,12 +471,10 @@ export function ChatPanel({
                                       state={state}
                                       successMessage={
                                         <>
-                                          <b className="text-sm font-bold">
-                                            Called {toolName}
-                                          </b>
-                                          {/* <pre className="text-xs bg-gray-50 p-2 rounded-md overflow-auto max-w-[320px]">
-                                            {JSON.stringify(args, null, 2)}
-                                          </pre> */}
+                                          <p>Called</p>
+                                          <code className="font-mono px-1 border rounded-sm">
+                                            {toolName}
+                                          </code>
                                         </>
                                       }
                                       loadingMessage={`Calling ${toolName}...`}
@@ -415,7 +503,7 @@ export function ChatPanel({
               id={message.id}
               variant="bubble"
               type="outgoing"
-              className="pl-[33%] py-4"
+              className="pl-[25%] py-4"
             >
               <ChatMessageContent content={message.content} />
             </ChatMessage>

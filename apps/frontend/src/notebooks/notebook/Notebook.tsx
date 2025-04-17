@@ -179,7 +179,7 @@ const WithTopbar: FC = () => {
                 onClick={() => navigateBack()}
                 className="mr-1"
               >
-                <Deci />
+                <Deci className="size-5" />
               </Button>
               <div className="relative w-full overflow-hidden">
                 <Input
