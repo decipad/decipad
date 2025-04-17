@@ -3,6 +3,7 @@ import { cn, Loading } from '@decipad/ui';
 import { ReactNode } from 'react';
 import { Button } from 'libs/ui/src/ui/button';
 import { Number as NumberIcon } from 'libs/ui/src/icons';
+
 interface ToolCallStatusProps {
   state: 'partial-call' | 'call' | 'result';
   successMessage: ReactNode;

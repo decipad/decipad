@@ -190,8 +190,6 @@ export const handler = streamifyResponse(async (event, responseStream) => {
         ? { ...dataRelatedTools, ...toolsRequiringConfirmation }
         : { ...tools, ...toolsRequiringConfirmation };
 
-    // const selectedTools = orchestratorTools;
-
     const [authUser] = await expectAuthenticated(event);
     const workspaceId = `workspaces_${(
       await getWorkspace(body.notebookId, authUser.user)
@@ -217,6 +215,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             },
             {
               // Tools that are automatically executed in the backend
+              // @ts-expect-error TODO: fix this type
               think: async () => 'done',
               planNotebookSteps: async () => 'done',
               // @ts-expect-error TODO: fix this type
@@ -248,6 +247,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                       },
                       {
                         // Tools that require confirmation
+                        // @ts-expect-error TODO: fix this type
                         confirmSaveData: async ({ varName }) =>
                           `You may now safely call saveData with varName=${varName}`,
                       },
