@@ -1,6 +1,4 @@
-import { EditorSidebarTab } from '@decipad/editor-types';
 import { PlateEditorWithSelectionHelpers } from '@decipad/interfaces';
-import { isE2E } from '@decipad/utils';
 import { TEditor } from '@udecode/plate-common';
 import equal from 'fast-deep-equal/es6';
 import { BaseRange } from 'slate';
@@ -19,7 +17,7 @@ type FormulaHelperType = {
 };
 
 export type SidebarComponentsWithoutClosed =
-  | { type: 'default-sidebar'; selectedTab?: EditorSidebarTab }
+  | { type: 'default-sidebar' }
   | { type: 'ai' }
   | { type: 'publishing' }
   | { type: 'annotations' }
@@ -59,29 +57,14 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
   persist(
     (set, get) => {
       return {
-        sidebarTab: 'block',
+        sidebarTab: 'format',
 
-        sidebarComponent: { type: isE2E() ? 'closed' : 'default-sidebar' },
+        sidebarComponent: { type: 'closed' },
         sidebarHistory: [],
-
-        isDefaultSidebarOpen() {
-          const { sidebarComponent } = get();
-          return sidebarComponent.type === 'default-sidebar';
-        },
-
-        isAnnotationsOpen() {
-          const { sidebarComponent } = get();
-          return sidebarComponent.type === 'annotations';
-        },
 
         isSidebarClosed() {
           const { sidebarComponent } = get();
           return sidebarComponent.type === 'closed';
-        },
-
-        isAiOpen() {
-          const { sidebarComponent } = get();
-          return sidebarComponent.type === 'ai';
         },
 
         toggleSidebar(sidebarComponent) {
@@ -97,41 +80,9 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
           set(() => ({ sidebarComponent }));
         },
 
-        pushSidebar(sidebarComponent) {
-          set(() => {
-            const { sidebarHistory, sidebarComponent: prevSidebar } = get();
-            if (!equal(sidebarComponent, prevSidebar)) {
-              sidebarHistory.push(prevSidebar);
-            }
-            return {
-              sidebarHistory,
-              sidebarComponent,
-            };
-          });
-        },
-
-        popSidebar() {
-          set(() => {
-            const { sidebarHistory } = get();
-            const sidebarComponent = sidebarHistory.pop() ?? { type: 'closed' };
-            return {
-              sidebarHistory,
-              sidebarComponent,
-            };
-          });
-        },
-
         canEdit: true,
         setCanEdit(canEdit) {
-          if (!canEdit && get().sidebarComponent.type === 'ai') {
-            get().toggleSidebar({ type: 'ai' });
-          }
           set(() => ({ canEdit }));
-        },
-
-        publishingTab: 'collaborators',
-        setPublishingTab(publishingTab) {
-          set(() => ({ publishingTab }));
         },
 
         workspacePlan: 'free',
@@ -153,6 +104,71 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
               selectedTab: 'format',
             },
           }));
+        },
+
+        /**
+         * @deprecated This method is deprecated and will be removed in a future version
+         */
+        isDefaultSidebarOpen() {
+          const { sidebarComponent } = get();
+          return sidebarComponent.type === 'default-sidebar';
+        },
+
+        /**
+         * @deprecated This method is deprecated and will be removed in a future version
+         */
+        isAnnotationsOpen() {
+          const { sidebarComponent } = get();
+          return sidebarComponent.type === 'annotations';
+        },
+
+        /**
+         * @deprecated This method is deprecated and will be removed in a future version
+         */
+        isAiOpen() {
+          const { sidebarComponent } = get();
+          return sidebarComponent.type === 'ai';
+        },
+
+        /**
+         * @deprecated This method is deprecated and will be removed in a future version
+         */
+        pushSidebar(sidebarComponent) {
+          set(() => {
+            const { sidebarHistory, sidebarComponent: prevSidebar } = get();
+            if (!equal(sidebarComponent, prevSidebar)) {
+              sidebarHistory.push(prevSidebar);
+            }
+            return {
+              sidebarHistory,
+              sidebarComponent,
+            };
+          });
+        },
+
+        /**
+         * @deprecated This method is deprecated and will be removed in a future version
+         */
+        popSidebar() {
+          set(() => {
+            const { sidebarHistory } = get();
+            const sidebarComponent = sidebarHistory.pop() ?? { type: 'closed' };
+            return {
+              sidebarHistory,
+              sidebarComponent,
+            };
+          });
+        },
+
+        /**
+         * @deprecated This method is deprecated and will be removed in a future version
+         */
+        publishingTab: 'collaborators',
+        /**
+         * @deprecated This method is deprecated and will be removed in a future version
+         */
+        setPublishingTab(publishingTab) {
+          set(() => ({ publishingTab }));
         },
       };
     },

@@ -4,6 +4,8 @@ import { DropdownField, InputField, MenuItem } from '@decipad/ui';
 import { NumberFormatting } from '@decipad/editor-types';
 import { FormWrapper } from './FormWrapper';
 import { Filters } from '../Filters';
+import FormattingTabHeader from './FormattingTabHeader';
+import { Notebook } from 'libs/ui/src/icons';
 
 export interface NotebookFormattingProps {
   numberFormatting: NumberFormatting | undefined;
@@ -34,32 +36,39 @@ export const NotebookFormatting = ({
   );
 
   return (
-    <FormWrapper>
-      <InputField
-        type="text"
-        size="small"
-        label="Notebook title"
-        value={value}
-        onChange={(newValue) => setValue(newValue)}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        onEnter={onSubmit}
+    <>
+      <FormattingTabHeader
+        title="Notebook"
+        icon={<Notebook className="w-5 h-5 text-slate-600" />}
+        description="General formatting settings"
       />
-      <Filters />
-      <DropdownField
-        label="Number formatting"
-        triggerText={numberFormattingLabels[numberFormatting]}
-      >
-        {numberFormattingOptions.map((option) => (
-          <MenuItem
-            key={option}
-            onSelect={() => setNumberFormatting(option)}
-            selected={option === numberFormatting}
-          >
-            {numberFormattingLabels[option]}
-          </MenuItem>
-        ))}
-      </DropdownField>
-    </FormWrapper>
+      <FormWrapper>
+        <InputField
+          type="text"
+          size="small"
+          label="Notebook title"
+          value={value}
+          onChange={(newValue) => setValue(newValue)}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          onEnter={onSubmit}
+        />
+        <Filters />
+        <DropdownField
+          label="Number formatting"
+          triggerText={numberFormattingLabels[numberFormatting]}
+        >
+          {numberFormattingOptions.map((option) => (
+            <MenuItem
+              key={option}
+              onSelect={() => setNumberFormatting(option)}
+              selected={option === numberFormatting}
+            >
+              {numberFormattingLabels[option]}
+            </MenuItem>
+          ))}
+        </DropdownField>
+      </FormWrapper>
+    </>
   );
 };

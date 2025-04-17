@@ -241,7 +241,7 @@ export const FilterDropdown = styled.select({
   ...p13Bold,
   ...p13Bold,
   textAlign: 'center',
-  height: '24px',
+  height: '28px',
   padding: '6px 8px',
   appearance: 'none',
   backgroundColor: cssVar('backgroundMain'),
@@ -256,7 +256,7 @@ export const FilterInput = styled.input<{ isInvalid?: boolean }>(
     ...p13Bold,
     textAlign: 'center',
     paddingLeft: 20,
-    height: '24px',
+    height: '28px',
     backgroundColor: cssVar('backgroundMain'),
     '&:focus': {
       backgroundColor: cssVar('backgroundHeavy'),
@@ -281,7 +281,7 @@ export const FilterInput = styled.input<{ isInvalid?: boolean }>(
 
 export const FilterLabel = styled.div({
   ...p13Regular,
-  height: '24px',
+  height: '28px',
   padding: '0px 8px',
   textAlign: 'center',
   color: cssVar('textSubdued'),
@@ -294,6 +294,7 @@ export const FiltersButton = styled.button({
   background: 'transparent',
   textAlign: 'center',
   padding: '4px',
+  height: '28px',
   backgroundColor: cssVar('backgroundMain'),
   cursor: 'pointer',
   '&:focus-visible': {

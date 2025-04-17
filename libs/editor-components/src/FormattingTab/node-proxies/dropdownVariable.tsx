@@ -22,6 +22,8 @@ import {
 import { ProxyDropdownField } from '../proxy-fields';
 import { Number as NumberIcon, TableSmall, Text } from 'libs/ui/src/icons';
 import { useDropdown } from '../../Widgets/hooks/useDropdown';
+import FormattingTabHeader from '../FormattingTabHeader';
+import { CommandDropdown } from 'libs/ui/src/icons/command-icons';
 
 type DropdownType = 'number' | 'text' | 'smart-selection';
 
@@ -120,29 +122,36 @@ export const DropdownVariableForm: FC<
   const { properties, actions } = proxy;
 
   return (
-    <VariableForm editor={editor} proxy={proxy}>
-      <DynamicDropdownField {...proxy} />
-      <ProxyDropdownField
-        editor={editor}
-        label="Dropdown type"
-        property={properties.dropdownType}
-        onChange={actions.setDropdownType}
-        options={['number', 'text', 'smart-selection']}
-        labelForValue={(dropdownType) =>
-          ({
-            number: 'Number',
-            text: 'Text',
-            'smart-selection': 'From existing column',
-          }[dropdownType])
-        }
-        iconForValue={(dropdownType) =>
-          ({
-            number: <NumberIcon />,
-            text: <Text />,
-            'smart-selection': <TableSmall />,
-          }[dropdownType])
-        }
+    <>
+      <FormattingTabHeader
+        title="Dropdown"
+        description="Defines a dropdown"
+        icon={<CommandDropdown />}
       />
-    </VariableForm>
+      <VariableForm editor={editor} proxy={proxy}>
+        <DynamicDropdownField {...proxy} />
+        <ProxyDropdownField
+          editor={editor}
+          label="Dropdown type"
+          property={properties.dropdownType}
+          onChange={actions.setDropdownType}
+          options={['number', 'text', 'smart-selection']}
+          labelForValue={(dropdownType) =>
+            ({
+              number: 'Number',
+              text: 'Text',
+              'smart-selection': 'From existing column',
+            }[dropdownType])
+          }
+          iconForValue={(dropdownType) =>
+            ({
+              number: <NumberIcon />,
+              text: <Text />,
+              'smart-selection': <TableSmall />,
+            }[dropdownType])
+          }
+        />
+      </VariableForm>
+    </>
   );
 };

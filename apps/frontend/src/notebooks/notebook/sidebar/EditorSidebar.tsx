@@ -1,5 +1,4 @@
 import { EditorSidebar as EditorComponentSidebar } from '@decipad/editor-components';
-import { EditorController } from '@decipad/notebook-tabs';
 import { useMemo, type FC } from 'react';
 import type { SidebarComponentProps } from './types';
 import { useNotebookStateAndActions } from '../hooks';
@@ -25,7 +24,6 @@ const EditorSidebar: FC<SidebarComponentProps> = (props) => {
   return (
     <EditorComponentSidebar
       {...props}
-      controller={props.docsync as unknown as EditorController}
       formattingTabProps={formattingTabProps}
       editor={editor}
     />

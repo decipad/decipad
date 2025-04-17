@@ -5,6 +5,8 @@ import { VariableForm } from './VariableForm';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
 import { ProxyStringField } from '../proxy-fields';
 import { FC } from 'react';
+import FormattingTabHeader from '../FormattingTabHeader';
+import { CommandInput } from 'libs/ui/src/icons/command-icons';
 
 export const genericVariableConfig = {
   key: 'genericVariable' as const,
@@ -21,16 +23,23 @@ export const GenericVariableForm: FC<
   const { properties, actions } = proxy;
   const propertyValue = ifVaries(properties.variant, undefined);
   return (
-    <VariableForm editor={editor} proxy={proxy}>
-      {propertyValue !== 'toggle' && (
-        <ProxyStringField
-          editor={editor}
-          label="Value"
-          property={properties.value}
-          onChange={actions.setValue}
-          placeholder="Enter value..."
-        />
-      )}
-    </VariableForm>
+    <>
+      <FormattingTabHeader
+        title="Input"
+        description="Defines a variable"
+        icon={<CommandInput />}
+      />
+      <VariableForm editor={editor} proxy={proxy}>
+        {propertyValue !== 'toggle' && (
+          <ProxyStringField
+            editor={editor}
+            label="Value"
+            property={properties.value}
+            onChange={actions.setValue}
+            placeholder="Enter value..."
+          />
+        )}
+      </VariableForm>
+    </>
   );
 };

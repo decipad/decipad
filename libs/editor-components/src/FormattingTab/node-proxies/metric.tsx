@@ -40,6 +40,8 @@ import {
 } from '@decipad/editor-hooks';
 import { useResults } from '../../hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
+import FormattingTabHeader from '../FormattingTabHeader';
+import { CommandResult } from 'libs/ui/src/icons/command-icons';
 
 export const metricConfig = {
   key: 'metric' as const,
@@ -285,85 +287,92 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
   );
 
   return (
-    <FormWrapper>
-      <ProxyStringField
-        editor={editor}
-        label="Label"
-        placeholder="Enter label..."
-        property={properties.caption}
-        onChange={actions.setCaption}
+    <>
+      <FormattingTabHeader
+        title="Metric"
+        description="Displays a variable"
+        icon={<CommandResult />}
       />
-
-      <MetricValueField
-        editor={editor}
-        label="Value"
-        blockIdProperty={properties.blockId}
-        aggregationIdProperty={aggregationIdProperty}
-        aggregationOptions={aggregationOptions}
-        onSetBlockId={actions.setBlockId}
-        onSetAggregationId={actions.setAggregation}
-        onSetAggregation={actions.setAggregation}
-      />
-
-      {comparable && (
-        <>
-          <MetricValueField
-            editor={editor}
-            label="Comparison value"
-            showNoneOption
-            blockIdProperty={properties.comparisonBlockId}
-            aggregationIdProperty={comparisonAggregationIdProperty}
-            aggregationOptions={comparisonAggregationOptions}
-            onSetBlockId={actions.setComparisonBlockId}
-            onSetAggregationId={actions.setComparisonAggregation}
-            onSetAggregation={actions.setComparisonAggregation}
-          />
-
-          {hasComparison && (
-            <ProxyStringField
-              editor={editor}
-              label="Comparison description"
-              property={properties.comparisonDescription}
-              onChange={actions.setComparisonDescription}
-              placeholder="Add description..."
-            />
-          )}
-        </>
-      )}
-
-      <ProxyDropdownField<NumberFormatting>
-        editor={editor}
-        label="Number format"
-        property={withDefault(properties.formatting, 'automatic')}
-        onChange={actions.setFormatting}
-        options={['automatic', 'precise', 'financial', 'scientific']}
-        labelForValue={capitalize}
-      />
-
-      <ProxyColorDropdownField
-        editor={editor}
-        label="Value color"
-        property={properties.color}
-        onChange={actions.setColor}
-      />
-
-      {hasComparison && (
-        <ProxyTrendColorDropdownField
+      <FormWrapper>
+        <ProxyStringField
           editor={editor}
-          label="Trend color"
-          property={properties.trendColor}
-          onChange={actions.setTrendColor}
+          label="Label"
+          placeholder="Enter label..."
+          property={properties.caption}
+          onChange={actions.setCaption}
         />
-      )}
 
-      <ProxyStringField
-        editor={editor}
-        label="Description"
-        property={properties.description}
-        onChange={actions.setDescription}
-        placeholder="Add description..."
-        as={InputFieldTextArea}
-      />
-    </FormWrapper>
+        <MetricValueField
+          editor={editor}
+          label="Value"
+          blockIdProperty={properties.blockId}
+          aggregationIdProperty={aggregationIdProperty}
+          aggregationOptions={aggregationOptions}
+          onSetBlockId={actions.setBlockId}
+          onSetAggregationId={actions.setAggregation}
+          onSetAggregation={actions.setAggregation}
+        />
+
+        {comparable && (
+          <>
+            <MetricValueField
+              editor={editor}
+              label="Comparison value"
+              showNoneOption
+              blockIdProperty={properties.comparisonBlockId}
+              aggregationIdProperty={comparisonAggregationIdProperty}
+              aggregationOptions={comparisonAggregationOptions}
+              onSetBlockId={actions.setComparisonBlockId}
+              onSetAggregationId={actions.setComparisonAggregation}
+              onSetAggregation={actions.setComparisonAggregation}
+            />
+
+            {hasComparison && (
+              <ProxyStringField
+                editor={editor}
+                label="Comparison description"
+                property={properties.comparisonDescription}
+                onChange={actions.setComparisonDescription}
+                placeholder="Add description..."
+              />
+            )}
+          </>
+        )}
+
+        <ProxyDropdownField<NumberFormatting>
+          editor={editor}
+          label="Number format"
+          property={withDefault(properties.formatting, 'automatic')}
+          onChange={actions.setFormatting}
+          options={['automatic', 'precise', 'financial', 'scientific']}
+          labelForValue={capitalize}
+        />
+
+        <ProxyColorDropdownField
+          editor={editor}
+          label="Value color"
+          property={properties.color}
+          onChange={actions.setColor}
+        />
+
+        {hasComparison && (
+          <ProxyTrendColorDropdownField
+            editor={editor}
+            label="Trend color"
+            property={properties.trendColor}
+            onChange={actions.setTrendColor}
+          />
+        )}
+
+        <ProxyStringField
+          editor={editor}
+          label="Description"
+          property={properties.description}
+          onChange={actions.setDescription}
+          placeholder="Add description..."
+          as={InputFieldTextArea}
+        />
+      </FormWrapper>
+    </>
   );
 };

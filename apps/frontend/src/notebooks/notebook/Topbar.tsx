@@ -38,35 +38,11 @@ export const MenuItemButton = styled.div<{ isReadOnly?: boolean }>(
  */
 const Topbar: FC<TopbarProps> = memo(({ workspaceId }) => {
   const { notebookId } = useNotebookRoute();
-  // const docsync = useNotebookWithIdState((s) => s.editor);
   const navigate = useNavigate();
-
-  // const sidebarData = useNotebookMetaData((state) => ({
-  //   isDefaultSidebarOpen: state.isDefaultSidebarOpen,
-  //   toggleSidebar: state.toggleSidebar,
-  //   component: state.sidebarComponent,
-  //   setPublishingTab: state.setPublishingTab,
-  //   isAiOpen: state.isAiOpen,
-  //   isSidebarClosed: state.isSidebarClosed,
-  //   isAnnotationsOpen: state.isAnnotationsOpen,
-  //   closeSideBar: () => state.setSidebar({ type: 'closed' }),
-  // }));
 
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
-
-  // const publishedVersionState = usePublishedVersionState({
-  //   notebookId,
-  //   docsync,
-  // });
-  // const needsUpdate =
-  //   publishedVersionState != null &&
-  //   publishedVersionState !== 'up-to-date' &&
-  //   (meta.data?.getPadById?.isPublic ||
-  //     meta.data?.getPadById?.userConsentToFeatureOnGallery);
-
-  // const data = meta.data?.getPadById;
 
   const location = useLocation();
   const currentTab = location.pathname.includes('data-tab')
