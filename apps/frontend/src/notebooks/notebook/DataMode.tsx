@@ -232,12 +232,9 @@ const useControllerIntegrations =
 
         const sub = controller.events
           .pipe(
-            filter(
-              (e) =>
-                e.type === 'any-change' &&
-                e.op?.type !== 'set_selection' &&
-                e.op?.path.at(0) === DATA_TAB_INDEX
-            )
+            filter((e) => {
+              return e.type === 'data-tab-change';
+            })
           )
           .subscribe(listener);
         return () => sub.unsubscribe();
