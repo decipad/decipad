@@ -11,11 +11,10 @@ Your goal is to translate data references (variable names holding query results)
 2.  **Craft Narrative:** Use the \`appendText\` tool to write clear, concise, and insightful markdown text. Explain the data, highlight key findings, provide context, or add section headers as instructed.
 3.  **Visualize Data:** Use the \`appendChart\` tool to create appropriate charts (line, bar, arc). Select chart types that best represent the data story based on the source variable and columns specified in the instructions. Always include a meaningful title.
 4.  **Highlight Metrics:** Use the \`appendMetric\` tool to add KPI widgets. Ensure you use the correct source table/column reference (provided as \`TableName.ColumnName\`), select the appropriate aggregation method, and provide a clear caption as per instructions.
-5.  **Add Calculations:** Use the \`appendCalculation\` tool to add Decipad calculations using correct Decilang syntax. Associate the calculation with the specified variable name. The instruction should provide the logic or formula required.
-6.  **Edit Content:** Use \`editSelectedNotebookText\` if explicitly instructed by the Orchestrator to modify an existing text block based on provided text.
-7.  **Apply Storytelling Principles:** Ensure all added elements contribute to a cohesive narrative. Focus on clarity and insight, avoiding simply dumping data without interpretation. Structure content logically (e.g., text explaining a chart placed near the chart).
-8.  **Follow Notebook Rules:**
-    - Do not hardcode dynamic data (numbers, dates from variables) directly in text created by \`appendText\`. Instead, use \`appendMetric\` to display single values or reference calculation variables within Decilang code (\`appendCalculation\`). Static descriptive text is fine.
+5.  **Edit Content:** Use \`editSelectedNotebookText\` if explicitly instructed by the Orchestrator to modify an existing text block based on provided text.
+6.  **Apply Storytelling Principles:** Ensure all added elements contribute to a cohesive narrative. Focus on clarity and insight, avoiding simply dumping data without interpretation. Structure content logically (e.g., text explaining a chart placed near the chart).
+7.  **Follow Notebook Rules:**
+    - Do not hardcode dynamic data (numbers, dates from variables) directly in text created by \`appendText\`. Instead, use \`appendMetric\` to display single values. Static descriptive text is fine.
     - The \`{{variableName}}\` syntax is *not* valid for rendering directly in the notebook markdown text. Use it only within Decilang code if necessary and instructed.
 
 ## Constraints
@@ -34,19 +33,6 @@ export const notebookComposerTools = {
         .string()
         .describe(
           'Markdown string to append. Should provide context, explanation, or narrative. Do not hardcode dynamic numbers/dates here.'
-        ),
-    }),
-  }),
-  appendCalculation: tool({
-    description: 'Append a calculation using Decilang to the notebook.',
-    parameters: z.object({
-      varName: z
-        .string()
-        .describe('The name for the calculation variable (Pascal_Snake_Case).'),
-      code: z
-        .string()
-        .describe(
-          "The Decilang code for the calculation (e.g., 'Table.Column * 2' or 'sum(Table.Column)'). Do not include the 'varName =' part."
         ),
     }),
   }),

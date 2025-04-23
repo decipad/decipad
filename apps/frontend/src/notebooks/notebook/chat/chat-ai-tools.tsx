@@ -13,7 +13,6 @@ import {
 import {
   Wrench,
   FileText,
-  Calculator,
   BarChart3,
   Edit,
   Database,
@@ -46,8 +45,6 @@ export const ToolCallConfirmation = ({
         return <FileText className="size-3" />;
       case 'appendMetric':
         return <LineChart className="size-3" />;
-      case 'appendCalculation':
-        return <Calculator className="size-3" />;
       case 'appendChart':
         return <BarChart3 className="size-3" />;
       case 'editSelectedText':
@@ -105,10 +102,6 @@ export const ToolCallConfirmation = ({
               <FileText className="mr-2 h-4 w-4" />
               Add text narrative
             </DropdownMenuItem>
-            {/* <DropdownMenuItem onClick={() => setTool('appendCalculation')}>
-              <Calculator className="mr-2 h-4 w-4" />
-              Add a calculation
-            </DropdownMenuItem> */}
             <DropdownMenuItem onClick={() => setTool('appendChart')}>
               <BarChart3 className="mr-2 h-4 w-4" />
               Add a chart

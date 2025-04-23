@@ -18,12 +18,8 @@ import { deserializeMd } from '@udecode/plate-serializer-md';
 import { format } from 'sql-formatter';
 
 import {
-  // CodeLineV2Element,
-  // ELEMENT_CODE_LINE_V2,
-  // ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_METRIC,
   ELEMENT_PLOT,
-  // ELEMENT_STRUCTURED_VARNAME,
   FIRST_TAB_INDEX,
   MetricElement,
   MyElement,
@@ -39,7 +35,6 @@ export type UseToolCallsReturn = (args: {
     | ToolCall<'getData', { varName: string; query: string }>
     | ToolCall<'saveData', { varName: string }>
     | ToolCall<'appendText', { markdownText: string }>
-    | ToolCall<'appendCalculation', { varName: string; code: string }>
     | ToolCall<
         'appendChart',
         {
@@ -219,38 +214,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           return 'Text appended';
         }
-        // case 'appendCalculation': {
-        //   // TODO: might not always be this editor.
-        //   const editor = controller?.getTabEditorAt(0)!;
-
-        //   const codeLine: CodeLineV2Element = {
-        //     id: nanoid(),
-        //     type: ELEMENT_CODE_LINE_V2,
-        //     children: [
-        //       {
-        //         id: nanoid(),
-        //         type: ELEMENT_STRUCTURED_VARNAME,
-        //         children: [{ text: toolCall.args.varName }],
-        //       },
-        //       {
-        //         id: nanoid(),
-        //         type: ELEMENT_CODE_LINE_V2_CODE,
-        //         children: [{ text: toolCall.args.code }],
-        //       },
-        //     ],
-        //   };
-
-        //   editor.insertNode(codeLine);
-
-        //   const glowing = new Glowing(
-        //     document.querySelector(`[data-element-id="${codeLine.id}"]`)!,
-        //     glowingColor
-        //   );
-        //   glowing.show();
-        //   setTimeout(() => glowing.remove(), 1500);
-
-        //   return 'Calculations appended';
-        // }
         case 'appendChart': {
           const plotElement: PlotElement = {
             id: nanoid(),

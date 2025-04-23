@@ -299,7 +299,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                     toolChoice: 'required',
                     temperature: 1, // mandatory for o4-mini
                     messages: [
-                      ...processedAnalystMessages,
+                      ...(processedAnalystMessages as any),
                       { content: args.request, role: 'user' },
                     ],
                     onStepFinish: (step) => {

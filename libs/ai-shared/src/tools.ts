@@ -154,20 +154,6 @@ export const tools: Record<string, Tool> = {
       markdownText: z.string().describe('Markdown string to append'),
     }),
   }),
-  // TODO: add this back in when the model can handle decipad code
-  // appendCalculation: tool({
-  //   description: 'Append a calculation to the notebook',
-  //   parameters: z.object({
-  //     varName: z
-  //       .string()
-  //       .describe('The name of the calculation using Pascal_Snake_Case'),
-  //     code: z
-  //       .string()
-  //       .describe(
-  //         'The decilang code to create a calculation. Don\'t include the varName or "=" sign, just the code.'
-  //       ),
-  //   }),
-  // }),
   appendChart: tool({
     description: 'Append a chart based on a table',
     parameters: z.object({
