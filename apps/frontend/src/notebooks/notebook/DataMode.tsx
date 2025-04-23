@@ -36,6 +36,7 @@ import {
   useMemo,
   useEffect,
   useSyncExternalStore,
+  Suspense,
 } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
@@ -594,7 +595,7 @@ const DataModeListHeader: FC<{ numberOfIntegrations: number }> = ({
   );
 };
 
-export const DataMode: FCWithChildren = ({ children }) => {
+const SuspendDataMode: FCWithChildren = ({ children }) => {
   const { notebookId } = useNotebookRoute();
 
   const [{ data: notebookMeta }] = useGetNotebookMetaQuery({
@@ -622,5 +623,13 @@ export const DataMode: FCWithChildren = ({ children }) => {
         </section>
       </div>
     </div>
+  );
+};
+
+export const DataMode: FCWithChildren = (props) => {
+  return (
+    <Suspense fallback={<>Loading...</>}>
+      <SuspendDataMode {...props} />
+    </Suspense>
   );
 };
