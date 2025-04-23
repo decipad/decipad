@@ -190,7 +190,9 @@ const ChatMessageContent = React.forwardRef<
       {content.length > 0 && (
         <MarkdownContent
           id={id}
-          content={content.replaceAll('<|python_start|>', '')}
+          content={content
+            .replaceAll('<|python_start|>', '') // Groq's meta-llama/llama-4-maverick-17b-128e-instruct adds this to the content 🤷‍♂️
+            .replaceAll('<|python_end|>', '')}
         />
       )}
       {children}

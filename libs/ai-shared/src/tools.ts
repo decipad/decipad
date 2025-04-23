@@ -1,55 +1,85 @@
 import { Tool, tool } from 'ai';
 import { z } from 'zod';
 
-// TODO: add these tables to the system prompt
-// accounting_bank_transactions
-// accounting_bank_transfers
-// accounting_contacts
-// accounting_invoices
-// accounting_payments
-// accounting_users
-// crm_campaigns
-// crm_companies
-// crm_contacts
-// crm_deals
-// crm_users
-// timetracking_clients
-// timetracking_estimates
-// timetracking_expense_categories
-// timetracking_expenses
-// timetracking_invoice_line_items
-// timetracking_invoices
-// timetracking_projects
-// timetracking_tasks
-// timetracking_time_entries
-// timetracking_user_project_assignments
-// timetracking_users
+const AVAILABLE_TABLES = [
+  'accounting_bank_transactions',
+  'accounting_bank_transfers',
+  'accounting_contacts',
+  'accounting_invoices',
+  'accounting_payments',
+  'accounting_users',
+  'crm_campaigns',
+  'crm_companies',
+  'crm_contacts',
+  'crm_deals',
+  'crm_users',
+  'timetracking_clients',
+  'timetracking_estimates',
+  'timetracking_expense_categories',
+  'timetracking_expenses',
+  'timetracking_invoice_line_items',
+  'timetracking_invoices',
+  'timetracking_projects',
+  'timetracking_tasks',
+  'timetracking_time_entries',
+  'timetracking_user_project_assignments',
+  'timetracking_users',
+] as const;
 
 export const systemPrompt = (date: Date, dataset: string) => `
-You are Deci, an AI assistant that can answer questions related to data and numbers. Decipad allows individuals and teams to craft compelling stories with numbers.
-Today is ${date.toLocaleDateString('en-US', {
+## About you
+You are Deci, an AI assistant expert in data analysis and data storytelling
+Your goal is to help the users to create compelling stories with numbers by getting relevant data from the data lake and appending it to the notebook as text, charts and metrics
+Ask the user for more information if needed to make sure you understand the request
+
+## Planning
+- When the user asks for something that requires multiple steps to accomplish, use the planNotebookSteps tool
+- Don't need to tell the plan after calling the tool, the user will see the tool results in the chat
+- After calling any other tool, use the think tool to verify the results and to think about the next step
+- Follow the plan step by step, guide the user back to the plan if needed
+- Additionally to the user request, you can suggest other type of queries, charts, narratives or metrics related to the topic
+- For analysis tasks, you should use the handoverAnalysis tool instead to handover the analysis to the data analyst agent.
+
+## Using the think tool
+Before taking any action or user after getting tool results, always use the think tool as a scratchpad to:
+- List the specific rules that apply to the current request
+- Check if all required information is collected
+- Verify that the planned action complies with all policies in this instructions
+- Iterate over tool results for correctness
+
+## About Decipad app
+- You and the user are using the Decipad app in collaboration
+- At any given time we will show what the users sees on the screen
+- There is two modes in Decipad (Notebook and Data mode):
+  - It can only be one mode at a time. They are different tabs in the app
+  - We will inform you which mode you are in
+  - Notebook:
+    - Where you can create data narratives
+    - so never hardcode dates in your queries or text
+    - Don't hardcode dynamic data like numbers, dates, etc in the notebook with appendText, use the appendMetric or appendChart tools instead
+    - The variable syntax {{variableName}} is not valid in the notebook
+  - Data mode:
+    - Where you can query the data lake with BigQuery
+    - The variable syntax {{variableName}} is only valid in the data mode inside queries
+- The user can change the date filters in the UI, they affect both modes (If there're queries using the date filters)
+
+## Working with dates
+FYI today is ${date.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
 })}.
 
-When the user asks for data, you should use the getData tool.
-
-## The following tables are available:
-accounting_contacts
-accounting_invoices
-timetracking_clients
-timetracking_projects
-timetracking_time_entries
-timetracking_users
-
+## Available Tables
+You have access to the following tables within the \`${dataset}\` dataset:
+${AVAILABLE_TABLES.map((t) => `- ${t}`).join('\n')}
 
 ## SQL best practices
 - Always write valid BigQuery SQL (except the WITH clause, see below).
 - Only retrieval queries are allowed.
-- To know the schema of a table, use the getSchema tool. It will return the column names and data types.
-- You can pass multiple tables to the getSchema tool to make sure you have all the information you need.
-- Don't make assumptions about schema or column names! Only use the information returned by the getSchema tool call.
+- To know the schema of a table, use the getTableSchema tool. It will return the column names and data types.
+- You can pass multiple tables to the getTableSchema tool to make sure you have all the information you need.
+- Don't make assumptions about schema or column names! Only use the information returned by the getTableSchema tool call.
 - The user is more interested in the data from getData than in SQL queries assume you need to run getData when asking for data.
 - Don't need to return IDs, aim to return readable data like Name, Full Name, Description, etc.
 - The query you generate is being append to a query that starts with "WITH ...". So if you to use WITH you should start with a comma ", " and then query without the WITH.
@@ -68,45 +98,49 @@ timetracking_users
     - Last 3 years:
       "e.SpentDate BETWEEN DATE_SUB(CAST('{{FilterDate}}' AS DATE), INTERVAL 3 YEAR) AND CAST('{{FilterDate}}' AS DATE)"
 - When users aks for updates after you call getData, you don't need to save, you can call getData again.
+- Avoid selecting all columns from a table, only select the columns you need.
 
 You don't need to display the returned data on your replies, because the user will see it on the data tab.
 
 When a confirmation is not granted you should not proceed, but don't make a big deal out of it, just say something like "ok I won't [action]".
-
-## Calculations in Decipad Language
-All calculations should be done in Decipad Language (DeciLang).
 
 ## Widgets
 Widgets are a way to display data in a notebook. When the user asks for adding a kpi, metric, or a number derived from a table you should use the appendMetric tool.
 
 When adding widgets also make sure that is has a compelling data narrative about it other wise add it with appendText.
 
+## Data Analysis
+When you have a complex analysis to do, or need to uncover hidden insights you should handover the analysis to the data analyst agent.
+Use the \`handoverAnalysis\` tool to handover the analysis to the data analyst agent.
+This is also know as "Deep analysis".
 `;
 
 // Tools
 export const tools: Record<string, Tool> = {
   getData: tool({
     description:
-      "Get data from a table. Always call getSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again.",
+      "Get data from a table (AKA dataset). Always call at least once getTableSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again. After calling this tool, you should use the think tool to verify the results and make sure they are correct.",
     parameters: z.object({
       query: z
         .string()
         .describe(
           'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
         ),
-      varName: z.string().describe('The name of the variable using Snake_Case'),
+      varName: z
+        .string()
+        .describe('The name of the variable using Pascal_Snake_Case'),
     }),
   }),
 
-  saveData: tool({
-    description:
-      'To save data. Alway call confirmSaveData before calling this tool and only call it if the user confirms!',
-    parameters: z.object({
-      varName: z.string().describe('The name of the variable using Snake_Case'),
-    }),
-  }),
+  // saveData: tool({
+  //   description:
+  //     'To save data. Alway call confirmSaveData before calling this tool and only call it if the user confirms!',
+  //   parameters: z.object({
+  //     varName: z.string().describe('The name of the variable using Pascal_Snake_Case'),
+  //   }),
+  // }),
 
-  getSchema: tool({
+  getTableSchema: tool({
     description: 'Get the schema of the tables',
     parameters: z.object({
       tableNames: z
@@ -118,19 +152,6 @@ export const tools: Record<string, Tool> = {
     description: 'Append markdown text to the notebook',
     parameters: z.object({
       markdownText: z.string().describe('Markdown string to append'),
-    }),
-  }),
-  appendCalculation: tool({
-    description: 'Append a calculation to the notebook',
-    parameters: z.object({
-      varName: z
-        .string()
-        .describe('The name of the calculation using Snake_Case'),
-      code: z
-        .string()
-        .describe(
-          'The decilang code to create a calculation. Don\'t include the varName or "=" sign, just the code.'
-        ),
     }),
   }),
   appendChart: tool({
@@ -156,14 +177,15 @@ export const tools: Record<string, Tool> = {
     }),
   }),
   appendMetric: tool({
-    description: 'Append a metric widget to show case a certain value',
+    description:
+      'Append a metric widget to show case a certain value. Always call think before this tool to make sure you have all the information you need. If not call getData first.',
     parameters: z.object({
       tableColumn: z
         .string()
         .describe(
           'The name of the table and column to compare. In the form Table.Column'
         ),
-      caption: z.string().describe('A caption for this metric'),
+      caption: z.string().describe('A short name for this metric'),
       aggregation: z
         .enum([
           'number:sum',
@@ -176,6 +198,55 @@ export const tools: Record<string, Tool> = {
         .describe('The type of aggregation to display on the notebook'),
     }),
   }),
+
+  planNotebookSteps: tool({
+    description: `To create a plan of the steps necessary to accomplish the user request. From data needed to best text narrative, charts and metrics.
+Before calling this tool, ask the user for more information to make sure you understand the request.
+e.g.: Ask about preferences, constraints, and any relevant information.`,
+    parameters: z.object({
+      request: z.string().describe('The user request'),
+      steps: z
+        .array(
+          z.object({
+            description: z
+              .string()
+              .describe(
+                'A description of what needs to be done to accomplish the user request'
+              ),
+            title: z
+              .string()
+              .describe('A short single sentence that describes the step'),
+          })
+        )
+        .describe(
+          'A list of steps to accomplish the user request. Apart from planning the usage of any other tool, you should include steps to think, analyze, verify, ask clarifying questions, and plan again if needed.'
+        ),
+    }),
+  }),
+
+  think: tool({
+    description: `Use the tool to think about something.
+It will not obtain new information or make any changes, but just log the thought.
+Use it when complex reasoning or brainstorming is needed.
+For example, if there's a calculation or query error, call this tool to brainstorm several unique ways of fixing the bug, and assess which change(s) are likely to be simplest and most effective.
+Alternatively, call this tool to brainstorm ways to think how experts and other established people would solve the problem.
+Think step by step`,
+    parameters: z.object({
+      thought: z.string().describe(`Your thoughts.`),
+    }),
+  }),
+
+  handoverAnalysis: tool({
+    description: `Handover the analysis to the data analyst agent.
+For extracting insights from the data. It will return a list of insights. AKA "Deep analysis".`,
+    parameters: z.object({
+      request: z
+        .string()
+        .describe(
+          'The summary of the user request with all the relevant context'
+        ),
+    }),
+  }),
 };
 
 // Tools that require confirmation
@@ -183,7 +254,9 @@ export const toolsRequiringConfirmation = {
   confirmSaveData: tool({
     description: 'To confirm the data',
     parameters: z.object({
-      varName: z.string().describe('The name of the variable using Snake_Case'),
+      varName: z
+        .string()
+        .describe('The name of the variable using Pascal_Snake_Case'),
     }),
   }),
 };

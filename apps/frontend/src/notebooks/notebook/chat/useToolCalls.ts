@@ -18,12 +18,8 @@ import { deserializeMd } from '@udecode/plate-serializer-md';
 import { format } from 'sql-formatter';
 
 import {
-  CodeLineV2Element,
-  ELEMENT_CODE_LINE_V2,
-  ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_METRIC,
   ELEMENT_PLOT,
-  ELEMENT_STRUCTURED_VARNAME,
   FIRST_TAB_INDEX,
   MetricElement,
   MyElement,
@@ -32,13 +28,13 @@ import {
 import { nanoid } from 'nanoid';
 import { getNodeString } from '@udecode/plate-common';
 
-type UseToolCallsReturn = (args: {
+export type UseToolCallsReturn = (args: {
   // TODO: this should be consolidated big time.
   toolCall:
-    | ToolCall<'getData', { query: string; varName: string }>
+    | ToolCall<'getTableSchema', { query: string; varName: string }>
+    | ToolCall<'getData', { varName: string; query: string }>
     | ToolCall<'saveData', { varName: string }>
     | ToolCall<'appendText', { markdownText: string }>
-    | ToolCall<'appendCalculation', { varName: string; code: string }>
     | ToolCall<
         'appendChart',
         {
@@ -112,7 +108,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const { varName } = toolCall.args as { varName: string };
           integration.onSetName(varName);
-          // integration.onCreate(controller, onBeforeCreate);
 
           try {
             await onStartPromise;
@@ -148,6 +143,8 @@ export const useToolCalls = (): UseToolCallsReturn => {
                       ## Query used:
                       ${toolCall.args.query}
                       `;
+
+            integration.onCreate(controller, onBeforeCreate);
 
             glow.hide();
             return stringResult;
@@ -216,38 +213,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
           );
 
           return 'Text appended';
-        }
-        case 'appendCalculation': {
-          // TODO: might not always be this editor.
-          const editor = controller?.getTabEditorAt(0)!;
-
-          const codeLine: CodeLineV2Element = {
-            id: nanoid(),
-            type: ELEMENT_CODE_LINE_V2,
-            children: [
-              {
-                id: nanoid(),
-                type: ELEMENT_STRUCTURED_VARNAME,
-                children: [{ text: toolCall.args.varName }],
-              },
-              {
-                id: nanoid(),
-                type: ELEMENT_CODE_LINE_V2_CODE,
-                children: [{ text: toolCall.args.code }],
-              },
-            ],
-          };
-
-          editor.insertNode(codeLine);
-
-          const glowing = new Glowing(
-            document.querySelector(`[data-element-id="${codeLine.id}"]`)!,
-            glowingColor
-          );
-          glowing.show();
-          setTimeout(() => glowing.remove(), 1500);
-
-          return 'Calculations appended';
         }
         case 'appendChart': {
           const plotElement: PlotElement = {
