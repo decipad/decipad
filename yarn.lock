@@ -8461,14 +8461,15 @@
   dependencies:
     tslib "^2.4.1"
 
-"@segment/analytics-next@1.79.0":
-  version "1.79.0"
-  resolved "https://registry.yarnpkg.com/@segment/analytics-next/-/analytics-next-1.79.0.tgz#55e1a7577854b0975c9ceefd1869c10eca2294bd"
-  integrity sha512-56k8WV8W/LK1pnhSj68sogatsicxQ6FBfA8nR9lRYcdRQkJ+l3zv3m5AZVVhiV5J75DKSpxWsVZwJ1DtVtIRNw==
+"@segment/analytics-next@1.81.0":
+  version "1.81.0"
+  resolved "https://registry.yarnpkg.com/@segment/analytics-next/-/analytics-next-1.81.0.tgz#a88f6f43d7980645d365728a121a848d52338139"
+  integrity sha512-N267sNhJKGCviRAs/uQCC5TuP73WVDnd8xBDrsUHvM1J4qdDkSXT+KsoQbveQZV2fFUoLypuZ6nBP/MC5unTvg==
   dependencies:
     "@lukeed/uuid" "^2.0.0"
     "@segment/analytics-core" "1.8.1"
     "@segment/analytics-generic-utils" "1.2.0"
+    "@segment/analytics-page-tools" "1.0.0"
     "@segment/analytics.js-video-plugins" "^0.2.1"
     "@segment/facade" "^3.4.9"
     dset "^3.1.4"
@@ -8476,6 +8477,13 @@
     node-fetch "^2.6.7"
     tslib "^2.4.1"
     unfetch "^4.1.0"
+
+"@segment/analytics-page-tools@1.0.0":
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/@segment/analytics-page-tools/-/analytics-page-tools-1.0.0.tgz#f5fb9b8f0c1e80e821b0a77ca13ac53daf08a28a"
+  integrity sha512-o9OVB91qLB9qb0Bw1HfjmWm5AnrMNULRjx++4lBqLt8InKRX1urrRBparVlpj+yJA0sckN5ZcsfazRLuPgBYDQ==
+  dependencies:
+    tslib "^2.4.1"
 
 "@segment/analytics.js-video-plugins@^0.2.1":
   version "0.2.1"
