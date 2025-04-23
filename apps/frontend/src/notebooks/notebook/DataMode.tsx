@@ -74,6 +74,7 @@ import {
 import { Button } from 'libs/ui/src/ui/button';
 import { Input } from 'libs/ui/src/ui/input';
 import { Badge } from 'libs/ui/src/ui/badge';
+import DataSetActions from './DataSetActions';
 
 type FormulaEditorProps = {
   isEditing?: boolean;
@@ -299,7 +300,15 @@ export const DataModeIntegrationList: FC = () => {
               nav('create');
             }}
           >
-            <Integration integration={integration} />
+            <Integration
+              integration={integration}
+              actions={
+                <DataSetActions
+                  integrationId={integration.id}
+                  isInDataCreateMode={false}
+                />
+              }
+            />
           </div>
         </EditorBlock>
       ))}
@@ -498,6 +507,10 @@ const DataModeCreateHeader: FC = () => {
         <p className="font-medium text-slate-500">/</p>
         <div className="font-medium text-textMain">{integration.name}</div>
       </div>
+      <DataSetActions
+        integrationId={(integration.dataset as { id: string }).id}
+        isInDataCreateMode={true}
+      />
     </div>
   );
 };
