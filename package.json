@@ -331,7 +331,7 @@
     "openai": "^4.72.0",
     "p-reduce": "^3.0.0",
     "p-series": "3.0.0",
-    "papaparse": "^5.4.1",
+    "papaparse": "^5.5.2",
     "patch-package": "7.0.2",
     "path-to-regexp": "^8.2.0",
     "pg": "^8.13.0",
