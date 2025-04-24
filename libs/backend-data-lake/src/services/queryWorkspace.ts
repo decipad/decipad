@@ -20,7 +20,7 @@ const createQueryRequestBodyParser = once(() =>
 const MAX_COL_SIZE = 10000;
 
 const SUPERHACKY_WORKSPACE_IDS_THAT_WE_WANT_TO_BYPASS_CONNECTION_CHECK = [
-  'OvIRt2-_B8fqwsWQP93xZ', // demo agency
+  'V7zCrGsY3QbIyzW8n3fbk', // demo agency
   'AMOt-XBI4i-BVOzf8S7Gh', // local
   'MX1Q0l2GaoW1SPzU5H0V9', // demo law
 ];
