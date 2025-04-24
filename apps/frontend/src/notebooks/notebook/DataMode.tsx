@@ -20,6 +20,7 @@ import {
   CodeVariableDefinition,
   ConditionalResult,
   EditorBlock,
+  EmptyDataSet,
   Button as OldButton,
 } from '@decipad/ui';
 import {
@@ -589,32 +590,35 @@ const DataModeListHeader: FC<{ numberOfIntegrations: number }> = ({
   }
 
   return (
-    <div className="flex flex-row justify-between items-center">
-      <div className="flex gap-2 items-center">
-        <h2 className="font-medium">Datasets</h2>
-        <Badge variant="secondary">{numberOfIntegrations}</Badge>
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-row justify-between items-center">
+        <div className="flex gap-2 items-center">
+          <h2 className="font-medium">Datasets</h2>
+          <Badge variant="secondary">{numberOfIntegrations}</Badge>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger>
+            <Button size="sm" variant="outline">
+              <Plus width={16} /> Add Data
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuLabel>Source</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {DATA_SOURCES.map((item) => (
+              <DropdownMenuItem
+                key={item.id}
+                onSelect={() => {
+                  item.onSelect();
+                }}
+              >
+                {item.icon} {item.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger>
-          <Button size="sm" variant="outline">
-            <Plus width={16} /> Add Data
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuLabel>Source</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          {DATA_SOURCES.map((item) => (
-            <DropdownMenuItem
-              key={item.id}
-              onSelect={() => {
-                item.onSelect();
-              }}
-            >
-              {item.icon} {item.label}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {numberOfIntegrations === 0 && <EmptyDataSet />}
     </div>
   );
 };
