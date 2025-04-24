@@ -19,6 +19,36 @@ const createQueryRequestBodyParser = once(() =>
 
 const MAX_COL_SIZE = 10000;
 
+const SUPERHACKY_WORKSPACE_IDS_THAT_WE_WANT_TO_BYPASS_CONNECTION_CHECK = [
+  'OvIRt2-_B8fqwsWQP93xZ', // demo agency
+  'AMOt-XBI4i-BVOzf8S7Gh', // local
+  'MX1Q0l2GaoW1SPzU5H0V9', // demo law
+];
+
+const DEMO_CONNECTIONS: DataLakeDataConnection[] = [
+  {
+    realm: 'timetracking',
+    source: 'harvest',
+    connectionId: 'harvest',
+    state: 'ready',
+    syncState: 'synced',
+  },
+  {
+    realm: 'accounting',
+    source: 'xero',
+    connectionId: 'xero',
+    state: 'ready',
+    syncState: 'synced',
+  },
+  {
+    realm: 'crm',
+    source: 'hubspot',
+    connectionId: 'hubspot',
+    state: 'ready',
+    syncState: 'synced',
+  },
+];
+
 const prepareQuery = (
   workspaceId: string,
   connections: DataLakeDataConnection[],
@@ -34,13 +64,27 @@ const prepareQuery = (
     a) use a local table name like "timetracking_users" instead of the full table name
     b) only uses a specific version of each record in that point in time
   */
-  if (!connections.length) {
+  let _connections = connections;
+  if (
+    !connections.length &&
+    !SUPERHACKY_WORKSPACE_IDS_THAT_WE_WANT_TO_BYPASS_CONNECTION_CHECK.includes(
+      workspaceId
+    )
+  ) {
     return query;
+  }
+
+  if (
+    SUPERHACKY_WORKSPACE_IDS_THAT_WE_WANT_TO_BYPASS_CONNECTION_CHECK.includes(
+      workspaceId
+    )
+  ) {
+    _connections = DEMO_CONNECTIONS;
   }
   const bigQueryDataSetId = `${getBigQueryProjectId()}.${dataLakeId(
     workspaceId
   )}`;
-  const preamble = `WITH\n${connections.map((conn) => {
+  const preamble = `WITH\n${_connections.map((conn) => {
     const localTableNamePrefix = `${bigQueryDataSetId}.${conn.realm}_`;
     const sourceTransform = getSourceTransform(conn.source);
     return sourceTransform.targetTables
