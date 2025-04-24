@@ -103,13 +103,15 @@ export const GlobalFilters = () => {
         />
       </div>
 
-      <Button
-        size="iconSm"
-        variant={isSidebarClosed() ? 'secondary' : 'outline'}
-        onClick={handleToggleSidebar}
-      >
-        <SidebarAnimated isOpen={!isSidebarClosed()} />
-      </Button>
+      {!isDataMode && (
+        <Button
+          size="iconSm"
+          variant={isSidebarClosed() ? 'secondary' : 'outline'}
+          onClick={handleToggleSidebar}
+        >
+          <SidebarAnimated isOpen={!isSidebarClosed()} />
+        </Button>
+      )}
     </FiltersContainer>
   );
 };
