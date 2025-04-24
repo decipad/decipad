@@ -128,6 +128,7 @@ function isLocalOrDev(): boolean {
     url.startsWith('http://localhost') ||
     url.startsWith('http://127.0.0.1') ||
     url.startsWith('https://dev.decipad.com') ||
+    url.startsWith('https://next.decipad.com') ||
     stagingRegex.test(url)
   );
 }
