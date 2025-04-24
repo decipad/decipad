@@ -8,6 +8,7 @@ import {
 } from '@decipad/editor-types';
 import { Result } from '@decipad/language-interfaces';
 import {
+  EmptyNameException,
   FormulaEditorValue,
   SetIntegrationState,
   useIntegration,
@@ -76,6 +77,7 @@ import { Button } from 'libs/ui/src/ui/button';
 import { Input } from 'libs/ui/src/ui/input';
 import { Badge } from 'libs/ui/src/ui/badge';
 import DataSetActions from './DataSetActions';
+import { useToast } from '@decipad/toast';
 
 type FormulaEditorProps = {
   isEditing?: boolean;
@@ -345,21 +347,25 @@ const SetStartedIntegration: FC = () => {
           kind={result.result.type.kind === 'pending' ? 'pending' : 'table'}
         >
           <div className="flex flex-row" contentEditable={false}>
-            <ConnectionTable
-              type="allow-changes"
-              tableResult={result.result as Result.Result<'table'>}
-              hiddenColumns={integration.hiddenColumns}
-              formulaColumns={[]}
-              onChangeFormulaName={(i, varName) =>
-                integration.formulaEditor.setNodes<TableColumnFormulaElement>(
-                  { varName },
-                  { at: [i] }
-                )
-              }
-              onChangeColumnName={integration.onChangeColumnName}
-              onChangeColumnType={integration.onChangeColumnType}
-              onChangeHideColumn={integration.onChangeColumnHidden}
-            />
+            {result.result.type.kind === 'table' ? (
+              <ConnectionTable
+                type="allow-changes"
+                tableResult={result.result as Result.Result<'table'>}
+                hiddenColumns={integration.hiddenColumns}
+                formulaColumns={[]}
+                onChangeFormulaName={(i, varName) =>
+                  integration.formulaEditor.setNodes<TableColumnFormulaElement>(
+                    { varName },
+                    { at: [i] }
+                  )
+                }
+                onChangeColumnName={integration.onChangeColumnName}
+                onChangeColumnType={integration.onChangeColumnType}
+                onChangeHideColumn={integration.onChangeColumnHidden}
+              />
+            ) : (
+              <CodeResult {...result.result} />
+            )}
 
             <OldButton
               size="extraExtraSlim"
@@ -367,7 +373,7 @@ const SetStartedIntegration: FC = () => {
                 integration.formulaEditor.insertNode({
                   id: nanoid(),
                   columnId: '',
-                  varName: 'bruh',
+                  varName: 'Formula',
                   type: ELEMENT_TABLE_COLUMN_FORMULA,
                   children: [{ text: '' }],
                 } satisfies TableColumnFormulaElement);
@@ -422,6 +428,8 @@ ${query}`
     return () => deleteContextItem('data-mode');
   }, [query, setContextItem, deleteContextItem, name]);
 
+  const toast = useToast();
+
   if (integration.type === 'unset') {
     return <Navigate to=".." />;
   }
@@ -472,7 +480,13 @@ ${query}`
         <Button
           className="w-full"
           variant="secondary"
-          onClick={() => integration.onCreate(controller, onBeforeCreate)}
+          onClick={() =>
+            integration.onCreate(controller, onBeforeCreate).catch((e) => {
+              if (e instanceof EmptyNameException) {
+                toast.warning('The dataset has an empty name.');
+              }
+            })
+          }
           data-testId="add-integration"
         >
           Save
