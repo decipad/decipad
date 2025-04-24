@@ -350,7 +350,7 @@
     "react-datepicker": "7.6.0",
     "react-dnd": "16.0.1",
     "react-dnd-html5-backend": "16.0.1",
-    "react-dnd-preview": "8.0.0",
+    "react-dnd-preview": "8.1.2",
     "react-dnd-touch-backend": "16.0.1",
     "react-dom": "18.2.0",
     "react-email": "3.0.1",
