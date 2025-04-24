@@ -75,6 +75,7 @@ import {
 import { Button } from 'libs/ui/src/ui/button';
 import { Input } from 'libs/ui/src/ui/input';
 import { Badge } from 'libs/ui/src/ui/badge';
+import DataSetActions from './DataSetActions';
 
 type FormulaEditorProps = {
   isEditing?: boolean;
@@ -232,12 +233,9 @@ const useControllerIntegrations =
 
         const sub = controller.events
           .pipe(
-            filter(
-              (e) =>
-                e.type === 'any-change' &&
-                e.op?.type !== 'set_selection' &&
-                e.op?.path.at(0) === DATA_TAB_INDEX
-            )
+            filter((e) => {
+              return e.type === 'data-tab-change';
+            })
           )
           .subscribe(listener);
         return () => sub.unsubscribe();
@@ -300,7 +298,15 @@ export const DataModeIntegrationList: FC = () => {
               nav('create');
             }}
           >
-            <Integration integration={integration} />
+            <Integration
+              integration={integration}
+              actions={
+                <DataSetActions
+                  integrationId={integration.id}
+                  isInDataCreateMode={false}
+                />
+              }
+            />
           </div>
         </EditorBlock>
       ))}
@@ -499,6 +505,10 @@ const DataModeCreateHeader: FC = () => {
         <p className="font-medium text-slate-500">/</p>
         <div className="font-medium text-textMain">{integration.name}</div>
       </div>
+      <DataSetActions
+        integrationId={(integration.dataset as { id: string }).id}
+        isInDataCreateMode={true}
+      />
     </div>
   );
 };
