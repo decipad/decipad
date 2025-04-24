@@ -76,11 +76,10 @@ export const NumberCatalog = ({
           closeDataDrawer();
           setSidebar({
             type: 'default-sidebar',
-            selectedTab: 'format',
           });
         } else {
           // otherwise we want to have the data drawer editing the only selected value
-          editVariable(newSelectedIds.values().next().value);
+          editVariable(newSelectedIds.values().next().value ?? '');
         }
       }
 

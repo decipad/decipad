@@ -170,3 +170,4 @@ export { Warning } from './Warning';
 export { WarningCircle } from './WarningCircle';
 export { World } from './World';
 export { ZeroChart } from './ZeroChart';
+export { Notebook } from './Notebook';

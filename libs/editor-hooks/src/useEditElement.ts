@@ -11,6 +11,6 @@ export const useEditElement = (element: MyElement): (() => void) => {
     const path = findNodePath(editor, element);
     if (!path) return;
     select(editor, getStartPoint(editor, path));
-    setSidebar({ type: 'default-sidebar', selectedTab: 'format' });
+    setSidebar({ type: 'default-sidebar' });
   }, [editor, element, setSidebar]);
 };

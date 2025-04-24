@@ -302,7 +302,7 @@ export const NotebookEditor: FC = () => {
  */
 export const Notebook: FC = memo(() => {
   const { notebookId, aliasId, isEmbed } = useNotebookRoute();
-  const { setWorkspacePlan, setSidebar, toggleSidebar } = useNotebookMetaData();
+  const { setWorkspacePlan, setSidebar } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
   const { data: session } = useSession();
 
@@ -329,17 +329,12 @@ export const Notebook: FC = memo(() => {
     });
   }, [session, notebookMetaData]);
 
-  useEffect(() => {
-    // close the sidebar when the notebook is loaded
-    setSidebar({ type: 'closed' });
-  }, [setSidebar]);
-
   const { pathname } = useLocation();
 
   useEffect(() => {
-    // when navigated inside of the notebook, toggle sidebar to formatting tab
-    toggleSidebar({ type: 'default-sidebar', selectedTab: 'format' });
-  }, [toggleSidebar, pathname]);
+    // close the sidebar when the notebook is loaded
+    setSidebar({ type: 'closed' });
+  }, [setSidebar, pathname]);
 
   const isReadOnly = useIsReadOnlyPermission();
 

@@ -1,8 +1,17 @@
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo } from 'react';
 import { ProxyFieldProps } from './types';
 import { useResults } from '../../hooks';
-import { DropdownMenu, SelectItems, DropdownFieldTrigger } from '@decipad/ui';
+import { SelectItems } from '@decipad/ui';
 import { SerializedType } from '@decipad/language-interfaces';
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+} from 'libs/ui/src/ui/select';
+import { ifVaries } from '../proxy/utils';
 
 export const ProxyVariableDropdownField = ({
   editor,
@@ -15,10 +24,7 @@ export const ProxyVariableDropdownField = ({
   filterType: (serializedType: SerializedType) => boolean;
 }) => {
   const id = `dropdown-${useId()}`;
-  const [open, setOpen] = useState(false);
   const allResults = useResults({ enabled: true });
-
-  const hasBlockId = property !== 'varies' && property.value !== '';
 
   const filteredResults = useMemo(
     () =>
@@ -26,41 +32,48 @@ export const ProxyVariableDropdownField = ({
     [allResults, filterType]
   );
 
-  const result = useMemo(() => {
-    if (property === 'varies') return null;
-    return allResults.find((r) => r.blockId === property.value) ?? null;
-  }, [allResults, property]);
-
-  const triggerText = useMemo(() => {
-    if (property === 'varies') return 'Multiple';
-    if (!hasBlockId) return placeholder;
-    if (!result) return 'Missing variable';
-    return result.item;
-  }, [property, result, hasBlockId, placeholder]);
-
   const onExecute = useCallback(
     (item: SelectItems) => {
       onChange(editor, item.blockId ?? '', item.item);
-      setOpen(false);
     },
     [editor, onChange]
   );
 
   return (
-    <div data-testid="proxy-variable-dropdown-field">
-      <DropdownMenu
-        open={open}
-        setOpen={setOpen}
-        onExecute={onExecute}
-        items={filteredResults}
-        selectedId={result?.id}
-        renderEmpty="No variables"
-        isCombobox
-      >
-        <DropdownFieldTrigger id={id} icon={result?.icon}>
-          {triggerText}
-        </DropdownFieldTrigger>
-      </DropdownMenu>
-    </div>
+    <>
+      <div className="flex flex-col gap-1" data-testid={id}>
+        <Select
+          value={ifVaries(property, 'Multiple')}
+          onValueChange={(value) => {
+            const item = filteredResults.find((r) => {
+              if (!r.blockId) return false;
+              return r.blockId === value;
+            });
+
+            if (!item) return;
+            onExecute(item);
+          }}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder={placeholder} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {filteredResults.map((option) => {
+                if (!option.blockId) return null;
+                return (
+                  <SelectItem value={option.blockId}>
+                    <>
+                      {option.icon}
+                      {option.item}
+                    </>
+                  </SelectItem>
+                );
+              })}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </div>
+    </>
   );
 };

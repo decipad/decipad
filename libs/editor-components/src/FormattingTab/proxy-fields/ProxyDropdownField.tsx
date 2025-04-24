@@ -1,6 +1,15 @@
-import { MenuItem, DropdownField } from '@decipad/ui';
 import { ProxyFieldProps } from './types';
 import { ReactNode } from 'react';
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+} from 'libs/ui/src/ui/select';
+import { Label } from 'libs/ui/src/ui/label';
+import { ifVaries } from '../proxy/utils';
 
 export const ProxyDropdownField = <T extends string>({
   editor,
@@ -10,8 +19,6 @@ export const ProxyDropdownField = <T extends string>({
   options,
   labelForValue = (value) => value,
   iconForValue = () => null,
-  variesIcon,
-  squareIcon,
 }: ProxyFieldProps<T> & {
   options: T[];
   labelForValue?: (value: T) => string;
@@ -19,30 +26,35 @@ export const ProxyDropdownField = <T extends string>({
   variesIcon?: ReactNode;
   squareIcon?: boolean;
 }) => {
-  const varies = property === 'varies';
-
-  const icon = varies ? variesIcon : iconForValue(property.value);
-  const triggerText = varies ? 'Multiple' : labelForValue(property.value);
-
   return (
-    <DropdownField
-      label={label}
-      icon={icon}
-      squareIcon={squareIcon}
-      triggerText={triggerText}
-    >
-      {options.map((option) => (
-        <MenuItem
-          key={option}
-          icon={iconForValue(option)}
-          squareIcon={squareIcon}
-          css={{ columnGap: '6px' }}
-          onSelect={() => onChange(editor, option)}
-          selected={varies ? false : option === property.value}
-        >
-          {labelForValue(option)}
-        </MenuItem>
-      ))}
-    </DropdownField>
+    <div className="flex flex-col gap-1">
+      <Label htmlFor="proxy-dropdown-field" className="text-sm font-medium">
+        {label}
+      </Label>
+      <Select
+        value={ifVaries(property, 'Multiple')}
+        onValueChange={(value) => {
+          onChange(editor, value as T);
+        }}
+      >
+        <SelectTrigger className="w-full">
+          <SelectValue placeholder="Select an option" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            {options.map((option) => (
+              <SelectItem value={option}>
+                <>
+                  {iconForValue(option) && (
+                    <div className="scale-160 px-2">{iconForValue(option)}</div>
+                  )}
+                  {labelForValue(option)}
+                </>
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </div>
   );
 };

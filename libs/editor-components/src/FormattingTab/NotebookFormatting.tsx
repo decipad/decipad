@@ -1,9 +1,20 @@
 import { useEditorController } from '@decipad/notebook-state';
 import { useWriteOnBlur } from './proxy-fields/ProxyStringField';
-import { DropdownField, InputField, MenuItem } from '@decipad/ui';
 import { NumberFormatting } from '@decipad/editor-types';
 import { FormWrapper } from './FormWrapper';
 import { Filters } from '../Filters';
+import FormattingTabHeader from './FormattingTabHeader';
+import { Notebook } from 'libs/ui/src/icons';
+import { Input } from 'libs/ui/src/ui/input';
+import { Label } from 'libs/ui/src/ui/label';
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+} from 'libs/ui/src/ui/select';
 
 export interface NotebookFormattingProps {
   numberFormatting: NumberFormatting | undefined;
@@ -34,32 +45,54 @@ export const NotebookFormatting = ({
   );
 
   return (
-    <FormWrapper>
-      <InputField
-        type="text"
-        size="small"
-        label="Notebook title"
-        value={value}
-        onChange={(newValue) => setValue(newValue)}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        onEnter={onSubmit}
+    <>
+      <FormattingTabHeader
+        title="Notebook"
+        icon={<Notebook className="w-5 h-5 text-slate-600" />}
+        description="General formatting settings"
       />
-      <Filters />
-      <DropdownField
-        label="Number formatting"
-        triggerText={numberFormattingLabels[numberFormatting]}
-      >
-        {numberFormattingOptions.map((option) => (
-          <MenuItem
-            key={option}
-            onSelect={() => setNumberFormatting(option)}
-            selected={option === numberFormatting}
+      <FormWrapper>
+        <div className="flex flex-col gap-2">
+          <Label>Notebook title</Label>
+          <Input
+            type="text"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                onSubmit();
+              }
+            }}
+          />
+        </div>
+        <Filters />
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="proxy-dropdown-field" className="text-sm font-medium">
+            Number formatting
+          </Label>
+          <Select
+            value={numberFormatting}
+            onValueChange={(newValue) => {
+              setNumberFormatting(newValue as NumberFormatting);
+            }}
           >
-            {numberFormattingLabels[option]}
-          </MenuItem>
-        ))}
-      </DropdownField>
-    </FormWrapper>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Select an option" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {numberFormattingOptions.map((option) => (
+                  <SelectItem value={option}>
+                    {numberFormattingLabels[option]}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+      </FormWrapper>
+    </>
   );
 };

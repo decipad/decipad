@@ -13,7 +13,7 @@ import {
 } from '../proxy';
 import { setNodeProperty } from './utils';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
-import { FC, useCallback, useId, useMemo } from 'react';
+import { FC, useId } from 'react';
 import { FormWrapper } from '../FormWrapper';
 import {
   ColorOption,
@@ -31,15 +31,13 @@ import {
   availableAggregations,
   getAggregationShortName,
 } from '@decipad/language-aggregations';
-import { Button, DropdownFieldLabel, InputFieldTextArea } from '@decipad/ui';
 import { Trash } from 'libs/ui/src/icons';
 import { capitalize } from 'lodash';
-import {
-  useMetricAggregation,
-  useNavigateToDefinition,
-} from '@decipad/editor-hooks';
-import { useResults } from '../../hooks';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { useMetricAggregation } from '@decipad/editor-hooks';
+import FormattingTabHeader from '../FormattingTabHeader';
+import { CommandResult } from 'libs/ui/src/icons/command-icons';
+import { Label } from 'libs/ui/src/ui/label';
+import { Button } from 'libs/ui/src/ui/button';
 
 export const metricConfig = {
   key: 'metric' as const,
@@ -166,41 +164,38 @@ const MetricValueField = ({
   onSetAggregation,
 }: MetricValueFieldProps) => {
   const fieldId = `metric-value-field-${useId()}`;
-  const allResults = useResults({ enabled: true });
+  // const allResults = useResults({ enabled: true });
 
-  const result = useMemo(() => {
-    if (blockIdProperty === 'varies') return null;
-    return allResults.find((r) => r.blockId === blockIdProperty.value) ?? null;
-  }, [allResults, blockIdProperty]);
+  // const result = useMemo(() => {
+  //   if (blockIdProperty === 'varies') return null;
+  //   return allResults.find((r) => r.blockId === blockIdProperty.value) ?? null;
+  // }, [allResults, blockIdProperty]);
 
-  const navigateToDefinition = useNavigateToDefinition(result?.blockId);
-  const setEditingVariable = useNotebookWithIdState(
-    (s) => s.setEditingVariable
-  );
+  // const navigateToDefinition = useNavigateToDefinition(result?.blockId);
+  // const setEditingVariable = useNotebookWithIdState(
+  //   (s) => s.setEditingVariable
+  // );
 
-  const handleNavigationButtonClick = useCallback(() => {
-    if (navigateToDefinition) {
-      navigateToDefinition();
-    } else if (result?.blockId) {
-      setEditingVariable(result.blockId);
-    }
-  }, [navigateToDefinition, result?.blockId, setEditingVariable]);
+  // const handleNavigationButtonClick = useCallback(() => {
+  //   if (navigateToDefinition) {
+  //     navigateToDefinition();
+  //   } else if (result?.blockId) {
+  //     setEditingVariable(result.blockId);
+  //   }
+  // }, [navigateToDefinition, result?.blockId, setEditingVariable]);
 
   return (
-    <div>
-      <DropdownFieldLabel
-        id={fieldId}
-        button={
-          ifVaries(blockIdProperty, true)
-            ? {
-                label: navigateToDefinition ? 'Definition' : 'Edit',
-                onClick: handleNavigationButtonClick,
-              }
-            : undefined
-        }
-      >
+    <div className="flex flex-col gap-2">
+      <Label id={fieldId}>
         {label}
-      </DropdownFieldLabel>
+        {/* <Button
+          variant="link"
+          onClick={handleNavigationButtonClick}
+          className="text-muted-foreground p-0 group"
+        >
+          {navigateToDefinition ? 'Definition' : 'Edit'}
+        </Button> */}
+      </Label>
       <div
         css={{
           display: 'flex',
@@ -234,16 +229,14 @@ const MetricValueField = ({
         {showNoneOption && ifVaries(blockIdProperty, true) && (
           <div css={{ alignSelf: 'end' }}>
             <Button
-              size="square"
-              type="ghost"
+              size="icon"
+              variant="ghost"
               onClick={() => {
                 onSetBlockId(editor, '');
                 onSetAggregation(editor, undefined);
               }}
             >
-              <div css={{ width: 16, height: 16, display: 'grid' }}>
-                <Trash />
-              </div>
+              <Trash width={16} height={16} />
             </Button>
           </div>
         )}
@@ -285,85 +278,92 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
   );
 
   return (
-    <FormWrapper>
-      <ProxyStringField
-        editor={editor}
-        label="Label"
-        placeholder="Enter label..."
-        property={properties.caption}
-        onChange={actions.setCaption}
+    <>
+      <FormattingTabHeader
+        title="Metric"
+        description="Displays a variable"
+        icon={<CommandResult />}
       />
-
-      <MetricValueField
-        editor={editor}
-        label="Value"
-        blockIdProperty={properties.blockId}
-        aggregationIdProperty={aggregationIdProperty}
-        aggregationOptions={aggregationOptions}
-        onSetBlockId={actions.setBlockId}
-        onSetAggregationId={actions.setAggregation}
-        onSetAggregation={actions.setAggregation}
-      />
-
-      {comparable && (
-        <>
-          <MetricValueField
-            editor={editor}
-            label="Comparison value"
-            showNoneOption
-            blockIdProperty={properties.comparisonBlockId}
-            aggregationIdProperty={comparisonAggregationIdProperty}
-            aggregationOptions={comparisonAggregationOptions}
-            onSetBlockId={actions.setComparisonBlockId}
-            onSetAggregationId={actions.setComparisonAggregation}
-            onSetAggregation={actions.setComparisonAggregation}
-          />
-
-          {hasComparison && (
-            <ProxyStringField
-              editor={editor}
-              label="Comparison description"
-              property={properties.comparisonDescription}
-              onChange={actions.setComparisonDescription}
-              placeholder="Add description..."
-            />
-          )}
-        </>
-      )}
-
-      <ProxyDropdownField<NumberFormatting>
-        editor={editor}
-        label="Number format"
-        property={withDefault(properties.formatting, 'automatic')}
-        onChange={actions.setFormatting}
-        options={['automatic', 'precise', 'financial', 'scientific']}
-        labelForValue={capitalize}
-      />
-
-      <ProxyColorDropdownField
-        editor={editor}
-        label="Value color"
-        property={properties.color}
-        onChange={actions.setColor}
-      />
-
-      {hasComparison && (
-        <ProxyTrendColorDropdownField
+      <FormWrapper>
+        <ProxyStringField
           editor={editor}
-          label="Trend color"
-          property={properties.trendColor}
-          onChange={actions.setTrendColor}
+          label="Label"
+          placeholder="Enter label..."
+          property={properties.caption}
+          onChange={actions.setCaption}
         />
-      )}
 
-      <ProxyStringField
-        editor={editor}
-        label="Description"
-        property={properties.description}
-        onChange={actions.setDescription}
-        placeholder="Add description..."
-        as={InputFieldTextArea}
-      />
-    </FormWrapper>
+        <MetricValueField
+          editor={editor}
+          label="Value"
+          blockIdProperty={properties.blockId}
+          aggregationIdProperty={aggregationIdProperty}
+          aggregationOptions={aggregationOptions}
+          onSetBlockId={actions.setBlockId}
+          onSetAggregationId={actions.setAggregation}
+          onSetAggregation={actions.setAggregation}
+        />
+
+        {comparable && (
+          <>
+            <MetricValueField
+              editor={editor}
+              label="Comparison value"
+              showNoneOption
+              blockIdProperty={properties.comparisonBlockId}
+              aggregationIdProperty={comparisonAggregationIdProperty}
+              aggregationOptions={comparisonAggregationOptions}
+              onSetBlockId={actions.setComparisonBlockId}
+              onSetAggregationId={actions.setComparisonAggregation}
+              onSetAggregation={actions.setComparisonAggregation}
+            />
+
+            {hasComparison && (
+              <ProxyStringField
+                editor={editor}
+                label="Comparison description"
+                property={properties.comparisonDescription}
+                onChange={actions.setComparisonDescription}
+                placeholder="Add description..."
+              />
+            )}
+          </>
+        )}
+
+        <ProxyDropdownField<NumberFormatting>
+          editor={editor}
+          label="Number format"
+          property={withDefault(properties.formatting, 'automatic')}
+          onChange={actions.setFormatting}
+          options={['automatic', 'precise', 'financial', 'scientific']}
+          labelForValue={capitalize}
+        />
+
+        <ProxyColorDropdownField
+          editor={editor}
+          label="Value color"
+          property={properties.color}
+          onChange={actions.setColor}
+        />
+
+        {hasComparison && (
+          <ProxyTrendColorDropdownField
+            editor={editor}
+            label="Trend color"
+            property={properties.trendColor}
+            onChange={actions.setTrendColor}
+          />
+        )}
+
+        <ProxyStringField
+          editor={editor}
+          label="Description"
+          property={properties.description}
+          onChange={actions.setDescription}
+          placeholder="Add description..."
+          textarea
+        />
+      </FormWrapper>
+    </>
   );
 };

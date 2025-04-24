@@ -8,6 +8,8 @@ import { FC } from 'react';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
 import { VariableForm } from './VariableForm';
 import { ProxyDateField } from '../proxy-fields';
+import FormattingTabHeader from '../FormattingTabHeader';
+import { CommandDate } from 'libs/ui/src/icons/command-icons';
 
 export const dateVariableConfig = {
   key: 'dateVariable' as const,
@@ -26,13 +28,20 @@ export const DateVariableForm: FC<
   const { properties, actions } = proxy;
 
   return (
-    <VariableForm editor={editor} proxy={proxy}>
-      <ProxyDateField
-        editor={editor}
-        label="Value"
-        property={properties.value}
-        onChange={actions.setValue}
+    <>
+      <FormattingTabHeader
+        title="Date"
+        description="Defines a date picker"
+        icon={<CommandDate />}
       />
-    </VariableForm>
+      <VariableForm editor={editor} proxy={proxy}>
+        <ProxyDateField
+          editor={editor}
+          label="Value"
+          property={properties.value}
+          onChange={actions.setValue}
+        />
+      </VariableForm>
+    </>
   );
 };

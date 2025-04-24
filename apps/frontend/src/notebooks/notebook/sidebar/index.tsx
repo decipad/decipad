@@ -1,32 +1,15 @@
 import { useActiveEditor } from '@decipad/editor-hooks';
-import type { SidebarComponentsWithoutClosed } from '@decipad/react-contexts';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import type { FC } from 'react';
 import { Suspense } from 'react';
-
-import Annotations from './Annotations';
-import AssistantChat from './AssistantChat';
-import EditorSidebar from './EditorSidebar';
-import Publishing from './Publishing';
-
-import type { SidebarComponentProps } from './types';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import FormulaHelper from './FormulaHelper';
-import { useNotebookRoute } from '@decipad/routing';
 
-const SidebarComponents: Record<
-  SidebarComponentsWithoutClosed['type'],
-  FC<SidebarComponentProps>
-> = {
-  ai: AssistantChat,
-  'default-sidebar': EditorSidebar,
-  publishing: Publishing,
-  annotations: Annotations,
-  'formula-helper': FormulaHelper,
-};
+import EditorSidebar from './EditorSidebar';
+import { useNotebookRoute } from '@decipad/routing';
 
 /**
  * Renders the various components on the sidebar
+import { useNotebookWithIdState } from '@decipad/notebook-state';
  * Deciding which one to show to the user.
  */
 const Sidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
@@ -59,12 +42,10 @@ const Sidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
     setSidebar({ type: 'closed' });
   }
 
-  const SidebarComp = SidebarComponents[component.type];
-
   return (
     <>
       <Suspense>
-        <SidebarComp
+        <EditorSidebar
           docsync={docsync}
           notebookId={notebookId}
           workspaceId={workspaceId}

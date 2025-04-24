@@ -15,8 +15,9 @@ import { validateSliders } from './validateSliders';
 import { FC, useMemo } from 'react';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
 import { VariableForm } from './VariableForm';
-import { InputFieldHorizontal, InputFieldHorizontalGroup } from '@decipad/ui';
 import { ProxyStringField } from '../proxy-fields';
+import FormattingTabHeader from '../FormattingTabHeader';
+import { CommandSlider } from 'libs/ui/src/icons/command-icons';
 
 export const sliderVariableConfig = {
   key: 'sliderVariable' as const,
@@ -64,49 +65,56 @@ export const SliderVariableForm: FC<
   );
 
   return (
-    <VariableForm editor={editor} proxy={proxy}>
-      <ProxyStringField
-        editor={editor}
-        label="Value"
-        property={properties.value}
-        onChange={actions.setValue}
-        placeholder="Enter value..."
+    <>
+      <FormattingTabHeader
+        title="Slider"
+        description="Defines a slider"
+        icon={<CommandSlider />}
       />
-
-      <InputFieldHorizontalGroup>
+      <VariableForm editor={editor} proxy={proxy}>
         <ProxyStringField
           editor={editor}
-          as={InputFieldHorizontal}
-          label="Minimum value"
-          property={properties.min}
-          onChange={actions.setMin}
-          normalizeValue={normalizeRationalNumber}
-          error={validationErrors.min}
+          label="Value"
+          property={properties.value}
+          onChange={actions.setValue}
           placeholder="Enter value..."
         />
 
-        <ProxyStringField
-          editor={editor}
-          as={InputFieldHorizontal}
-          label="Maximum value"
-          property={properties.max}
-          onChange={actions.setMax}
-          normalizeValue={normalizeRationalNumber}
-          error={validationErrors.max}
-          placeholder="Enter value..."
-        />
+        <div className="flex flex-col gap-2">
+          <ProxyStringField
+            editor={editor}
+            horizontal
+            label="Minimum value"
+            property={properties.min}
+            onChange={actions.setMin}
+            normalizeValue={normalizeRationalNumber}
+            error={validationErrors.min}
+            placeholder="Enter value..."
+          />
 
-        <ProxyStringField
-          editor={editor}
-          as={InputFieldHorizontal}
-          label="Step size"
-          property={properties.step}
-          onChange={actions.setStep}
-          normalizeValue={normalizeNonNegativeNumber}
-          error={validationErrors.step}
-          placeholder="Enter value..."
-        />
-      </InputFieldHorizontalGroup>
-    </VariableForm>
+          <ProxyStringField
+            editor={editor}
+            horizontal
+            label="Maximum value"
+            property={properties.max}
+            onChange={actions.setMax}
+            normalizeValue={normalizeRationalNumber}
+            error={validationErrors.max}
+            placeholder="Enter value..."
+          />
+
+          <ProxyStringField
+            editor={editor}
+            horizontal
+            label="Step size"
+            property={properties.step}
+            onChange={actions.setStep}
+            normalizeValue={normalizeNonNegativeNumber}
+            error={validationErrors.step}
+            placeholder="Enter value..."
+          />
+        </div>
+      </VariableForm>
+    </>
   );
 };
