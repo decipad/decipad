@@ -16,8 +16,41 @@ const createQueryRequestBodyParser = once(() =>
 
 const MAX_COL_SIZE = 10000;
 
-const getWorkspaceTablesQuery = () => {
-  return `SELECT table_id, row_count FROM __TABLES__;`;
+const SUPERHACKY_WORKSPACE_IDS_THAT_WE_WANT_TO_BYPASS_CONNECTION_CHECK = [
+  'V7zCrGsY3QbIyzW8n3fbk', // demo agency
+  'AMOt-XBI4i-BVOzf8S7Gh', // local
+  'ZjjAEjDsfGlX6FtNSt5W2', // demo law
+];
+
+const DEMO_CONNECTIONS: DataLakeDataConnection[] = [
+  {
+    realm: 'timetracking',
+    source: 'harvest',
+    connectionId: 'harvest',
+    state: 'ready',
+    syncState: 'synced',
+  },
+  {
+    realm: 'accounting',
+    source: 'xero',
+    connectionId: 'xero',
+    state: 'ready',
+    syncState: 'synced',
+  },
+  {
+    realm: 'crm',
+    source: 'hubspot',
+    connectionId: 'hubspot',
+    state: 'ready',
+    syncState: 'synced',
+  },
+];
+
+const getBigQueryDataSetId = (workspaceId: string) =>
+  `${getBigQueryProjectId()}.${dataLakeId(workspaceId)}`;
+
+const getWorkspaceTablesQuery = (workspaceId: string) => {
+  return `SELECT table_id FROM __TABLES__;`;
 };
 
 type PreparedQueryFn = (
@@ -63,9 +96,7 @@ const _queryWorkspace = async (
         location: 'EU',
         defaultDataset: {
           projectId: 'datalakedevproject',
-          datasetId: `workspaces_${(
-            overrideWorkspaceId ?? workspaceId
-          ).replaceAll('-', '_')}`,
+          datasetId: `workspaces_${overrideWorkspaceId ?? workspaceId}`,
         },
       })
       .then(([j]) => j.getQueryResults());
