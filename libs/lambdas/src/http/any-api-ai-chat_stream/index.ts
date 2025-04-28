@@ -302,7 +302,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                     );
 
                   const { steps } = await generateText({
-                    system: dataAnalystAgentPrompt(new Date(), workspaceId),
+                    system: dataAnalystAgentPrompt(new Date()),
                     model: provider(model),
                     tools: processedAnalystTools,
                     maxSteps: 25,
