@@ -556,6 +556,25 @@ export const createIntegrationStore = () =>
           } satisfies Omit<IntegrationTypes.IntegrationBlock, 'children'>,
         });
 
+        const [varNameElement] = node.children;
+        const varName = getNodeString(varNameElement);
+
+        if (varName !== state.name) {
+          controller.apply({
+            type: 'remove_text',
+            path: [...path, 0, 0],
+            text: varName,
+            offset: 0,
+          });
+
+          controller.apply({
+            type: 'insert_text',
+            path: [...path, 0, 0],
+            text: state.name,
+            offset: 0,
+          });
+        }
+
         if (
           !dequal(
             state.formulaEditor.children.map((c) => omit(c, 'id')),
