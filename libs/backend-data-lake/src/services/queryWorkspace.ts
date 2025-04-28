@@ -53,9 +53,7 @@ const getBigQueryDataSetId = (workspaceId: string) =>
   `${getBigQueryProjectId()}.${dataLakeId(workspaceId)}`;
 
 const getWorkspaceTablesQuery = (workspaceId: string) => {
-  return `SELECT table_id FROM ${getBigQueryDataSetId(
-    workspaceId
-  )}.__TABLES__;`;
+  return `SELECT table_id FROM __TABLES__;`;
 };
 
 type PreparedQueryFn = (
@@ -145,7 +143,17 @@ const _queryWorkspace = async (
   // eslint-disable-next-line no-console
   console.warn('preparedQuery', preparedQuery);
   try {
-    const [rows, , metadata] = await client.query(preparedQuery);
+    const [rows, , metadata] = await client
+      .createQueryJob({
+        query: preparedQuery,
+        location: 'EU',
+        defaultDataset: {
+          projectId: 'datalakedevproject',
+          datasetId: `workspaces_${overrideWorkspaceId ?? workspaceId}`,
+        },
+      })
+      .then(([j]) => j.getQueryResults());
+
     if (!rows) {
       throw notFound('No rows found');
     }
@@ -186,12 +194,17 @@ export const queryWorkspace = async (workspaceId: string, body: object) => {
   } catch (e) {
     throw badRequest(`Invalid request body:${(e as Error).message}`);
   }
+
+  // TODO: instead of identityPreparedQuery.
+  // I have to get the available tables from the workspace,
+  // and have them available through a `WITH` statement,
+  // So AI doesn't get confused :))))
   return stripUnwantedColumns(
     await _queryWorkspace(
       workspaceId,
       new Date(parsedBody.time),
       parsedBody.query,
-      prepareQuery
+      identityPreparedQuery
     )
   );
 };
