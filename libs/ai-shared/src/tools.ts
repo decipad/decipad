@@ -140,6 +140,11 @@ export const tools: Record<string, Tool> = {
   //   }),
   // }),
 
+  getTables: tool({
+    description: 'Get the available tables',
+    parameters: z.object({}),
+  }),
+
   getTableSchema: tool({
     description: 'Get the schema of the tables',
     parameters: z.object({

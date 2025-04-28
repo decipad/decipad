@@ -49,12 +49,30 @@ const DEMO_CONNECTIONS: DataLakeDataConnection[] = [
   },
 ];
 
-const prepareQuery = (
+const getBigQueryDataSetId = (workspaceId: string) =>
+  `${getBigQueryProjectId()}.${dataLakeId(workspaceId)}`;
+
+const getWorkspaceTablesQuery = (workspaceId: string) => {
+  return `SELECT table_id FROM ${getBigQueryDataSetId(
+    workspaceId
+  )}.__TABLES__;`;
+};
+
+type PreparedQueryFn = (
   workspaceId: string,
   connections: DataLakeDataConnection[],
   time: Date,
   query: string
-): string => {
+) => string;
+
+const identityPreparedQuery: PreparedQueryFn = (_, __, ___, query) => query;
+
+const prepareQuery: PreparedQueryFn = (
+  workspaceId,
+  connections,
+  time,
+  query
+) => {
   /*
     When you create a datalake query block you define a point in time (not sure if you noticed it).
     The way that we import the raw data (for every provider), is incremental.
@@ -81,11 +99,11 @@ const prepareQuery = (
   ) {
     _connections = DEMO_CONNECTIONS;
   }
-  const bigQueryDataSetId = `${getBigQueryProjectId()}.${dataLakeId(
-    workspaceId
-  )}`;
+
   const preamble = `WITH\n${_connections.map((conn) => {
-    const localTableNamePrefix = `${bigQueryDataSetId}.${conn.realm}_`;
+    const localTableNamePrefix = `${getBigQueryDataSetId(workspaceId)}.${
+      conn.realm
+    }_`;
     const sourceTransform = getSourceTransform(conn.source);
     return sourceTransform.targetTables
       .map((table) => {
@@ -102,7 +120,8 @@ const prepareQuery = (
 const _queryWorkspace = async (
   workspaceId: string,
   time: Date,
-  query: string
+  query: string,
+  prepareQueryFn: PreparedQueryFn
 ) => {
   const overrideWorkspaceId = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID;
   const lake = overrideWorkspaceId
@@ -117,7 +136,7 @@ const _queryWorkspace = async (
     throw notFound('Data lake not found');
   }
   const client = await getDataLakeConnection(workspaceId);
-  const preparedQuery = prepareQuery(
+  const preparedQuery = prepareQueryFn(
     workspaceId,
     lake.connections,
     time,
@@ -171,7 +190,19 @@ export const queryWorkspace = async (workspaceId: string, body: object) => {
     await _queryWorkspace(
       workspaceId,
       new Date(parsedBody.time),
-      parsedBody.query
+      parsedBody.query,
+      prepareQuery
     )
+  );
+};
+
+export const queryWorkspaceTables = async (workspaceId: string) => {
+  const overrideWorkspaceId = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID;
+
+  return _queryWorkspace(
+    workspaceId,
+    new Date(),
+    getWorkspaceTablesQuery(overrideWorkspaceId ?? workspaceId),
+    identityPreparedQuery
   );
 };

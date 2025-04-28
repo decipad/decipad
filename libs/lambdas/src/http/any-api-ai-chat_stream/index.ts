@@ -32,6 +32,7 @@ import {
   tools,
 } from 'libs/ai-shared/src/tools';
 import { enhanceResponseStream } from './enhanceResponseStream';
+import { queryWorkspaceTables } from 'libs/backend-data-lake/src/services/queryWorkspace';
 
 const providers = {
   openai: () =>
@@ -218,6 +219,15 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               // @ts-expect-error TODO: fix this type
               think: async () => 'done',
               planNotebookSteps: async () => 'done',
+              getTables: async () => {
+                try {
+                  return await queryWorkspaceTables(body.notebookId);
+                } catch (error) {
+                  console.error('Error in getTables:', error);
+
+                  return `Error. Fix the query and call the tool again. \n\n${error}\n\n---\n\n`;
+                }
+              },
               // @ts-expect-error TODO: fix this type
               getTableSchema: async ({ tableNames }) => {
                 try {
