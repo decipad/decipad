@@ -471,6 +471,10 @@ export const createIntegrationStore = () =>
         integration: undefined,
       });
 
+      if (isDatasetBlock(dataset)) {
+        // runner.name = getNodeString(dataset.children[0])
+      }
+
       set({
         type: 'set',
         integration: integrationType,
