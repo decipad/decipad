@@ -650,12 +650,14 @@ const SuspendDataMode: FCWithChildren = ({ children }) => {
         <div className="flex-1 min-h-[40vh] overflow-x-auto" id="data-mode">
           {main}
         </div>
-        <section
-          className="flex flex-col flex-1 min-h-[calc(50%_-_8px)] overflow-y-scroll"
-          id="data-mode-sidebar"
-        >
-          {sidebar}
-        </section>
+        {sidebar && (
+          <section
+            className="flex flex-col flex-1 min-h-[calc(50%_-_8px)] overflow-y-scroll"
+            id="data-mode-sidebar"
+          >
+            {sidebar}
+          </section>
+        )}
       </div>
     </div>
   );
