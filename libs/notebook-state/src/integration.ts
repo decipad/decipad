@@ -471,6 +471,10 @@ export const createIntegrationStore = () =>
         integration: undefined,
       });
 
+      if (isDatasetBlock(dataset)) {
+        // runner.name = getNodeString(dataset.children[0])
+      }
+
       set({
         type: 'set',
         integration: integrationType,
@@ -555,6 +559,25 @@ export const createIntegrationStore = () =>
             timeOfLastRun: null,
           } satisfies Omit<IntegrationTypes.IntegrationBlock, 'children'>,
         });
+
+        const [varNameElement] = node.children;
+        const varName = getNodeString(varNameElement);
+
+        if (varName !== state.name) {
+          controller.apply({
+            type: 'remove_text',
+            path: [...path, 0, 0],
+            text: varName,
+            offset: 0,
+          });
+
+          controller.apply({
+            type: 'insert_text',
+            path: [...path, 0, 0],
+            text: state.name,
+            offset: 0,
+          });
+        }
 
         if (
           !dequal(
