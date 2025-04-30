@@ -1,32 +1,7 @@
 import { Tool, tool } from 'ai';
 import { z } from 'zod';
 
-const AVAILABLE_TABLES = [
-  'accounting_bank_transactions',
-  'accounting_bank_transfers',
-  'accounting_contacts',
-  'accounting_invoices',
-  'accounting_payments',
-  'accounting_users',
-  'crm_campaigns',
-  'crm_companies',
-  'crm_contacts',
-  'crm_deals',
-  'crm_users',
-  'timetracking_clients',
-  'timetracking_estimates',
-  'timetracking_expense_categories',
-  'timetracking_expenses',
-  'timetracking_invoice_line_items',
-  'timetracking_invoices',
-  'timetracking_projects',
-  'timetracking_tasks',
-  'timetracking_time_entries',
-  'timetracking_user_project_assignments',
-  'timetracking_users',
-] as const;
-
-export const systemPrompt = (date: Date, dataset: string) => `
+export const systemPrompt = (date: Date) => `
 ## About you
 You are Deci, an AI assistant expert in data analysis and data storytelling
 Your goal is to help the users to create compelling stories with numbers by getting relevant data from the data lake and appending it to the notebook as text, charts and metrics
@@ -71,8 +46,7 @@ FYI today is ${date.toLocaleDateString('en-US', {
 })}.
 
 ## Available Tables
-You have access to the following tables within the \`${dataset}\` dataset:
-${AVAILABLE_TABLES.map((t) => `- ${t}`).join('\n')}
+In order to access the available tables, you should call \`getAvailableTables\`.
 
 ## SQL best practices
 - Always write valid BigQuery SQL (except the WITH clause, see below).
@@ -84,7 +58,7 @@ ${AVAILABLE_TABLES.map((t) => `- ${t}`).join('\n')}
 - Don't need to return IDs, aim to return readable data like Name, Full Name, Description, etc.
 - The query you generate is being append to a query that starts with "WITH ...". So if you to use WITH you should start with a comma ", " and then query without the WITH.
   - Example:
-      "WITH timetracking_time_entries AS (SELECT * FROM \`${dataset}.timetracking_time_entries\`) [YOUR QUERY WILL GO HERE]"
+      "WITH timetracking_time_entries AS (SELECT * FROM dataset.timetracking_time_entries\`) [YOUR QUERY WILL GO HERE]"
   - Instead of:
       "WITH something AS (SELECT * FROM \`something\`)"
   - Do:
@@ -139,6 +113,11 @@ export const tools: Record<string, Tool> = {
   //     varName: z.string().describe('The name of the variable using Pascal_Snake_Case'),
   //   }),
   // }),
+
+  getTables: tool({
+    description: 'Get the available tables',
+    parameters: z.object({}),
+  }),
 
   getTableSchema: tool({
     description: 'Get the schema of the tables',

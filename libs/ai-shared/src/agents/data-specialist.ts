@@ -1,34 +1,8 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 
-// List of available tables (could also be passed dynamically)
-export const AVAILABLE_TABLES = [
-  'accounting_bank_transactions',
-  'accounting_bank_transfers',
-  'accounting_contacts',
-  'accounting_invoices',
-  'accounting_payments',
-  'accounting_users',
-  'crm_campaigns',
-  'crm_companies',
-  'crm_contacts',
-  'crm_deals',
-  'crm_users',
-  'timetracking_clients',
-  'timetracking_estimates',
-  'timetracking_expense_categories',
-  'timetracking_expenses',
-  'timetracking_invoice_line_items',
-  'timetracking_invoices',
-  'timetracking_projects',
-  'timetracking_tasks',
-  'timetracking_time_entries',
-  'timetracking_user_project_assignments',
-  'timetracking_users',
-] as const;
-
 // Prompt function expects the dataset name
-export const dataSpecialistPrompt = (date: Date, dataset: string) => `
+export const dataSpecialistPrompt = (date: Date) => `
 ## About You
 You are the Data Specialist at Decipad, an expert in querying the data lake using BigQuery SQL.
 Your sole focus is to retrieve accurate data based on specific instructions received from the Orchestrator and verified schema information. You interact *only* with the data layer, not the notebook content or the end-user directly.
@@ -47,8 +21,7 @@ FYI today is ${date.toLocaleDateString('en-US', {
 5.  **Result Reporting:** Call \`reportResult\` with the data variable name and success status, or after a few attempts, a clear error message, back to the Orchestrator.
 
 ## Available Tables
-You have access to the following tables within the \`${dataset}\` dataset:
-${AVAILABLE_TABLES.map((t) => `- ${t}`).join('\n')}
+In order to access the available tables, you should call \`getAvailableTables\`.
 
 ## SQL Best Practices (Strictly Enforce)
 - Write valid BigQuery SQL.
@@ -78,7 +51,7 @@ export const dataSpecialistTools = {
       'Get the schema (column names and data types) for one or more tables',
     parameters: z.object({
       tableNames: z
-        .array(z.enum(AVAILABLE_TABLES))
+        .array(z.string())
         .describe('The names of the tables to get the schema for'),
     }),
     // Assuming this tool returns schema information that the agent can use in subsequent steps
