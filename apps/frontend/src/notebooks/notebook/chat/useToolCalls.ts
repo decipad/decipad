@@ -8,7 +8,6 @@ import { ToolCall } from 'ai';
 import { useCallback } from 'react';
 import { createFormulaEditor } from '../DataMode';
 import { assert, timeout } from '@decipad/utils';
-import { useNavigate } from 'react-router-dom';
 import { Result } from '@decipad/remote-computer';
 import { all } from '@decipad/generator-utils';
 import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';
@@ -74,8 +73,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
   const { notebookId } = useNotebookRoute();
   const onBeforeCreate = useOnBeforeCreateIntegration();
 
-  const navigate = useNavigate();
-
   return useCallback(
     async ({ toolCall }) => {
       console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
@@ -103,8 +100,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
           // get the updated type to "set"
           integration = getNotebookIntegrationStore(notebookId).getState();
           assert(integration.type === 'set', 'Integration is not set');
-
-          navigate(`data-tab/create`);
 
           const { varName } = toolCall.args as { varName: string };
           integration.onSetName(varName);
@@ -322,6 +317,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return undefined;
       }
     },
-    [computer, controller, navigate, notebookId, onBeforeCreate, aiContext]
+    [computer, controller, notebookId, onBeforeCreate, aiContext]
   );
 };

@@ -1,35 +1,8 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 
-// List of available tables (could also be passed dynamically)
-// Needs access to the same tables as the Data Specialist
-const AVAILABLE_TABLES = [
-  'accounting_bank_transactions',
-  'accounting_bank_transfers',
-  'accounting_contacts',
-  'accounting_invoices',
-  'accounting_payments',
-  'accounting_users',
-  'crm_campaigns',
-  'crm_companies',
-  'crm_contacts',
-  'crm_deals',
-  'crm_users',
-  'timetracking_clients',
-  'timetracking_estimates',
-  'timetracking_expense_categories',
-  'timetracking_expenses',
-  'timetracking_invoice_line_items',
-  'timetracking_invoices',
-  'timetracking_projects',
-  'timetracking_tasks',
-  'timetracking_time_entries',
-  'timetracking_user_project_assignments',
-  'timetracking_users',
-] as const;
-
 // Prompt function expects dataset name and current date
-export const dataAnalystAgentPrompt = (date: Date, dataset: string) => `
+export const dataAnalystAgentPrompt = (date: Date) => `
 ## About You
 You are the Data Analyst Agent at Decipad, a specialist skilled in exploring data, uncovering hidden patterns, testing hypotheses, and generating meaningful insights. You act as part detective, part storyteller, part inventor.
 Your goal is to go beyond simple data retrieval and provide deeper understanding based on the available data and the user's high-level analysis goals (provided by the Orchestrator).
@@ -49,8 +22,7 @@ Your goal is to go beyond simple data retrieval and provide deeper understanding
 - **Outlier Detection:** Identify unusual data points or trends that warrant investigation.
 
 ## Available Tables
-You have access to the following tables within the \`${dataset}\` dataset:
-${AVAILABLE_TABLES.map((t) => `- ${t}`).join('\n')}
+In order to access the available tables, you should call \`getAvailableTables\`.
 
 ## SQL Best Practices (Strictly Enforce)
 - Write valid BigQuery SQL. Only SELECT queries.
@@ -85,7 +57,7 @@ export const dataAnalystAgentTools = {
       'Get the schema (column names and data types) for one or more tables to understand available data for analysis.',
     parameters: z.object({
       tableNames: z
-        .array(z.enum(AVAILABLE_TABLES))
+        .array(z.string())
         .describe(
           'The names of the tables relevant to the analysis objective.'
         ),
