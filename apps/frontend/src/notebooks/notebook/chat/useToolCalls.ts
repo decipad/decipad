@@ -74,8 +74,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
   const { notebookId } = useNotebookRoute();
   const onBeforeCreate = useOnBeforeCreateIntegration();
 
-  const navigate = useNavigate();
-
   return useCallback(
     async ({ toolCall }) => {
       console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
@@ -103,8 +101,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
           // get the updated type to "set"
           integration = getNotebookIntegrationStore(notebookId).getState();
           assert(integration.type === 'set', 'Integration is not set');
-
-          navigate(`data-tab/create`);
 
           const { varName } = toolCall.args as { varName: string };
           integration.onSetName(varName);
@@ -322,6 +318,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return undefined;
       }
     },
-    [computer, controller, navigate, notebookId, onBeforeCreate, aiContext]
+    [computer, controller, notebookId, onBeforeCreate, aiContext]
   );
 };
