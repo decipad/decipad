@@ -352,7 +352,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             }
           );
 
-          const system = systemPrompt(new Date(), workspaceId);
+          const system = systemPrompt(new Date());
 
           const result = streamText({
             model: provider(model),
