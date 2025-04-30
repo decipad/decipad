@@ -49,8 +49,8 @@ const DEMO_CONNECTIONS: DataLakeDataConnection[] = [
 const getBigQueryDataSetId = (workspaceId: string) =>
   `${getBigQueryProjectId()}.${dataLakeId(workspaceId)}`;
 
-const getWorkspaceTablesQuery = (workspaceId: string) => {
-  return `SELECT table_id FROM __TABLES__;`;
+const getWorkspaceTablesQuery = () => {
+  return `SELECT table_id, row_count FROM __TABLES__;`;
 };
 
 type PreparedQueryFn = (
