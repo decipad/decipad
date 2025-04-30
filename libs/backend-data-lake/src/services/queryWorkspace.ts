@@ -2,11 +2,8 @@ import { badData, badRequest, notFound } from '@hapi/boom';
 import { getDataLakeConnection } from '../utils/getDataLakeConnection';
 import { prepareForJSON, rowsToColumns } from '@decipad/backend-external-db';
 import { getDataLake, getEnrichedDataLake } from './getDataLake';
-import { getSourceTransform } from '../transforms/sources/getSourceTransform';
 import { once } from '@decipad/utils';
 import { z } from 'zod';
-import { getBigQueryProjectId } from '../utils/getBigQueryProjectId';
-import { dataLakeId } from '../utils/dataLakeId';
 import { DataLakeDataConnection } from '@decipad/backendtypes';
 import { fakeFullDatalakeRecord } from '../routes/fakeFullDatalakeRecord';
 
@@ -18,39 +15,6 @@ const createQueryRequestBodyParser = once(() =>
 );
 
 const MAX_COL_SIZE = 10000;
-
-const SUPERHACKY_WORKSPACE_IDS_THAT_WE_WANT_TO_BYPASS_CONNECTION_CHECK = [
-  'V7zCrGsY3QbIyzW8n3fbk', // demo agency
-  'AMOt-XBI4i-BVOzf8S7Gh', // local
-  'ZjjAEjDsfGlX6FtNSt5W2', // demo law
-];
-
-const DEMO_CONNECTIONS: DataLakeDataConnection[] = [
-  {
-    realm: 'timetracking',
-    source: 'harvest',
-    connectionId: 'harvest',
-    state: 'ready',
-    syncState: 'synced',
-  },
-  {
-    realm: 'accounting',
-    source: 'xero',
-    connectionId: 'xero',
-    state: 'ready',
-    syncState: 'synced',
-  },
-  {
-    realm: 'crm',
-    source: 'hubspot',
-    connectionId: 'hubspot',
-    state: 'ready',
-    syncState: 'synced',
-  },
-];
-
-const getBigQueryDataSetId = (workspaceId: string) =>
-  `${getBigQueryProjectId()}.${dataLakeId(workspaceId)}`;
 
 const getWorkspaceTablesQuery = () => {
   return `SELECT table_id, row_count FROM __TABLES__;`;
