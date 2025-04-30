@@ -444,6 +444,7 @@ ${query}`
     <div className="flex flex-col gap-4 flex-1">
       <Input
         type="text"
+        value={integration.name}
         placeholder="Dataset Name"
         value={integration.name}
         onChange={(event) => integration.onSetName(event.target.value)}
