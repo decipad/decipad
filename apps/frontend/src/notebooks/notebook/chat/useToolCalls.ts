@@ -8,7 +8,6 @@ import { ToolCall } from 'ai';
 import { useCallback } from 'react';
 import { createFormulaEditor } from '../DataMode';
 import { assert, timeout } from '@decipad/utils';
-import { useNavigate } from 'react-router-dom';
 import { Result } from '@decipad/remote-computer';
 import { all } from '@decipad/generator-utils';
 import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';

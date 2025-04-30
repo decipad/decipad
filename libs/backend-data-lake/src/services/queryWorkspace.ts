@@ -11,43 +11,10 @@ const createQueryRequestBodyParser = once(() =>
   z.object({
     time: z.number(),
     query: z.string(),
-  }),
+  })
 );
 
 const MAX_COL_SIZE = 10000;
-
-const SUPERHACKY_WORKSPACE_IDS_THAT_WE_WANT_TO_BYPASS_CONNECTION_CHECK = [
-  'V7zCrGsY3QbIyzW8n3fbk', // demo agency
-  'AMOt-XBI4i-BVOzf8S7Gh', // local
-  'ZjjAEjDsfGlX6FtNSt5W2', // demo law
-];
-
-const DEMO_CONNECTIONS: DataLakeDataConnection[] = [
-  {
-    realm: 'timetracking',
-    source: 'harvest',
-    connectionId: 'harvest',
-    state: 'ready',
-    syncState: 'synced',
-  },
-  {
-    realm: 'accounting',
-    source: 'xero',
-    connectionId: 'xero',
-    state: 'ready',
-    syncState: 'synced',
-  },
-  {
-    realm: 'crm',
-    source: 'hubspot',
-    connectionId: 'hubspot',
-    state: 'ready',
-    syncState: 'synced',
-  },
-];
-
-const getBigQueryDataSetId = (workspaceId: string) =>
-  `${getBigQueryProjectId()}.${dataLakeId(workspaceId)}`;
 
 const getWorkspaceTablesQuery = () => {
   return `SELECT table_id, row_count FROM __TABLES__;`;
@@ -57,7 +24,7 @@ type PreparedQueryFn = (
   workspaceId: string,
   connections: DataLakeDataConnection[],
   time: Date,
-  query: string,
+  query: string
 ) => string;
 
 const identityPreparedQuery: PreparedQueryFn = (_, __, ___, query) => query;
@@ -66,13 +33,13 @@ const _queryWorkspace = async (
   workspaceId: string,
   time: Date,
   query: string,
-  prepareQueryFn: PreparedQueryFn,
+  prepareQueryFn: PreparedQueryFn
 ) => {
   const overrideWorkspaceId = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID;
   const lake = overrideWorkspaceId
     ? await getEnrichedDataLake(
         overrideWorkspaceId,
-        fakeFullDatalakeRecord(overrideWorkspaceId),
+        fakeFullDatalakeRecord(overrideWorkspaceId)
       )
     : await getDataLake(workspaceId, {
         enrichConnections: false,
@@ -85,7 +52,7 @@ const _queryWorkspace = async (
     workspaceId,
     lake.connections,
     time,
-    query,
+    query
   );
   // eslint-disable-next-line no-console
   console.warn('preparedQuery', preparedQuery);
@@ -96,7 +63,9 @@ const _queryWorkspace = async (
         location: 'EU',
         defaultDataset: {
           projectId: 'datalakedevproject',
-          datasetId: `workspaces_${(overrideWorkspaceId ?? workspaceId).replaceAll('-', '_')}`,
+          datasetId: `workspaces_${(
+            overrideWorkspaceId ?? workspaceId
+          ).replaceAll('-', '_')}`,
         },
       })
       .then(([j]) => j.getQueryResults());
@@ -106,7 +75,7 @@ const _queryWorkspace = async (
     }
     if (rows.length > MAX_COL_SIZE) {
       throw badData(
-        `Result has too much data. Please use a WHERE or a LIMIT clause to filter the result.`,
+        `Result has too much data. Please use a WHERE or a LIMIT clause to filter the result.`
       );
     }
     const fields: Array<{ name?: string; type?: string }> =
@@ -114,8 +83,8 @@ const _queryWorkspace = async (
     return prepareForJSON(
       rowsToColumns({ rows, fields }),
       Object.fromEntries(
-        fields.map((field) => [field.name ?? '', field.type ?? '']),
-      ),
+        fields.map((field) => [field.name ?? '', field.type ?? ''])
+      )
     );
   } catch (e) {
     // eslint-disable-next-line no-console
@@ -130,7 +99,7 @@ const unwantedColumns = new Set(['_valid_from', '_valid_to']);
 
 const stripUnwantedColumns = (data: Record<string, Array<unknown>>) => {
   return Object.fromEntries(
-    Object.entries(data).filter(([key]) => !unwantedColumns.has(key)),
+    Object.entries(data).filter(([key]) => !unwantedColumns.has(key))
   );
 };
 
@@ -151,8 +120,8 @@ export const queryWorkspace = async (workspaceId: string, body: object) => {
       workspaceId,
       new Date(parsedBody.time),
       parsedBody.query,
-      identityPreparedQuery,
-    ),
+      identityPreparedQuery
+    )
   );
 };
 
