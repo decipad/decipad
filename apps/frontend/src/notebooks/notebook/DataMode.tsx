@@ -446,7 +446,6 @@ ${query}`
         type="text"
         value={integration.name}
         placeholder="Dataset Name"
-        value={integration.name}
         onChange={(event) => integration.onSetName(event.target.value)}
         data-testid="dataset-name"
       />
