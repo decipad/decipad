@@ -52,8 +52,8 @@ const DEMO_CONNECTIONS: DataLakeDataConnection[] = [
 const getBigQueryDataSetId = (workspaceId: string) =>
   `${getBigQueryProjectId()}.${dataLakeId(workspaceId)}`;
 
-const getWorkspaceTablesQuery = (workspaceId: string) => {
-  return `SELECT table_id FROM __TABLES__;`;
+const getWorkspaceTablesQuery = () => {
+  return `SELECT table_id, row_count FROM __TABLES__;`;
 };
 
 type PreparedQueryFn = (
@@ -210,12 +210,10 @@ export const queryWorkspace = async (workspaceId: string, body: object) => {
 };
 
 export const queryWorkspaceTables = async (workspaceId: string) => {
-  const overrideWorkspaceId = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID;
-
   return _queryWorkspace(
     workspaceId,
     new Date(),
-    getWorkspaceTablesQuery(overrideWorkspaceId ?? workspaceId),
+    getWorkspaceTablesQuery(),
     identityPreparedQuery,
   );
 };
