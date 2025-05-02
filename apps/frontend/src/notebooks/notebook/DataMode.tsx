@@ -20,7 +20,7 @@ import {
   CodeVariableDefinition,
   ConditionalResult,
   EditorBlock,
-  EmptyDataSet,
+  EmptyDataSetList,
   Button as OldButton,
 } from '@decipad/ui';
 import {
@@ -79,6 +79,7 @@ import { Input } from 'libs/ui/src/ui/input';
 import { Badge } from 'libs/ui/src/ui/badge';
 import DataSetActions from './DataSetActions';
 import { useToast } from '@decipad/toast';
+import { cn } from 'libs/lib/utils';
 
 type FormulaEditorProps = {
   isEditing?: boolean;
@@ -591,7 +592,12 @@ const DataModeListHeader: FC<{ numberOfIntegrations: number }> = ({
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div
+      className={cn(
+        'flex flex-col gap-2',
+        numberOfIntegrations === 0 && 'h-full'
+      )}
+    >
       <div className="flex flex-row justify-between items-center">
         <div className="flex gap-2 items-center">
           <h2 className="font-medium">Datasets</h2>
@@ -619,7 +625,7 @@ const DataModeListHeader: FC<{ numberOfIntegrations: number }> = ({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {numberOfIntegrations === 0 && <EmptyDataSet />}
+      {numberOfIntegrations === 0 && <EmptyDataSetList />}
     </div>
   );
 };
@@ -644,12 +650,14 @@ const SuspendDataMode: FCWithChildren = ({ children }) => {
         <div className="flex-1 min-h-[40vh] overflow-x-auto" id="data-mode">
           {main}
         </div>
-        <section
-          className="flex flex-col flex-1 min-h-[calc(50%_-_8px)] overflow-y-scroll"
-          id="data-mode-sidebar"
-        >
-          {sidebar}
-        </section>
+        {sidebar && (
+          <section
+            className="flex flex-col flex-1 min-h-[calc(50%_-_8px)] overflow-y-scroll"
+            id="data-mode-sidebar"
+          >
+            {sidebar}
+          </section>
+        )}
       </div>
     </div>
   );
