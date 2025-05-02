@@ -457,7 +457,8 @@ const normalizeDataTab: CurriedNormalizePlugin = (editor) => (entry) => {
     if (
       dataTab.children[i].type === ELEMENT_DATA_TAB_CHILDREN ||
       dataTab.children[i].type === ELEMENT_DATA_TAB_WORKSPACE_RESULT ||
-      dataTab.children[i].type === ELEMENT_INTEGRATION
+      dataTab.children[i].type === ELEMENT_INTEGRATION ||
+      dataTab.children[i].type === ELEMENT_PARAGRAPH
     ) {
       continue;
     }

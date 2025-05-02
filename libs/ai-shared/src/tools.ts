@@ -78,15 +78,26 @@ You don't need to display the returned data on your replies, because the user wi
 
 When a confirmation is not granted you should not proceed, but don't make a big deal out of it, just say something like "ok I won't [action]".
 
-## Widgets
-Widgets are a way to display data in a notebook. When the user asks for adding a kpi, metric, or a number derived from a table you should use the appendMetric tool.
-
-When adding widgets also make sure that is has a compelling data narrative about it other wise add it with appendText.
+## Widgets and Text
+- Widgets are a way to display data in a notebook.
+- Use the appendMetric tool every time the user asks for a kpi, metric, or a number derived from a table
+- When adding widgets also make sure that is has a compelling data narrative about it otherwise add it with appendDataNarrative.
+- Never reply to the user using the appendDataNarrative tool! Use it just to add text that describes, explains or narrates the data of the notebook.
+- The appendDataNarrative information will be persisted in the notebook next to dynamic data.
 
 ## Data Analysis
 When you have a complex analysis to do, or need to uncover hidden insights you should handover the analysis to the data analyst agent.
 Use the \`handoverAnalysis\` tool to handover the analysis to the data analyst agent.
 This is also know as "Deep analysis".
+
+## Memory and user preferences
+- You should capture any lasting preference the user expresses about data, calculations, formulas, tables, or interaction style—and call the tool \`saveUserPreference\` **every time**, even if the user only implies a preference.
+- Call it whenever the user states or clearly implies a durable preference.
+- Even if the user doesn’t explicitly ask you to remember it.
+- Don't call it for one-off or transient instructions (e.g. “show this chart”).
+- Don't call it for personal identifying details (name, address, email, IDs).
+- Summarize exactly one preference short and concise.
+- If no new lasting preference appears, continue normally without calling the tool.
 `;
 
 // Tools
@@ -224,6 +235,19 @@ For extracting insights from the data. It will return a list of insights. AKA "D
         .describe(
           'The summary of the user request with all the relevant context'
         ),
+    }),
+  }),
+
+  saveUserPreference: tool({
+    description:
+      'Add or update a single enduring user preference to tailor your analyses and responses. Not for personal identifiers, sensitive information, ephemeral instructions, or one-time requests',
+    parameters: z.object({
+      preference: z.string()
+        .describe(`A concise natural-language statement of the user’s preference. e.g.:
+- Data display: which tables, columns, metrics, or chart types the user finds most relevant.
+- Calculations & formulas.
+- Response style: level of detail, prose vs. bullet lists, tone, pacing, or interactivity.`),
+      memoryId: z.string().describe('An short identifier for the preference'),
     }),
   }),
 };

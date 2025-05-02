@@ -23,6 +23,8 @@ import {
   MetricElement,
   MyElement,
   PlotElement,
+  DATA_TAB_INDEX,
+  ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { getNodeString } from '@udecode/plate-common';
@@ -58,7 +60,8 @@ export type UseToolCallsReturn = (args: {
             | 'number:average'
             | 'number:count-unique';
         }
-      >;
+      >
+    | ToolCall<'saveUserPreference', { preference: string; memoryId?: string }>;
 }) => Promise<unknown | undefined>;
 
 const glowingColor = {
@@ -312,6 +315,42 @@ export const useToolCalls = (): UseToolCallsReturn => {
           });
 
           return 'Metric appended';
+        }
+        case 'saveUserPreference': {
+          if (!controller) {
+            return 'Could not access notebook controller';
+          }
+
+          const { preference, memoryId = nanoid() } = toolCall.args;
+
+          // Create a paragraph element to store the memory
+          const memoryParagraph = {
+            id: memoryId,
+            type: ELEMENT_PARAGRAPH,
+            children: [
+              {
+                text: `- Memory [${new Date().toLocaleString()}]: ${preference}`,
+              },
+            ],
+          };
+
+          controller.apply({
+            type: 'insert_node',
+            path: [
+              DATA_TAB_INDEX,
+              controller.children[DATA_TAB_INDEX].children.length,
+            ],
+            node: memoryParagraph,
+          });
+
+          const glow = new Glowing(main!, glowingColor);
+          glow.show();
+          setTimeout(() => glow.remove(), 1500);
+
+          return `Memory "${preference.substring(
+            0,
+            200
+          )}..." stored successfully`;
         }
         default:
           return undefined;

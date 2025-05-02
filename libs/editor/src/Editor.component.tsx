@@ -223,6 +223,7 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
                 key={key}
                 editor={editor}
                 onChange={onChange}
+                onValueChange={onChange}
                 readOnly={
                   // Only respect write locks here and not the readOnly prop.
                   // Even if !readOnly, we never lock the entire editor but always keep some elements editable.

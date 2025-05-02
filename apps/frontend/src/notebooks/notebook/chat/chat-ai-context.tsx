@@ -45,7 +45,7 @@ export const ChatAIContext: FC<ChatAIContextProps> = ({
                 <TooltipContent className="mx-2">
                   <ScrollArea className="w-sm h-[300px] text-muted-foreground">
                     <MarkdownContent
-                      className="w-sm"
+                      className="w-sm flex flex-col justify-stretch gap-2"
                       css={tooltipMarkdownStyles}
                       id={key}
                       content={value}
