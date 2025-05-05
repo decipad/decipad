@@ -33,7 +33,7 @@ export type UseToolCallsReturn = (args: {
     | ToolCall<'getTableSchema', { query: string; varName: string }>
     | ToolCall<'getData', { varName: string; query: string }>
     | ToolCall<'saveData', { varName: string }>
-    | ToolCall<'appendText', { markdownText: string }>
+    | ToolCall<'appendDataNarrative', { markdownText: string }>
     | ToolCall<
         'appendChart',
         {
@@ -178,7 +178,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           return `Data saved to \`${varName}\`!`;
         }
-        case 'appendText': {
+        case 'appendDataNarrative': {
           // TODO: might not always be this editor.
           const editor = controller?.getTabEditorAt(0)!;
 

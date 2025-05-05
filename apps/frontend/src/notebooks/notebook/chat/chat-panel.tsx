@@ -434,7 +434,7 @@ function AutoToolCalls({
           loadingMessage="Adding metric..."
         />
       );
-    case 'appendText':
+    case 'appendDataNarrative':
       return (
         <ToolCallStatus
           addToolResult={addToolResult}

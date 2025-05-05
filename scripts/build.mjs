@@ -164,7 +164,10 @@ async function esBuildOptions(env) {
         name: 'perf',
         setup(build) {
           build.onStart(() => {
-            console.log('build started');
+            console.log(
+              '\nBuild started at',
+              new Date().toISOString().replace('T', ' ').replace('Z', '')
+            );
             console.time('Esbuild Time:');
           });
           build.onEnd((result) => {
