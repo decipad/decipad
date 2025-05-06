@@ -167,6 +167,13 @@ export const handler = streamifyResponse(async (event, responseStream) => {
           content: body.data.context,
           id: 'context-system-message',
         },
+        {
+          role: 'system',
+          content: `User selections: ${JSON.stringify(
+            body.data.userSelections
+          )}`,
+          id: 'user-selection-system-message',
+        },
         ...messages.slice(-1),
       ];
 

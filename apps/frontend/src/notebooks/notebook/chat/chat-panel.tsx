@@ -30,7 +30,7 @@ import {
   Text,
   Atom,
 } from 'lucide-react';
-import { Loading, VoidBlock, cn } from '@decipad/ui';
+import { Loading, VoidBlock, cn, useMarkdownForm } from '@decipad/ui';
 import { ToolCallConfirmation } from './chat-ai-tools';
 import { ToolCallStatus } from './tool-call-status';
 import { Number as NumberIcon } from 'libs/ui/src/icons';
@@ -49,6 +49,8 @@ export function ChatPanel({
 }: ComponentPropsWithoutRef<'div'>) {
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
+  const { values: messageValues, reset: resetMessageValues } =
+    useMarkdownForm();
 
   const [stringifyContext, aiContext] = useNotebookWithIdState(
     (s) => [s.stringifyContext, s.aiContext] as const
@@ -113,21 +115,29 @@ export function ChatPanel({
     )
   );
 
+  console.log('messageValues:', messageValues);
   const handleSubmitMessage = () => {
     if (status === 'streaming') {
       return;
     }
 
     append(
-      { content: input, role: 'user' },
+      {
+        content: input,
+        role: 'user',
+        annotations: { userSelections: messageValues },
+      },
       {
         data: {
           context: stringifyContext(),
           mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
+          userSelections: messageValues,
         },
       }
     );
 
+    // Reset form state after submitting
+    resetMessageValues();
     setInput('');
   };
 
@@ -136,6 +146,7 @@ export function ChatPanel({
   };
 
   const isLoading = pendingToolCallConfirmation || status !== 'ready';
+  // console.log(messages);
 
   return (
     <div
