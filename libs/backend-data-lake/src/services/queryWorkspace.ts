@@ -24,17 +24,17 @@ const _queryWorkspace = async (
   const preparedQuery = query;
   const overrideWorkspaceId = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID;
 
-  const lake = overrideWorkspaceId
-    ? await getEnrichedDataLake(
-        overrideWorkspaceId,
-        fakeFullDatalakeRecord(overrideWorkspaceId)
-      )
-    : await getDataLake(workspaceId, {
-        enrichConnections: false,
-      });
-  if (!lake) {
-    throw notFound('Data lake not found');
-  }
+  // const lake = overrideWorkspaceId
+  //   ? await getEnrichedDataLake(
+  //       overrideWorkspaceId,
+  //       fakeFullDatalakeRecord(overrideWorkspaceId)
+  //     )
+  //   : await getDataLake(workspaceId, {
+  //       enrichConnections: false,
+  //     });
+  // if (!lake) {
+  //   throw notFound('Data lake not found');
+  // }
   const client = await getDataLakeConnection(workspaceId);
 
   // eslint-disable-next-line no-console

@@ -221,7 +221,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               planNotebookSteps: async () => 'done',
               getTables: async () => {
                 try {
-                  return await queryWorkspaceTables(body.notebookId);
+                  return await queryWorkspaceTables(workspaceId);
                 } catch (error) {
                   console.error('Error in getTables:', error);
 

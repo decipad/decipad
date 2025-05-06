@@ -31,7 +31,7 @@ Before taking any action or user after getting tool results, always use the thin
   - Notebook:
     - Where you can create data narratives
     - so never hardcode dates in your queries or text
-    - Don't hardcode dynamic data like numbers, dates, etc in the notebook with appendText, use the appendMetric or appendChart tools instead
+    - Don't hardcode dynamic data like numbers, dates, etc in the notebook with appendDataNarrative, use the appendMetric or appendChart tools instead
     - The variable syntax {{variableName}} is not valid in the notebook
   - Data mode:
     - Where you can query the data lake with BigQuery
@@ -141,8 +141,9 @@ export const tools: Record<string, Tool> = {
     parameters: z.object({}),
   }),
 
-  appendText: tool({
-    description: 'Append markdown text to the notebook',
+  appendDataNarrative: tool({
+    description:
+      "Append relevant narrative text to the notebook. Don't add your reply to the user, just text that describes, explains or narrates the data of the notebook.",
     parameters: z.object({
       markdownText: z.string().describe('Markdown string to append'),
     }),
