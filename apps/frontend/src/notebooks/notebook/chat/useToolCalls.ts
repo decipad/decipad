@@ -6,7 +6,7 @@ import {
 import { useNotebookRoute } from '@decipad/routing';
 import { ToolCall } from 'ai';
 import { useCallback } from 'react';
-import { createFormulaEditor } from '../DataMode';
+import { createFormulaEditor, useControllerIntegrations } from '../DataMode';
 import { assert, timeout } from '@decipad/utils';
 import { Result } from '@decipad/remote-computer';
 import { all } from '@decipad/generator-utils';
@@ -35,6 +35,7 @@ export type UseToolCallsReturn = (args: {
         'getData',
         { varName: string; query: string; description: string }
       >
+    | ToolCall<'getExistingDatasets', {}>
     | ToolCall<'saveData', { varName: string }>
     | ToolCall<'appendText', { markdownText: string }>
     | ToolCall<
@@ -75,6 +76,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
   );
   const { notebookId } = useNotebookRoute();
   const onBeforeCreate = useOnBeforeCreateIntegration();
+  const integrations = useControllerIntegrations();
 
   return useCallback(
     async ({ toolCall }) => {
@@ -165,6 +167,29 @@ export const useToolCalls = (): UseToolCallsReturn => {
             glow.hide();
             return result;
           }
+        }
+
+        case 'getExistingDatasets': {
+          console.info('integrations', integrations);
+
+          const stringResult = `
+            Here are the existing datasets:
+            ${integrations
+              .map((i) => {
+                return `
+                ## ${i.children[0].children[0].text}
+                Description: ${i.description}
+                ${
+                  i.integrationType.type === 'datalake'
+                    ? `Query: ${i.integrationType.query}`
+                    : ''
+                }
+              `;
+              })
+              .join('\n')}
+          `;
+
+          return stringResult;
         }
 
         case 'saveData': {

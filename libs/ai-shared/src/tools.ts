@@ -132,6 +132,12 @@ export const tools: Record<string, Tool> = {
         .describe('The name of the tables to get the schema for'),
     }),
   }),
+
+  getExistingDatasets: tool({
+    description: 'Get the existing datasets',
+    parameters: z.object({}),
+  }),
+
   appendText: tool({
     description: 'Append markdown text to the notebook',
     parameters: z.object({

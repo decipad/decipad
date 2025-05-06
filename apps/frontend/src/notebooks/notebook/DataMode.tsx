@@ -215,7 +215,7 @@ const Integration: FC<
   );
 };
 
-const useControllerIntegrations =
+export const useControllerIntegrations =
   (): Array<IntegrationTypes.IntegrationBlock> => {
     const controller = useNotebookWithIdState((s) => s.controller);
 
