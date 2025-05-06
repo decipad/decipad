@@ -39,21 +39,21 @@ const providers = {
     createOpenAI({
       apiKey: getDefined(
         process.env.OPENAI_API_KEY,
-        'OPENAI_API_KEY is not defined'
+        'OPENAI_API_KEY is not defined',
       ),
     }),
   deepinfra: () =>
     createDeepInfra({
       apiKey: getDefined(
         process.env.DEEPINFRA_API_KEY,
-        'DEEPINFRA_API_KEY is not defined'
+        'DEEPINFRA_API_KEY is not defined',
       ),
     }),
   groq: () =>
     createGroq({
       apiKey: getDefined(
         process.env.GROQ_API_KEY,
-        'GROQ_API_KEY is not defined'
+        'GROQ_API_KEY is not defined',
       ),
     }),
   googleVertex: () =>
@@ -63,10 +63,10 @@ const providers = {
           Buffer.from(
             getDefined(
               process.env.GOOGLE_VERTEX_API_KEY,
-              'GOOGLE_VERTEX_API_KEY is not defined'
+              'GOOGLE_VERTEX_API_KEY is not defined',
             ),
-            'base64'
-          ).toString('utf-8')
+            'base64',
+          ).toString('utf-8'),
         ),
       },
     }),
@@ -86,7 +86,7 @@ const replyWithError = (responseStream: ResponseStream, _error: Error) => {
   const httpResponseMetadata = err.output.payload;
   responseStream = HttpResponseStream.from(
     responseStream,
-    httpResponseMetadata
+    httpResponseMetadata,
   );
   responseStream.write(`3:${JSON.stringify(err.output.payload.message)}\n`);
   responseStream.end();
@@ -110,7 +110,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
   responseStream = HttpResponseStream.from(
     responseStream,
-    httpResponseMetadata
+    httpResponseMetadata,
   );
 
   if (event.requestContext.http.method === 'OPTIONS') {
@@ -151,7 +151,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       body = JSON.parse(
         event.isBase64Encoded
           ? Buffer.from(event.body, 'base64').toString()
-          : event.body
+          : event.body,
       );
 
       if (body.messages) {
@@ -192,6 +192,10 @@ export const handler = streamifyResponse(async (event, responseStream) => {
         : { ...tools, ...toolsRequiringConfirmation };
 
     const [authUser] = await expectAuthenticated(event);
+    const rawWorkspaceId = await getWorkspace(
+      body.notebookId,
+      authUser.user,
+    ).then((id) => id.replaceAll('-', '_'));
     const workspaceId = `workspaces_${(
       await getWorkspace(body.notebookId, authUser.user)
     ).replaceAll('-', '_')}`;
@@ -221,7 +225,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               planNotebookSteps: async () => 'done',
               getTables: async () => {
                 try {
-                  return await queryWorkspaceTables(workspaceId);
+                  return await queryWorkspaceTables(rawWorkspaceId);
                 } catch (error) {
                   console.error('Error in getTables:', error);
 
@@ -237,7 +241,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                     tableNames,
                     body.notebookId,
                     workspaceId,
-                    authUser.user
+                    authUser.user,
                   );
                   return data;
                 } catch (error) {
@@ -267,7 +271,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                             const data = await getWorkspaceQuery(
                               body.notebookId,
                               { query, time: +new Date() },
-                              authUser.user
+                              authUser.user,
                             );
                             return data;
                           } catch (error) {
@@ -287,7 +291,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                               tableNames,
                               body.notebookId,
                               workspaceId,
-                              authUser.user
+                              authUser.user,
                             );
                             return data;
                           } catch (error) {
@@ -298,7 +302,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                         thinkAnalytically: async ({ nextStep }) =>
                           `Do this: ${nextStep}`,
                         reportInsights: async () => 'done',
-                      }
+                      },
                     );
 
                   const { steps } = await generateText({
@@ -330,9 +334,9 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
                           // Simulate the tool invocation state
                           dataStream.writeMessageAnnotation(
-                            toolStep as unknown as JSONValue
+                            toolStep as unknown as JSONValue,
                           );
-                        }
+                        },
                       );
                     },
                   });
@@ -342,14 +346,14 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                       .filter((step) => step.stepType === 'tool-result')
                       .map((step) => [step.text, step.toolResults]),
                     null,
-                    2
+                    2,
                   );
                 } catch (error) {
                   console.error('Error in handoverAnalysis:', error);
                   return `Error in handoverAnalysis: ${error}`;
                 }
               },
-            }
+            },
           );
 
           const system = systemPrompt(new Date());
@@ -366,7 +370,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               console.log(
                 '🚀 ~ execute: ~ onFinish:',
                 finish.finishReason,
-                finish.usage
+                finish.usage,
               );
             },
             onError: ({ error }) => {
@@ -377,7 +381,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
           result.mergeIntoDataStream(dataStream);
         },
-      }
+      },
     );
   } catch (error) {
     console.error('☠️ Error in handler:', error);
@@ -394,7 +398,7 @@ export const getTableSchema = async (
   tableName: string[],
   notebookId: string,
   dataset: string,
-  user: User
+  user: User,
 ) => {
   const tableConditions = tableName
     .map((table) => `table_name LIKE '${table.split('.')[1] || table}'`)
@@ -417,7 +421,7 @@ export const getTableSchema = async (
         ordinal_position`,
       time: +new Date(),
     },
-    user
+    user,
   );
 
   // get string from result
