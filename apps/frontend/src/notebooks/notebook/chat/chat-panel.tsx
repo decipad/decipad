@@ -585,6 +585,29 @@ function AutoToolCalls({
           />
         )
       );
+
+    case 'multipleQuestions':
+      if (state === 'call') {
+        return (
+          <MultipleQuestionsUI
+            questions={(args as any).questions}
+            toolCallId={toolCallId}
+            addToolResult={addToolResult}
+          />
+        );
+      }
+      return (
+        <ToolCallStatus
+          addToolResult={addToolResult}
+          toolCallId={toolCallId}
+          className="-mb-3"
+          state={state}
+          icon={Brain}
+          successMessage="Questions answered"
+          loadingMessage="Processing questions..."
+        />
+      );
+
     default:
       return (
         <ToolCallStatus
@@ -604,4 +627,145 @@ function AutoToolCalls({
         />
       );
   }
+}
+
+function MultipleQuestionsUI({
+  questions,
+  toolCallId,
+  addToolResult,
+}: {
+  questions: Array<{
+    id: string;
+    question: string;
+    options: Array<{ value: string; label: string }>;
+    allowMultiple?: boolean;
+    allowCustom?: boolean;
+  }>;
+  toolCallId: string;
+  addToolResult: (params: { toolCallId: string; result: any }) => void;
+}) {
+  // Create state for tracking all question responses
+  const [responses, setResponses] = useState<{
+    [questionId: string]: {
+      selectedOptions: string[];
+      customAnswer?: string;
+    };
+  }>({});
+
+  // Initialize responses
+  useEffect(() => {
+    const initialResponses = questions.reduce((acc, question) => {
+      acc[question.id] = {
+        selectedOptions: [],
+        customAnswer: '',
+      };
+      return acc;
+    }, {} as any);
+
+    setResponses(initialResponses);
+  }, [questions]);
+
+  const handleOptionToggle = (
+    questionId: string,
+    optionValue: string,
+    allowMultiple?: boolean
+  ) => {
+    setResponses((prev) => {
+      const currentSelections = prev[questionId]?.selectedOptions || [];
+      let newSelections: string[];
+
+      if (allowMultiple) {
+        newSelections = currentSelections.includes(optionValue)
+          ? currentSelections.filter((v) => v !== optionValue)
+          : [...currentSelections, optionValue];
+      } else {
+        newSelections = [optionValue];
+      }
+
+      return {
+        ...prev,
+        [questionId]: {
+          ...prev[questionId],
+          selectedOptions: newSelections,
+        },
+      };
+    });
+  };
+
+  const handleCustomAnswerChange = (questionId: string, value: string) => {
+    setResponses((prev) => ({
+      ...prev,
+      [questionId]: {
+        ...prev[questionId],
+        customAnswer: value,
+      },
+    }));
+  };
+
+  const handleSubmit = () => {
+    const results = questions.map((question) => ({
+      id: question.id,
+      selectedOptions: responses[question.id]?.selectedOptions || [],
+      customAnswer: question.allowCustom
+        ? responses[question.id]?.customAnswer
+        : undefined,
+    }));
+
+    addToolResult({
+      toolCallId,
+      result: results,
+    });
+  };
+
+  return (
+    <Card className="flex flex-col gap-4 p-4 mb-2 rounded-md bg-gray-50">
+      {questions.map((question) => (
+        <div key={question.id} className="flex flex-col gap-2">
+          <div className="font-medium">
+            <ChatMessageContent content={question.question} />
+          </div>
+          <div className="flex flex-col gap-1">
+            {question.options.map((option) => (
+              <Button
+                key={option.value}
+                variant={
+                  responses[question.id]?.selectedOptions?.includes(
+                    option.value
+                  )
+                    ? 'default'
+                    : 'outline'
+                }
+                className="justify-start text-left"
+                onClick={() =>
+                  handleOptionToggle(
+                    question.id,
+                    option.value,
+                    question.allowMultiple
+                  )
+                }
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
+          {question.allowCustom && (
+            <div className="mt-2">
+              <input
+                type="text"
+                className="w-full p-2 border rounded-md"
+                placeholder="Other (please specify)"
+                value={responses[question.id]?.customAnswer || ''}
+                onChange={(e) =>
+                  handleCustomAnswerChange(question.id, e.target.value)
+                }
+              />
+            </div>
+          )}
+        </div>
+      ))}
+      <div className="flex justify-end gap-2 mt-2">
+        <Button onClick={handleSubmit}>Submit</Button>
+      </div>
+    </Card>
+  );
 }
