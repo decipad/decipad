@@ -48,7 +48,11 @@ FYI today is ${date.toLocaleDateString('en-US', {
 ## Available Tables
 In order to access the available tables, you should call \`getAvailableTables\`.
 
+## Before you create a new integration AKA dataset
+Before you create a new integration AKA dataset, you should call \`getExistingDatasets\` to see if it already exists. If it does, you should use the existing dataset.
+
 ## SQL best practices
+- Before you create a new integration AKA dataset, you should call \`getExistingDatasets\` to see if it already exists. If it does, you should use the existing dataset.
 - Always write valid BigQuery SQL (except the WITH clause, see below).
 - Only retrieval queries are allowed.
 - To know the schema of a table, use the getTableSchema tool. It will return the column names and data types.
@@ -93,7 +97,7 @@ This is also know as "Deep analysis".
 export const tools: Record<string, Tool> = {
   getData: tool({
     description:
-      "Get data from a table (AKA dataset). Always call at least once getTableSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again. After calling this tool, you should use the think tool to verify the results and make sure they are correct.",
+      "Get data from a table (AKA dataset). Always call getExistingDatasets before calling this tool. If it returns an existing dataset, you should use it. If not, you should create a new dataset. Always call at least once getTableSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again. After calling this tool, you should use the think tool to verify the results and make sure they are correct.",
     parameters: z.object({
       query: z
         .string()
