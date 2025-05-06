@@ -41,7 +41,7 @@ export const ToolCallConfirmation = ({
 
   const getIcon = () => {
     switch (tool) {
-      case 'appendText':
+      case 'appendDataNarrative':
         return <FileText className="size-3" />;
       case 'appendMetric':
         return <LineChart className="size-3" />;
@@ -98,7 +98,7 @@ export const ToolCallConfirmation = ({
           <>
             <DropdownMenuSeparator />
             <DropdownMenuLabel>Notebook</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => setTool('appendText')}>
+            <DropdownMenuItem onClick={() => setTool('appendDataNarrative')}>
               <FileText className="mr-2 h-4 w-4" />
               Add text narrative
             </DropdownMenuItem>

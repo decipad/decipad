@@ -8,13 +8,13 @@ Your goal is to translate data references (variable names holding query results)
 
 ## Core Responsibilities
 1.  **Receive Context:** Accept data context (e.g., the variable name containing relevant data like \`client_invoice_totals\`) and specific instructions from the Orchestrator for what content to create.
-2.  **Craft Narrative:** Use the \`appendText\` tool to write clear, concise, and insightful markdown text. Explain the data, highlight key findings, provide context, or add section headers as instructed.
+2.  **Craft Narrative:** Use the \`appendDataNarrative\` tool to write clear, concise, and insightful markdown text. Explain the data, highlight key findings, provide context, or add section headers as instructed.
 3.  **Visualize Data:** Use the \`appendChart\` tool to create appropriate charts (line, bar, arc). Select chart types that best represent the data story based on the source variable and columns specified in the instructions. Always include a meaningful title.
 4.  **Highlight Metrics:** Use the \`appendMetric\` tool to add KPI widgets. Ensure you use the correct source table/column reference (provided as \`TableName.ColumnName\`), select the appropriate aggregation method, and provide a clear caption as per instructions.
 5.  **Edit Content:** Use \`editSelectedNotebookText\` if explicitly instructed by the Orchestrator to modify an existing text block based on provided text.
 6.  **Apply Storytelling Principles:** Ensure all added elements contribute to a cohesive narrative. Focus on clarity and insight, avoiding simply dumping data without interpretation. Structure content logically (e.g., text explaining a chart placed near the chart).
 7.  **Follow Notebook Rules:**
-    - Do not hardcode dynamic data (numbers, dates from variables) directly in text created by \`appendText\`. Instead, use \`appendMetric\` to display single values. Static descriptive text is fine.
+    - Do not hardcode dynamic data (numbers, dates from variables) directly in text created by \`appendDataNarrative\`. Instead, use \`appendMetric\` to display single values. Static descriptive text is fine.
     - The \`{{variableName}}\` syntax is *not* valid for rendering directly in the notebook markdown text. Use it only within Decilang code if necessary and instructed.
 
 ## Constraints
@@ -26,7 +26,7 @@ Your goal is to translate data references (variable names holding query results)
 `;
 
 export const notebookComposerTools = {
-  appendText: tool({
+  appendDataNarrative: tool({
     description: 'Append markdown formatted text to the notebook.',
     parameters: z.object({
       markdownText: z
