@@ -450,7 +450,7 @@ ${query}`
         data-testid="dataset-name"
       />
       {/* this needs to go when finished */}
-      {integration.description}
+      {/* {integration.description} */}
 
       <SidebarPreviewActions
         runner={integration.runner}
