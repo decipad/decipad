@@ -31,7 +31,10 @@ export type UseToolCallsReturn = (args: {
   // TODO: this should be consolidated big time.
   toolCall:
     | ToolCall<'getTableSchema', { query: string; varName: string }>
-    | ToolCall<'getData', { varName: string; query: string }>
+    | ToolCall<
+        'getData',
+        { varName: string; query: string; description: string }
+      >
     | ToolCall<'saveData', { varName: string }>
     | ToolCall<'appendText', { markdownText: string }>
     | ToolCall<
@@ -101,8 +104,12 @@ export const useToolCalls = (): UseToolCallsReturn => {
           integration = getNotebookIntegrationStore(notebookId).getState();
           assert(integration.type === 'set', 'Integration is not set');
 
-          const { varName } = toolCall.args as { varName: string };
+          const { varName, description } = toolCall.args as {
+            varName: string;
+            description: string;
+          };
           integration.onSetName(varName);
+          integration.onSetDescription(description);
 
           try {
             await onStartPromise;

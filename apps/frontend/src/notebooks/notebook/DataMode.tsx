@@ -449,6 +449,8 @@ ${query}`
         onChange={(event) => integration.onSetName(event.target.value)}
         data-testid="dataset-name"
       />
+      {/* this needs to go when finished */}
+      {integration.description}
 
       <SidebarPreviewActions
         runner={integration.runner}

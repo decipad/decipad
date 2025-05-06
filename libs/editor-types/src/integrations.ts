@@ -115,4 +115,6 @@ export interface IntegrationBlock<
   hideResult?: boolean;
 
   filters?: SerializedFilter[];
+
+  description: string;
 }

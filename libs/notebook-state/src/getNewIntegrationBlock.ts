@@ -8,6 +8,7 @@ import { nanoid } from 'nanoid';
 
 export function getNewIntegration(
   varName: string,
+  description: string,
   runner: Runner
 ): IntegrationTypes.IntegrationBlock {
   return {
@@ -20,6 +21,7 @@ export function getNewIntegration(
         children: [{ text: varName }],
       },
     ],
+    description,
     typeMappings: runner.types,
     timeOfLastRun: IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN,
     isFirstRowHeader:

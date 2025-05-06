@@ -81,6 +81,7 @@ describe('element type map', () => {
               "varName": "some-string-that-is-hard-to-guess",
             },
           ],
+          "description": "some-string-that-is-hard-to-guess",
           "endpointUrlSecretName": "some-string-that-is-hard-to-guess",
           "filters": [],
           "hideResult": "some-string-that-is-hard-to-guess",

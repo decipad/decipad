@@ -317,6 +317,7 @@ describe('Interaction with EditorController', () => {
         children: [{ text: 'name ' }],
       },
     ],
+    description: 'description',
     timeOfLastRun: 'oldTimeOfLastRun',
     typeMappings: {},
     integrationType: { type: 'csv', csvUrl: 'some-url' },
@@ -363,6 +364,7 @@ describe('Variable change management', () => {
         children: [{ text: 'varname' }],
       },
     ],
+    description: 'description',
     filters: [],
     timeOfLastRun: undefined,
     integrationType: {
@@ -572,6 +574,7 @@ describe('Variable change computer observable', () => {
         children: [{ text: 'varname' }],
       },
     ],
+    description: 'description',
     filters: [],
     timeOfLastRun: undefined,
     integrationType: {

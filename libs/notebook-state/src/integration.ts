@@ -224,6 +224,7 @@ export type SetIntegrationState = {
 
   id: string;
   name: string;
+  description: string;
 
   formulaEditor: PlateEditor<FormulaEditorValue>;
 
@@ -277,6 +278,7 @@ type IntegrationCommands = {
     ) => Promise<IntegrationTypes.IntegrationBlock>
   ) => Promise<void>;
   onSetName: (name: string) => void;
+  onSetDescription: (description: string) => void;
   onReset: () => void;
 
   onChangeColumnName: (columnName: string, newName: string) => Promise<string>;
@@ -312,6 +314,7 @@ export const createIntegrationStore = () =>
         onStart,
         onCreate,
         onSetName,
+        onSetDescription,
         onReset,
         onChangeColumnName,
         onChangeColumnType,
@@ -330,6 +333,7 @@ export const createIntegrationStore = () =>
         onStart,
         onCreate,
         onSetName,
+        onSetDescription,
         onReset,
         onChangeColumnName,
         onChangeColumnType,
@@ -419,6 +423,13 @@ export const createIntegrationStore = () =>
       set({ name });
     },
 
+    onSetDescription(description) {
+      const { type } = get();
+      assert(type === 'set');
+
+      set({ description });
+    },
+
     onStart(notebookId, computer, dataset, formulaEditor) {
       const id = nanoid();
       const tempName = getExprRef(id);
@@ -485,6 +496,7 @@ export const createIntegrationStore = () =>
 
         id,
         name: isDatasetBlock(dataset) ? getNodeString(dataset.children[0]) : '',
+        description: isDatasetBlock(dataset) ? dataset.description : '',
 
         runner,
         typeMap: {},
@@ -557,6 +569,7 @@ export const createIntegrationStore = () =>
                 : false,
             typeMappings: state.runner.types,
             timeOfLastRun: null,
+            description: state.description,
           } satisfies Omit<IntegrationTypes.IntegrationBlock, 'children'>,
         });
 
@@ -619,7 +632,11 @@ export const createIntegrationStore = () =>
         // TODO Add analytics;
       } else {
         state.runner.setTypes(state.typeMap);
-        const newIntegration = getNewIntegration(state.name, state.runner);
+        const newIntegration = getNewIntegration(
+          state.name,
+          state.description,
+          state.runner
+        );
         const newBlock = await onBeforeCreateIntegration(newIntegration);
 
         newBlock.children.push(...state.formulaEditor.children);

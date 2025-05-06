@@ -103,6 +103,11 @@ export const tools: Record<string, Tool> = {
       varName: z
         .string()
         .describe('The name of the variable using Pascal_Snake_Case'),
+      description: z
+        .string()
+        .describe(
+          'A description of the data you are getting. It should be between 15 and 30 words. This will be used to give AI context about the data.'
+        ),
     }),
   }),
 

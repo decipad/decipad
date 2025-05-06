@@ -61,6 +61,7 @@ const getDefaultBlock = (
   integrationType: IntegrationTypes.IntegrationBlock['integrationType']
 ): IntegrationTypes.IntegrationBlock => ({
   type: ELEMENT_INTEGRATION,
+  description: '',
   id: 'id',
   children: [
     {
@@ -575,6 +576,7 @@ describe('Creating & saving the integration (after starting/creating)', () => {
 
   it('can edit formulas in existing integrations', async () => {
     const block: IntegrationTypes.IntegrationBlock = {
+      description: '',
       children: [
         {
           children: [

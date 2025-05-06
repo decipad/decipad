@@ -15,6 +15,7 @@ it('doesnt normalize column names when no columns are present', () => {
       {
         id: '1',
         type: ELEMENT_INTEGRATION,
+        description: 'description',
         children: [
           {
             id: '2',
@@ -38,6 +39,7 @@ it('doesnt normalize column names when they are unique', () => {
       {
         id: '1',
         type: ELEMENT_INTEGRATION,
+        description: 'description',
         children: [
           {
             id: '2',
@@ -82,6 +84,7 @@ it('changes the of latest formula if the name is a duplicate', () => {
       {
         id: '1',
         type: ELEMENT_INTEGRATION,
+        description: 'description',
         children: [
           {
             id: '2',

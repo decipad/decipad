@@ -133,6 +133,7 @@ export const elementKindsToDefaultsGenerator: Partial<ElementKindToElementGenera
         timeOfLastRun: Hacky.Undefined,
         integrationType: {} as any, // Nested properties like this are hard to generally normalize.
         isFirstRowHeader: false,
+        description: Hacky.Undefined,
 
         children: [
           {
