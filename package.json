@@ -384,6 +384,7 @@
     "react-use-intercom": "5.4.0",
     "recharts": "^2.13.0",
     "rehype-katex": "^7.0.1",
+    "rehype-raw": "^7.0.0",
     "remark": "15.0.1",
     "remark-math": "^6.0.0",
     "remark-parse": "11.0.0",

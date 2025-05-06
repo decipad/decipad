@@ -21,3 +21,6 @@ export * from './constants';
 export { type Identifier } from './modules/editor/AutoCompleteMenu/types';
 
 export const icons = allIcons;
+
+// Export the new markdown context components
+export { MarkdownFormProvider, useMarkdownForm } from './ui/markdown-context';
