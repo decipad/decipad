@@ -349,6 +349,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return undefined;
       }
     },
-    [computer, controller, notebookId, onBeforeCreate, aiContext]
+    [computer, controller, notebookId, onBeforeCreate, aiContext, integrations]
   );
 };
