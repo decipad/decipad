@@ -42,10 +42,6 @@ import {
   ToolInvocationUIPart,
   ToolInvocation,
 } from '@ai-sdk/ui-utils';
-import {
-  useGetNotebookByIdQuery,
-  useUpsertWorkspaceQueryMutation,
-} from '@decipad/graphql-client';
 
 export function ChatPanel({
   className: _className,
@@ -60,20 +56,6 @@ export function ChatPanel({
 
   const { notebookId } = useNotebookRoute();
   const handleToolCall = useToolCalls();
-
-  const [{ data }] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
-
-  const [, upsertQuery] = useUpsertWorkspaceQueryMutation();
-
-  useEffect(() => {
-    const workspace = data?.getPadById?.workspace;
-    if (workspace == null) {
-      return;
-    }
-
-    console.log(workspace.queries);
-    upsertQuery({ query: 'bruhhhh', workspaceId: workspace.id });
-  }, [data]);
 
   useEffect(() => {
     (async () => {
