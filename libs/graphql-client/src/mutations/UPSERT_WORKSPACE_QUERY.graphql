@@ -1,0 +1,10 @@
+mutation UpsertWorkspaceQuery(
+  $workspaceId: String!
+  $id: String
+  $query: String!
+) {
+  upsertWorkspaceQuery(workspaceId: $workspaceId, id: $id, query: $query) {
+    id
+    query
+  }
+}
