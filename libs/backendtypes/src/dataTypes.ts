@@ -699,6 +699,10 @@ export interface LogRecord extends TableRecordBase {
   expiresAt: number;
 }
 
+export interface QueryRecord extends TableRecordBase {
+  query: string;
+}
+
 export interface DataLakeDataConnectionBase {
   connectionId: string;
   state: 'pending' | 'ready' | 'inactive';
@@ -742,7 +746,7 @@ type UpdateOutput = DynamoDB.DocumentClient.UpdateItemOutput;
 export interface DataTable<T extends TableRecordBase> {
   delete(
     key: TableRecordIdentifier | (TableRecordIdentifier & { seq: string }),
-    noEvents?: boolean
+    noEvents?: boolean,
   ): Promise<void>;
   get(key: Record<string, string>): Promise<T | undefined>;
   create(doc: T, noEvents?: boolean): Promise<void>;
@@ -818,6 +822,7 @@ export interface DataTables extends EnhancedDataTables {
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   logs: DataTable<LogRecord>;
+  queries: DataTable<QueryRecord>;
 }
 
 export type ConcreteRecord =
@@ -973,7 +978,7 @@ export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {
     withLock: (
       id: string,
-      fn: (record: T | undefined) => PromiseOrType<Omit<T, '_version'>>
+      fn: (record: T | undefined) => PromiseOrType<Omit<T, '_version'>>,
     ) => Promise<T>;
   };
 

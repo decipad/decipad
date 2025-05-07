@@ -24,6 +24,7 @@ const enhancedTables: Set<keyof DataTables> = new Set([
   'externaldatasnapshots',
   'workspacenumbers',
   'datalakes',
+  'queries',
 ]);
 
 const observedTables: Set<keyof DataTables> = new Set([
@@ -46,7 +47,7 @@ const versionedTables: Set<keyof DataTables> = new Set([
 export const tablesProp = <T extends keyof DataTables>(
   tables: DataTables,
   services: ArcServices,
-  propName: T
+  propName: T,
 ): DataTables[T] => {
   const target = tables[propName];
   if (enhancedTables.has(propName)) {

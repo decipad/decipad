@@ -338,6 +338,11 @@ datalakes
   createdAt Number
   state String
 
+# Compositve key: /workspaces/:workspace_id
+queries
+  id *String
+  createdAt number
+
 @tables-indexes
 workspacesubscriptions
   workspace_id *String
