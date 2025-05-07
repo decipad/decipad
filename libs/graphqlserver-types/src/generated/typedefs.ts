@@ -863,6 +863,90 @@ extend type Mutation {
   updateSelf(props: UserInput!): User!
   setUsername(props: UsernameInput!): Boolean! ## returns false if another user with that name already exists
 }
+input WorkspaceInput {
+  name: String!
+}
+
+type WorkspaceAccess {
+  id: ID!
+  roles: [RoleAccess!]
+  users: [UserAccess!]
+}
+
+input WorkspaceNumberInput {
+  id: ID
+  name: String!
+
+  # Base64 encoded
+  encoding: String!
+  origin: String!
+}
+
+type WorkspaceNumber {
+  id: ID!
+  name: String!
+
+  # Base64 encoded
+  encoding: String!
+  origin: String!
+}
+
+type WorkspaceQuery {
+  id: ID!
+  query: String!
+}
+
+type Workspace {
+  id: ID!
+  name: String!
+  pads(page: PageInput!): PagedPadResult!
+  sections: [Section!]!
+  roles: [Role!]
+  createdAt: DateTime
+  isPublic: Boolean
+  isPremium: Boolean
+  myPermissionType: PermissionType
+  access: WorkspaceAccess
+  secrets: [Secret!]!
+  membersCount: Int
+  plan: SubscriptionPlansNames
+
+  workspaceNumbers: [WorkspaceNumber!]!
+  queries: [WorkspaceQuery!]!
+}
+
+type WorkspacesChanges {
+  added: [Workspace!]!
+  removed: [ID!]!
+  updated: [Workspace!]!
+}
+
+extend type Query {
+  getWorkspaceById(id: ID!): Workspace
+  workspaces: [Workspace!]!
+}
+
+extend type Mutation {
+  createWorkspace(workspace: WorkspaceInput!): Workspace!
+  updateWorkspace(id: ID!, workspace: WorkspaceInput!): Workspace!
+  removeWorkspace(id: ID!): Boolean
+  shareWorkspaceWithEmail(
+    id: ID!
+    email: String!
+    permissionType: PermissionType!
+    canComment: Boolean!
+  ): Workspace!
+  unshareWorkspaceWithUser(id: ID!, userId: ID!): Workspace
+
+  upsertWorkspaceNumber(
+    workspaceId: ID!
+    workspaceNumber: WorkspaceNumberInput!
+  ): Workspace
+}
+
+extend type Subscription {
+  workspacesChanged: WorkspacesChanges!
+}
 enum SubscriptionStatus {
   active
   canceled
@@ -909,83 +993,5 @@ extend type Mutation {
 
 extend type Workspace {
   workspaceSubscription: WorkspaceSubscription
-}
-input WorkspaceInput {
-  name: String!
-}
-
-type WorkspaceAccess {
-  id: ID!
-  roles: [RoleAccess!]
-  users: [UserAccess!]
-}
-
-input WorkspaceNumberInput {
-  id: ID
-  name: String!
-
-  # Base64 encoded
-  encoding: String!
-  origin: String!
-}
-
-type WorkspaceNumber {
-  id: ID!
-  name: String!
-
-  # Base64 encoded
-  encoding: String!
-  origin: String!
-}
-
-type Workspace {
-  id: ID!
-  name: String!
-  pads(page: PageInput!): PagedPadResult!
-  sections: [Section!]!
-  roles: [Role!]
-  createdAt: DateTime
-  isPublic: Boolean
-  isPremium: Boolean
-  myPermissionType: PermissionType
-  access: WorkspaceAccess
-  secrets: [Secret!]!
-  membersCount: Int
-  plan: SubscriptionPlansNames
-
-  workspaceNumbers: [WorkspaceNumber!]!
-}
-
-type WorkspacesChanges {
-  added: [Workspace!]!
-  removed: [ID!]!
-  updated: [Workspace!]!
-}
-
-extend type Query {
-  getWorkspaceById(id: ID!): Workspace
-  workspaces: [Workspace!]!
-}
-
-extend type Mutation {
-  createWorkspace(workspace: WorkspaceInput!): Workspace!
-  updateWorkspace(id: ID!, workspace: WorkspaceInput!): Workspace!
-  removeWorkspace(id: ID!): Boolean
-  shareWorkspaceWithEmail(
-    id: ID!
-    email: String!
-    permissionType: PermissionType!
-    canComment: Boolean!
-  ): Workspace!
-  unshareWorkspaceWithUser(id: ID!, userId: ID!): Workspace
-
-  upsertWorkspaceNumber(
-    workspaceId: ID!
-    workspaceNumber: WorkspaceNumberInput!
-  ): Workspace
-}
-
-extend type Subscription {
-  workspacesChanged: WorkspacesChanges!
 }
 `;

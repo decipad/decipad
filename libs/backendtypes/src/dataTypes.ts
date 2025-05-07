@@ -701,6 +701,7 @@ export interface LogRecord extends TableRecordBase {
 
 export interface QueryRecord extends TableRecordBase {
   query: string;
+  workspace_id: string;
 }
 
 export interface DataLakeDataConnectionBase {
