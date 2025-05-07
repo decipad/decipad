@@ -537,7 +537,7 @@ resourceusagehistory
 
 queries
   # Compositve key: /workspaces/:workspace_id
-  workspace_id string
+  workspace_id *String
   name byWorkspace
 
 @queues
