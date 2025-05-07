@@ -47,7 +47,7 @@ const versionedTables: Set<keyof DataTables> = new Set([
 export const tablesProp = <T extends keyof DataTables>(
   tables: DataTables,
   services: ArcServices,
-  propName: T,
+  propName: T
 ): DataTables[T] => {
   const target = tables[propName];
   if (enhancedTables.has(propName)) {

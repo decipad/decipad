@@ -43,21 +43,21 @@ const PUBLISHED_SNAPSHOT = PublishedVersionName.Published;
 
 const addNotebookToItsWorkspace = (
   cache: Cache,
-  { notebook, workspaceId }: { notebook: Pad; workspaceId: string | number },
+  { notebook, workspaceId }: { notebook: Pad; workspaceId: string | number }
 ) => {
   cache.updateQuery<GetWorkspaceNotebooksQuery>(
     { query: GetWorkspaceNotebooksDocument, variables: { workspaceId } },
     (data) => {
       data?.pads.items.unshift(notebook as Pad);
       return data;
-    },
+    }
   );
 };
 
 const addSectionToItsWorkspace = (
   cache: Cache,
   section: Section,
-  workspaceId: string,
+  workspaceId: string
 ) => {
   cache.updateQuery<GetWorkspacesWithSharedNotebooksQuery>(
     { query: GetWorkspacesWithSharedNotebooksDocument },
@@ -66,7 +66,7 @@ const addSectionToItsWorkspace = (
         .find(({ id }) => workspaceId === id)
         ?.sections.push(section as Section);
       return data;
-    },
+    }
   );
 };
 
@@ -150,7 +150,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       createdAt: (parent) => {
         // Correct server timestamps
         return new Date(
-          new Date(parent.createdAt).getTime() * 1000,
+          new Date(parent.createdAt).getTime() * 1000
         ).toISOString();
       },
     },
@@ -163,7 +163,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           (data) => {
             data?.workspaces.push(result.createWorkspace as Workspace);
             return data;
-          },
+          }
         );
       },
       createAnnotation: (result, args, cache) => {
@@ -209,7 +209,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
               ...result.createAnnotation,
             });
             return data;
-          },
+          }
         );
       },
       deleteAnnotation: (_result, args, cache) => {
@@ -228,7 +228,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
 
             data.getPadById?.aliases.push(result.addAlias as PadAlias);
             return data;
-          },
+          }
         );
       },
 
@@ -277,7 +277,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             if (!data?.getPadById) return data;
 
             const publishedSnapshot = data.getPadById.snapshots.find(
-              (s) => s.snapshotName === PUBLISHED_SNAPSHOT,
+              (s) => s.snapshotName === PUBLISHED_SNAPSHOT
             );
 
             //
@@ -298,7 +298,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             }
 
             return data;
-          },
+          }
         );
       },
       createExternalDataSource: (_result, args, cache) => {
@@ -325,7 +325,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             } satisfies ExternalDataSourceFragmentFragment);
 
             return data;
-          },
+          }
         );
       },
       setPadPublic: (_result, args, cache) => {
@@ -367,7 +367,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             }
 
             throw new Error('Should never reach this');
-          },
+          }
         );
       },
       removePad: (_result, args, cache) => {
@@ -396,7 +396,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             }
 
             const padIndex = workspacePads.items.findIndex(
-              (p) => p.id === args.id,
+              (p) => p.id === args.id
             );
 
             if (padIndex === -1) {
@@ -410,7 +410,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             workspacePads.count--;
 
             return data;
-          },
+          }
         );
         cache.updateQuery<
           GetWorkspaceNotebooksQuery,
@@ -438,14 +438,14 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             workspacePads.count++;
 
             return data;
-          },
+          }
         );
       },
       addSectionToWorkspace: (result, args, cache) => {
         addSectionToItsWorkspace(
           cache,
           result.addSectionToWorkspace as Section,
-          args.workspaceId as string,
+          args.workspaceId as string
         );
       },
       removeExternalDataSource(_result, args, cache) {
@@ -468,7 +468,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
 
             const externalDataId =
               data.getExternalDataSourcesWorkspace.findIndex(
-                (d) => d.id === args.id,
+                (d) => d.id === args.id
               );
             if (externalDataId === -1) {
               throw new Error('Could not find external data to delete');
@@ -477,7 +477,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             data.getExternalDataSourcesWorkspace.splice(externalDataId, 1);
 
             return data;
-          },
+          }
         );
       },
       updateSectionInWorkspace: (_result, args, cache) => {
@@ -491,7 +491,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
               sectionId
             }
           `,
-          { id: args.notebookId, sectionId: args.sectionId },
+          { id: args.notebookId, sectionId: args.sectionId }
         );
       },
       attachFileToPad(result, _args, cache) {
@@ -519,7 +519,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             });
 
             return data;
-          },
+          }
         );
       },
       removeSectionFromWorkspace: (_result, args, cache) => {
@@ -583,7 +583,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
               myPermissionType
             }
           `,
-          { id: args.id, myPermissionType: args.permissionType ?? null },
+          { id: args.id, myPermissionType: args.permissionType ?? null }
         );
       },
       unsafeDevOnlyPlanOverride: (_, args, cache) => {
@@ -613,7 +613,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             plan: args.plan ?? null,
             isPremium,
             workspaceSubscription: newSubscription,
-          },
+          }
         );
       },
       updateSelf: (_result, args, cache) => {

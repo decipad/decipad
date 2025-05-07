@@ -54,7 +54,7 @@ import { nanoid } from 'nanoid';
 const workspaces = resource('workspace');
 
 async function getUsersFromRole(
-  userRolePermissions: Array<PermissionRecord>,
+  userRolePermissions: Array<PermissionRecord>
 ): Promise<Array<UserAccess>> {
   const data = await tables();
 
@@ -71,14 +71,14 @@ async function getUsersFromRole(
         permission: r.type,
         canComment: getBoolean(r.can_comment),
       };
-    }),
+    })
   );
 
   return users.filter((u): u is UserAccess => u != null);
 }
 
 async function getUsersFromRoles(
-  roleKeys: Array<string>,
+  roleKeys: Array<string>
 ): Promise<Array<UserAccess>> {
   const data = await tables();
 
@@ -93,14 +93,14 @@ async function getUsersFromRoles(
       });
 
       return getUsersFromRole(userRolePermissions);
-    }),
+    })
   );
 
   return allRoleUsers.flat();
 }
 
 function WorkspaceRecordToWorkspace(
-  workspaceRecord: WorkspaceRecord,
+  workspaceRecord: WorkspaceRecord
 ): Workspace {
   return {
     ...workspaceRecord,
@@ -136,7 +136,7 @@ function isLocalOrDev(): boolean {
 
 const dbGetWorkspaceById = async (
   workspaceId: string,
-  context: GraphqlContext,
+  context: GraphqlContext
 ) => {
   await workspaces.expectAuthorizedForGraphql({
     context,
@@ -186,8 +186,8 @@ const resolvers: Resolvers = {
       const myWorkspaces = (
         await Promise.all(
           permissions.map((p) =>
-            getWorkspaceById({}, { id: p.resource_id }, context, info),
-          ),
+            getWorkspaceById({}, { id: p.resource_id }, context, info)
+          )
         )
       )
         .filter((w): w is Workspace => w != null)
@@ -212,7 +212,7 @@ const resolvers: Resolvers = {
 
       if (!['WRITE', 'ADMIN'].includes(args.permissionType)) {
         Boom.unauthorized(
-          'To be part of a workspace, the invited members need to be an editor or admin',
+          'To be part of a workspace, the invited members need to be an editor or admin'
         );
       }
 
@@ -220,7 +220,7 @@ const resolvers: Resolvers = {
         parent,
         args,
         context,
-        {} as any,
+        {} as any
       );
 
       if (!workspace?.plan || workspace?.plan === 'free') {
@@ -240,8 +240,8 @@ const resolvers: Resolvers = {
         await withSubscriptionSideEffects(workspaceResource.shareWithEmail)(
           parent,
           args,
-          context,
-        ),
+          context
+        )
       );
     },
     async unshareWorkspaceWithUser(parent, args, context) {
@@ -249,8 +249,8 @@ const resolvers: Resolvers = {
         await withSubscriptionSideEffects(workspaceResource.unshareWithUser)(
           parent,
           args,
-          context,
-        ),
+          context
+        )
       );
     },
     async createWorkspace(_, { workspace }, context) {
@@ -271,11 +271,11 @@ const resolvers: Resolvers = {
       //
 
       const workspaceSubscriptions = await Promise.all(
-        resources.map((r) => subscriptions.getWsSubscription(r.id)),
+        resources.map((r) => subscriptions.getWsSubscription(r.id))
       );
 
       const hasFreeWorkspace = workspaceSubscriptions.some(
-        (w) => w === undefined,
+        (w) => w === undefined
       );
 
       const isInternal = isInternalEmail(user.email);
@@ -331,7 +331,7 @@ const resolvers: Resolvers = {
               ...workspace,
             },
           ],
-        },
+        }
       );
 
       return WorkspaceRecordToWorkspace(newWorkspace);
@@ -497,7 +497,7 @@ const resolvers: Resolvers = {
             permission: p.type,
             canComment: getBoolean(p.can_comment),
             role: {} as unknown as Role, // Subresolver will catch this
-          }),
+          })
         )
         .sort(by('permission'));
 
@@ -508,7 +508,7 @@ const resolvers: Resolvers = {
             userId: p.user_id,
             permission: p.type,
             canComment: getBoolean(p.can_comment),
-          }),
+          })
         )
         .sort(by('permission'));
 
