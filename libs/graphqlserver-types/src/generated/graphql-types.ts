@@ -273,6 +273,7 @@ export type Mutation = {
   updateSelf: User;
   updateWorkspace: Workspace;
   upsertWorkspaceNumber?: Maybe<Workspace>;
+  upsertWorkspaceQuery: WorkspaceQuery;
 };
 
 
@@ -690,6 +691,13 @@ export type MutationUpdateWorkspaceArgs = {
 export type MutationUpsertWorkspaceNumberArgs = {
   workspaceId: Scalars['ID']['input'];
   workspaceNumber: WorkspaceNumberInput;
+};
+
+
+export type MutationUpsertWorkspaceQueryArgs = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  query: Scalars['String']['input'];
+  workspaceId: Scalars['ID']['input'];
 };
 
 export type NewResourceQuotaLimit = {
@@ -1750,6 +1758,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   updateSelf?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateSelfArgs, 'props'>>;
   updateWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationUpdateWorkspaceArgs, 'id' | 'workspace'>>;
   upsertWorkspaceNumber?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<MutationUpsertWorkspaceNumberArgs, 'workspaceId' | 'workspaceNumber'>>;
+  upsertWorkspaceQuery?: Resolver<ResolversTypes['WorkspaceQuery'], ParentType, ContextType, RequireFields<MutationUpsertWorkspaceQueryArgs, 'query' | 'workspaceId'>>;
 };
 
 export type NewResourceQuotaLimitResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['NewResourceQuotaLimit'] = ResolversParentTypes['NewResourceQuotaLimit']> = {

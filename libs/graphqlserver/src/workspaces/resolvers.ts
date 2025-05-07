@@ -49,6 +49,8 @@ import {
   maybeThrowForbidden,
 } from './helpers';
 import { getBoolean } from '@decipad/backend-utils';
+import { nanoid } from 'nanoid';
+import { notFound } from 'boom';
 
 const workspaces = resource('workspace');
 
@@ -399,6 +401,37 @@ const resolvers: Resolvers = {
       await data.workspacenumbers.put(workspaceNumberRecord);
 
       return dbGetWorkspaceById(workspaceId, context);
+    },
+
+    async upsertWorkspaceQuery(_, { id, workspaceId, query }, __) {
+      const data = await tables();
+
+      const workspace = await data.workspaces.get({ id: workspaceId });
+      if (workspace == null) {
+        throw notFound('This workspace does not exist');
+      }
+
+      const queryId = id ?? nanoid();
+      const existingQuery = await data.queries.get({ id: queryId });
+
+      if (existingQuery != null) {
+        return existingQuery;
+      }
+
+      if (existingQuery == null) {
+        await data.queries.put({
+          id: queryId,
+          workspace_id: workspace.id,
+          query,
+        });
+
+        return {
+          id: queryId,
+          query,
+        };
+      } else {
+        return existingQuery;
+      }
     },
   },
 

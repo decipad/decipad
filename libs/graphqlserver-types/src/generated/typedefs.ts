@@ -942,6 +942,12 @@ extend type Mutation {
     workspaceId: ID!
     workspaceNumber: WorkspaceNumberInput!
   ): Workspace
+
+  upsertWorkspaceQuery(
+    workspaceId: ID!
+    id: ID
+    query: String!
+  ): WorkspaceQuery!
 }
 
 extend type Subscription {
