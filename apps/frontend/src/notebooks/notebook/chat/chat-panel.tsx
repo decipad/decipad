@@ -42,6 +42,10 @@ import {
   ToolInvocationUIPart,
   ToolInvocation,
 } from '@ai-sdk/ui-utils';
+import {
+  useGetNotebookByIdQuery,
+  useUpsertWorkspaceQueryMutation,
+} from '@decipad/graphql-client';
 
 export function ChatPanel({
   className: _className,
@@ -51,11 +55,25 @@ export function ChatPanel({
   const [bearerToken, setBearerToken] = useState('');
 
   const [stringifyContext, aiContext] = useNotebookWithIdState(
-    (s) => [s.stringifyContext, s.aiContext] as const
+    (s) => [s.stringifyContext, s.aiContext] as const,
   );
 
   const { notebookId } = useNotebookRoute();
   const handleToolCall = useToolCalls();
+
+  const [{ data }] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
+
+  const [, upsertQuery] = useUpsertWorkspaceQueryMutation();
+
+  useEffect(() => {
+    const workspace = data?.getPadById?.workspace;
+    if (workspace == null) {
+      return;
+    }
+
+    console.log(workspace.queries);
+    upsertQuery({ query: 'bruhhhh', workspaceId: workspace.id });
+  }, [data]);
 
   useEffect(() => {
     (async () => {
@@ -100,7 +118,7 @@ export function ChatPanel({
     onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
   });
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
-    toolsRequiringConfirmation
+    toolsRequiringConfirmation,
   );
 
   // To disable input while confirmation is pending
@@ -109,8 +127,8 @@ export function ChatPanel({
       (part) =>
         part.type === 'tool-invocation' &&
         part.toolInvocation.state === 'call' &&
-        toolsRequiringConfirmationKeys.includes(part.toolInvocation.toolName)
-    )
+        toolsRequiringConfirmationKeys.includes(part.toolInvocation.toolName),
+    ),
   );
 
   const handleSubmitMessage = () => {
@@ -125,7 +143,7 @@ export function ChatPanel({
           context: stringifyContext(),
           mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
         },
-      }
+      },
     );
 
     setInput('');
@@ -152,7 +170,7 @@ export function ChatPanel({
         {messages.map((message) => {
           if (message.role !== 'user') {
             const toolsByOtherAgents = message?.annotations?.filter(
-              (y) => !!y && typeof y === 'object' && 'toolInvocation' in y
+              (y) => !!y && typeof y === 'object' && 'toolInvocation' in y,
             ) as unknown as ToolInvocationUIPart[];
 
             const parts = [
@@ -475,8 +493,8 @@ function AutoToolCalls({
             args?.chartType === 'line'
               ? ChartLine
               : args?.chartType === 'bar'
-              ? BarChart
-              : ChartPie
+                ? BarChart
+                : ChartPie
           }
           state={state}
           successMessage={
@@ -572,7 +590,7 @@ function AutoToolCalls({
             }
             loadingMessage="Creating a plan..."
           />
-        )
+        ),
       );
     default:
       return (

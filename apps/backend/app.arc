@@ -340,6 +340,7 @@ datalakes
 
 queries
   id *String
+  workspace_id String
 
 @tables-indexes
 workspacesubscriptions
@@ -536,7 +537,6 @@ resourceusagehistory
   name byResource
 
 queries
-  # Compositve key: /workspaces/:workspace_id
   workspace_id *String
   name byWorkspace
 

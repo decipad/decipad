@@ -50,7 +50,6 @@ import {
 } from './helpers';
 import { getBoolean } from '@decipad/backend-utils';
 import { nanoid } from 'nanoid';
-import { notFound } from 'boom';
 
 const workspaces = resource('workspace');
 
@@ -408,7 +407,7 @@ const resolvers: Resolvers = {
 
       const workspace = await data.workspaces.get({ id: workspaceId });
       if (workspace == null) {
-        throw notFound('This workspace does not exist');
+        throw Boom.notFound('This workspace does not exist');
       }
 
       const queryId = id ?? nanoid();
