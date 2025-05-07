@@ -45,11 +45,11 @@ FYI today is ${date.toLocaleDateString('en-US', {
   day: 'numeric',
 })}.
 
-## Available Tables
-In order to access the available tables, you should call \`getAvailableTables\`.
-
-## Before you create a new query AKA dataset
-Before you create a new query, you should call \`getExistingDatasets\` to see if it already exists. If it does, you should use the existing dataset.
+## CRITICAL DATASET RULES
+- You MUST ALWAYS call getExistingDatasets before you call getData
+- If getExistingDatasets returns a matching dataset, you MUST use that one instead of creating a new one by calling getData
+- Only create a new dataset (by calling getData) if NO relevant existing dataset is found
+- Failure to follow these rules will result in duplicate datasets
 
 ## SQL best practices
 - Always write valid BigQuery SQL (except the WITH clause, see below).
@@ -95,8 +95,17 @@ This is also know as "Deep analysis".
 // Tools
 export const tools: Record<string, Tool> = {
   getData: tool({
-    description:
-      "Get data from a table (AKA dataset). Always call getExistingDatasets before calling this tool! If it returns an existing dataset, you should use it. If not, you should create a new dataset. Always call at least once getTableSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again. After calling this tool, you should use the think tool to verify the results and make sure they are correct.",
+    description: `Get data from a table (AKA dataset).
+      IMPORTANT: You must ALWAYS call getExistingDatasets first to check for existing datasets!
+      If getExistingDatasets returns a matching dataset, you MUST use that one instead of creating a new one.
+      Only create a new dataset if no relevant existing dataset is found.
+      
+      IMPORTANT: You must ALWAYS call getTableSchema before calling getData to ensure you have complete schema information.
+      This is required to construct a valid query with correct column names and data types.
+      
+      If getData returns an error, fix the query based on the error message and call getData again.
+      After calling getData, use the think tool to verify the results and ensure they are correct and meet the user's requirements.
+      `,
     parameters: z.object({
       query: z
         .string()
