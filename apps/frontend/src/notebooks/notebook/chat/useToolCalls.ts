@@ -64,8 +64,9 @@ export type UseToolCallsReturn = (args: {
       >;
 }) => Promise<unknown | undefined>;
 
-const glowingColor = {
+const glowingOptions = {
   colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
+  timeout: 1000,
 };
 
 export const useToolCalls = (): UseToolCallsReturn => {
@@ -85,7 +86,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
         case 'getData': {
           assert(controller != null);
 
-          const glow = new Glowing(main!, glowingColor);
+          const glow = new Glowing(main!, glowingOptions);
 
           glow.show();
 
@@ -168,7 +169,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
         }
 
         case 'saveData': {
-          const glow = new Glowing(main!, glowingColor);
+          const glow = new Glowing(main!, glowingOptions);
           glow.show();
 
           const { varName } = toolCall.args;
@@ -180,8 +181,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
             getNotebookIntegrationStore(notebookId).getState();
 
           integration.onCreate(controller, onBeforeCreate);
-
-          setTimeout(() => glow.remove(), 1500);
 
           return `Data saved to \`${varName}\`!`;
         }
@@ -206,12 +205,11 @@ export const useToolCalls = (): UseToolCallsReturn => {
               mappedElements.forEach((e) => {
                 const glowing = new Glowing(
                   document.querySelector(`[data-element-id="${e.id}"]`)!,
-                  glowingColor
+                  glowingOptions
                 );
                 glowing.show();
-                setTimeout(() => glowing.remove(), 1500);
               }),
-            3000
+            100
           );
 
           return 'Text appended';
@@ -248,10 +246,9 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const glowing = new Glowing(
             document.querySelector(`[data-element-id="${plotElement.id}"]`)!,
-            glowingColor
+            glowingOptions
           );
           glowing.show();
-          setTimeout(() => glowing.remove(), 1000);
 
           return 'Chart appended';
         }
@@ -286,10 +283,9 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const glowing = new Glowing(
             document.querySelector(`[data-element-id="${id}"]`)!,
-            glowingColor
+            glowingOptions
           );
           glowing.show();
-          setTimeout(() => glowing.remove(), 1500);
 
           return 'Text changed';
         }
