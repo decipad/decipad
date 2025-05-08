@@ -169,6 +169,9 @@ export const handler = streamifyResponse(async (event, responseStream) => {
         messages = body.messages;
       }
     }
+    console.log('💬 ~ handler ~ messages:', messages);
+
+    console.log('💽 ~ handler ~ body.data:', body.data);
 
     if (body.data?.context?.length) {
       const messagesWithContext: Array<Message> = [
@@ -376,13 +379,9 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
           const system = systemPrompt(new Date());
 
-          console.log('🚀 ~ execute: ~ model:', model);
-
           try {
             const result = streamText({
-              model: provider(model, {
-                useSearchGrounding: true,
-              }),
+              model: provider(model),
               messages: processedMessages as any, // TODO: fix this type
               tools: processedTools,
               system,
@@ -410,6 +409,9 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   return null; // do not attempt to fix invalid tool names
                 }
 
+                // log info trying to fix tool call
+                console.log('🔨 Trying to fix tool call:', toolCall);
+
                 const tool =
                   toolsObj[toolCall.toolName as keyof typeof toolsObj];
 
@@ -429,13 +431,6 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                 return { ...toolCall, args: JSON.stringify(repairedArgs) };
               },
             });
-
-            // Add search grounding to the data stream
-            if (result.sources) {
-              dataStream.writeMessageAnnotation(
-                result.sources as unknown as JSONValue
-              );
-            }
 
             result.mergeIntoDataStream(dataStream);
           } catch (error) {
