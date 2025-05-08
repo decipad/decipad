@@ -85,7 +85,7 @@ export function ChatPanel({
     addToolResult,
     data,
   } = useChat({
-    api: `${apiRouteURL}?provider=googleVertex&model=gemini-2.5-pro-preview-05-06`,
+    api: `${apiRouteURL}?provider=openai&model=gpt-4.1`,
     fetch: (url, options) => {
       return fetch(url, {
         ...options,
@@ -593,7 +593,7 @@ function AutoToolCalls({
         )
       );
 
-    case 'multipleQuestions':
+    case 'askQuestions':
       if (state === 'call') {
         return (
           <MultipleQuestionsUI
