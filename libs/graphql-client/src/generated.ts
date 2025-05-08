@@ -274,6 +274,7 @@ export type Mutation = {
   updateSelf: User;
   updateWorkspace: Workspace;
   upsertWorkspaceNumber?: Maybe<Workspace>;
+  upsertWorkspaceQuery: WorkspaceQuery;
 };
 
 
@@ -691,6 +692,13 @@ export type MutationUpdateWorkspaceArgs = {
 export type MutationUpsertWorkspaceNumberArgs = {
   workspaceId: Scalars['ID']['input'];
   workspaceNumber: WorkspaceNumberInput;
+};
+
+
+export type MutationUpsertWorkspaceQueryArgs = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  query: Scalars['String']['input'];
+  workspaceId: Scalars['ID']['input'];
 };
 
 export type NewResourceQuotaLimit = {
@@ -1248,6 +1256,7 @@ export type Workspace = {
   name: Scalars['String']['output'];
   pads: PagedPadResult;
   plan?: Maybe<SubscriptionPlansNames>;
+  queries: Array<WorkspaceQuery>;
   resourceUsages?: Maybe<Array<Maybe<ResourceUsage>>>;
   roles?: Maybe<Array<Role>>;
   secrets: Array<Secret>;
@@ -1285,6 +1294,12 @@ export type WorkspaceNumberInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   name: Scalars['String']['input'];
   origin: Scalars['String']['input'];
+};
+
+export type WorkspaceQuery = {
+  __typename?: 'WorkspaceQuery';
+  id: Scalars['ID']['output'];
+  query: Scalars['String']['output'];
 };
 
 export type WorkspaceSubscription = {
@@ -1383,7 +1398,7 @@ export type ClaimNotebookMutationVariables = Exact<{
 }>;
 
 
-export type ClaimNotebookMutation = { __typename?: 'Mutation', claimNotebook?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, sectionId?: string | null, workspaceId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } | null };
+export type ClaimNotebookMutation = { __typename?: 'Mutation', claimNotebook?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, sectionId?: string | null, workspaceId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } | null };
 
 export type CreateAnnotationMutationVariables = Exact<{
   content: Scalars['String']['input'];
@@ -1419,7 +1434,7 @@ export type CreateNotebookMutationVariables = Exact<{
 }>;
 
 
-export type CreateNotebookMutation = { __typename?: 'Mutation', createPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, sectionId?: string | null, workspaceId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
+export type CreateNotebookMutation = { __typename?: 'Mutation', createPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, sectionId?: string | null, workspaceId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
 
 export type CreateSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -1517,7 +1532,7 @@ export type DuplicateNotebookMutationVariables = Exact<{
 }>;
 
 
-export type DuplicateNotebookMutation = { __typename?: 'Mutation', duplicatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, sectionId?: string | null, workspaceId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
+export type DuplicateNotebookMutation = { __typename?: 'Mutation', duplicatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, sectionId?: string | null, workspaceId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
 
 export type GetCreateAttachmentFormMutationVariables = Exact<{
   notebookId: Scalars['ID']['input'];
@@ -1534,7 +1549,7 @@ export type ImportNotebookMutationVariables = Exact<{
 }>;
 
 
-export type ImportNotebookMutation = { __typename?: 'Mutation', importPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, sectionId?: string | null, workspaceId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
+export type ImportNotebookMutation = { __typename?: 'Mutation', importPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, sectionId?: string | null, workspaceId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
 
 export type MoveNotebookMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1627,7 +1642,7 @@ export type UnarchiveNotebookMutationVariables = Exact<{
 }>;
 
 
-export type UnarchiveNotebookMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
+export type UnarchiveNotebookMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
 
 export type UnsafePermissionsMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -1683,7 +1698,7 @@ export type UpdateNotebookArchiveMutationVariables = Exact<{
 }>;
 
 
-export type UpdateNotebookArchiveMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
+export type UpdateNotebookArchiveMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
 
 export type UpdateNotebookIconMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1691,7 +1706,7 @@ export type UpdateNotebookIconMutationVariables = Exact<{
 }>;
 
 
-export type UpdateNotebookIconMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
+export type UpdateNotebookIconMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
 
 export type UpdateNotebookNumberFormattingMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1699,7 +1714,7 @@ export type UpdateNotebookNumberFormattingMutationVariables = Exact<{
 }>;
 
 
-export type UpdateNotebookNumberFormattingMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
+export type UpdateNotebookNumberFormattingMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
 
 export type UpdateNotebookStatusMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1707,7 +1722,7 @@ export type UpdateNotebookStatusMutationVariables = Exact<{
 }>;
 
 
-export type UpdateNotebookStatusMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
+export type UpdateNotebookStatusMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
 
 export type UpdateNotebookAllowDuplicateMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1769,6 +1784,15 @@ export type UpsertWorkspaceNumberMutationVariables = Exact<{
 
 export type UpsertWorkspaceNumberMutation = { __typename?: 'Mutation', upsertWorkspaceNumber?: { __typename?: 'Workspace', id: string, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null };
 
+export type UpsertWorkspaceQueryMutationVariables = Exact<{
+  workspaceId: Scalars['ID']['input'];
+  id?: InputMaybe<Scalars['ID']['input']>;
+  query: Scalars['String']['input'];
+}>;
+
+
+export type UpsertWorkspaceQueryMutation = { __typename?: 'Mutation', upsertWorkspaceQuery: { __typename?: 'WorkspaceQuery', id: string, query: string } };
+
 export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1810,7 +1834,7 @@ export type CollaboratorFragment = { __typename?: 'User', id: string, image?: st
 
 export type WorkspaceSubscriptionDataFragment = { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null };
 
-export type EditorNotebookFragment = { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> };
+export type EditorNotebookFragment = { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> };
 
 export type GetNotebookByIdQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1818,7 +1842,7 @@ export type GetNotebookByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetNotebookByIdQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } | null };
+export type GetNotebookByIdQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, numberFormatting?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, membersCount?: number | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }>, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, query: string }> } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } | null };
 
 export type UserAccessMetaFragment = { __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null };
 
@@ -1987,6 +2011,10 @@ export const EditorNotebookFragmentDoc = gql`
       name
       encoding
       origin
+    }
+    queries {
+      id
+      query
     }
   }
   padConnectionParams {
@@ -3003,6 +3031,18 @@ export const UpsertWorkspaceNumberDocument = gql`
 export function useUpsertWorkspaceNumberMutation() {
   return Urql.useMutation<UpsertWorkspaceNumberMutation, UpsertWorkspaceNumberMutationVariables>(UpsertWorkspaceNumberDocument);
 };
+export const UpsertWorkspaceQueryDocument = gql`
+    mutation UpsertWorkspaceQuery($workspaceId: ID!, $id: ID, $query: String!) {
+  upsertWorkspaceQuery(workspaceId: $workspaceId, id: $id, query: $query) {
+    id
+    query
+  }
+}
+    `;
+
+export function useUpsertWorkspaceQueryMutation() {
+  return Urql.useMutation<UpsertWorkspaceQueryMutation, UpsertWorkspaceQueryMutationVariables>(UpsertWorkspaceQueryDocument);
+};
 export const GetCreditsPlansDocument = gql`
     query GetCreditsPlans {
   getCreditsPlans {
@@ -3313,6 +3353,7 @@ export type GraphCacheKeysConfig = {
   Workspace?: (data: WithTypename<Workspace>) => null | string,
   WorkspaceAccess?: (data: WithTypename<WorkspaceAccess>) => null | string,
   WorkspaceNumber?: (data: WithTypename<WorkspaceNumber>) => null | string,
+  WorkspaceQuery?: (data: WithTypename<WorkspaceQuery>) => null | string,
   WorkspaceSubscription?: (data: WithTypename<WorkspaceSubscription>) => null | string,
   WorkspacesChanges?: (data: WithTypename<WorkspacesChanges>) => null | string
 }
@@ -3684,6 +3725,7 @@ export type GraphCacheResolvers = {
     name?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Scalars['String'] | string>,
     pads?: GraphCacheResolver<WithTypename<Workspace>, WorkspacePadsArgs, WithTypename<PagedPadResult> | string>,
     plan?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, SubscriptionPlansNames | string>,
+    queries?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<WorkspaceQuery> | string>>,
     resourceUsages?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<ResourceUsage> | string>>,
     roles?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<Role> | string>>,
     secrets?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<Secret> | string>>,
@@ -3701,6 +3743,10 @@ export type GraphCacheResolvers = {
     id?: GraphCacheResolver<WithTypename<WorkspaceNumber>, Record<string, never>, Scalars['ID'] | string>,
     name?: GraphCacheResolver<WithTypename<WorkspaceNumber>, Record<string, never>, Scalars['String'] | string>,
     origin?: GraphCacheResolver<WithTypename<WorkspaceNumber>, Record<string, never>, Scalars['String'] | string>
+  },
+  WorkspaceQuery?: {
+    id?: GraphCacheResolver<WithTypename<WorkspaceQuery>, Record<string, never>, Scalars['ID'] | string>,
+    query?: GraphCacheResolver<WithTypename<WorkspaceQuery>, Record<string, never>, Scalars['String'] | string>
   },
   WorkspaceSubscription?: {
     credits?: GraphCacheResolver<WithTypename<WorkspaceSubscription>, Record<string, never>, Scalars['Int'] | string>,
@@ -3791,7 +3837,8 @@ export type GraphCacheOptimisticUpdaters = {
   updateSectionInWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateSectionInWorkspaceArgs, Maybe<Scalars['Boolean']>>,
   updateSelf?: GraphCacheOptimisticMutationResolver<MutationUpdateSelfArgs, WithTypename<User>>,
   updateWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateWorkspaceArgs, WithTypename<Workspace>>,
-  upsertWorkspaceNumber?: GraphCacheOptimisticMutationResolver<MutationUpsertWorkspaceNumberArgs, Maybe<WithTypename<Workspace>>>
+  upsertWorkspaceNumber?: GraphCacheOptimisticMutationResolver<MutationUpsertWorkspaceNumberArgs, Maybe<WithTypename<Workspace>>>,
+  upsertWorkspaceQuery?: GraphCacheOptimisticMutationResolver<MutationUpsertWorkspaceQueryArgs, WithTypename<WorkspaceQuery>>
 };
 
 export type GraphCacheUpdaters = {
@@ -3890,7 +3937,8 @@ export type GraphCacheUpdaters = {
     updateSectionInWorkspace?: GraphCacheUpdateResolver<{ updateSectionInWorkspace: Maybe<Scalars['Boolean']> }, MutationUpdateSectionInWorkspaceArgs>,
     updateSelf?: GraphCacheUpdateResolver<{ updateSelf: WithTypename<User> }, MutationUpdateSelfArgs>,
     updateWorkspace?: GraphCacheUpdateResolver<{ updateWorkspace: WithTypename<Workspace> }, MutationUpdateWorkspaceArgs>,
-    upsertWorkspaceNumber?: GraphCacheUpdateResolver<{ upsertWorkspaceNumber: Maybe<WithTypename<Workspace>> }, MutationUpsertWorkspaceNumberArgs>
+    upsertWorkspaceNumber?: GraphCacheUpdateResolver<{ upsertWorkspaceNumber: Maybe<WithTypename<Workspace>> }, MutationUpsertWorkspaceNumberArgs>,
+    upsertWorkspaceQuery?: GraphCacheUpdateResolver<{ upsertWorkspaceQuery: WithTypename<WorkspaceQuery> }, MutationUpsertWorkspaceQueryArgs>
   },
   Subscription?: {
     hello?: GraphCacheUpdateResolver<{ hello: Maybe<Scalars['String']> }, Record<string, never>>,
@@ -4241,6 +4289,7 @@ export type GraphCacheUpdaters = {
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     pads?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, WorkspacePadsArgs>,
     plan?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
+    queries?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     resourceUsages?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     roles?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     secrets?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
@@ -4258,6 +4307,10 @@ export type GraphCacheUpdaters = {
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceNumber>>, Record<string, never>>,
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceNumber>>, Record<string, never>>,
     origin?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceNumber>>, Record<string, never>>
+  },
+  WorkspaceQuery?: {
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceQuery>>, Record<string, never>>,
+    query?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceQuery>>, Record<string, never>>
   },
   WorkspaceSubscription?: {
     credits?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceSubscription>>, Record<string, never>>,

@@ -338,6 +338,10 @@ datalakes
   createdAt Number
   state String
 
+queries
+  id *String
+  workspace_id String
+
 @tables-indexes
 workspacesubscriptions
   workspace_id *String
@@ -531,6 +535,10 @@ annotations
 resourceusagehistory
   resource_uri *String
   name byResource
+
+queries
+  workspace_id *String
+  name byWorkspace
 
 @queues
 sendemail

@@ -273,6 +273,7 @@ export type Mutation = {
   updateSelf: User;
   updateWorkspace: Workspace;
   upsertWorkspaceNumber?: Maybe<Workspace>;
+  upsertWorkspaceQuery: WorkspaceQuery;
 };
 
 
@@ -690,6 +691,13 @@ export type MutationUpdateWorkspaceArgs = {
 export type MutationUpsertWorkspaceNumberArgs = {
   workspaceId: Scalars['ID']['input'];
   workspaceNumber: WorkspaceNumberInput;
+};
+
+
+export type MutationUpsertWorkspaceQueryArgs = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  query: Scalars['String']['input'];
+  workspaceId: Scalars['ID']['input'];
 };
 
 export type NewResourceQuotaLimit = {
@@ -1247,6 +1255,7 @@ export type Workspace = {
   name: Scalars['String']['output'];
   pads: PagedPadResult;
   plan?: Maybe<SubscriptionPlansNames>;
+  queries: Array<WorkspaceQuery>;
   resourceUsages?: Maybe<Array<Maybe<ResourceUsage>>>;
   roles?: Maybe<Array<Role>>;
   secrets: Array<Secret>;
@@ -1284,6 +1293,12 @@ export type WorkspaceNumberInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   name: Scalars['String']['input'];
   origin: Scalars['String']['input'];
+};
+
+export type WorkspaceQuery = {
+  __typename?: 'WorkspaceQuery';
+  id: Scalars['ID']['output'];
+  query: Scalars['String']['output'];
 };
 
 export type WorkspaceSubscription = {
@@ -1471,6 +1486,7 @@ export type ResolversTypes = {
   WorkspaceInput: WorkspaceInput;
   WorkspaceNumber: ResolverTypeWrapper<WorkspaceNumber>;
   WorkspaceNumberInput: WorkspaceNumberInput;
+  WorkspaceQuery: ResolverTypeWrapper<WorkspaceQuery>;
   WorkspaceSubscription: ResolverTypeWrapper<Omit<WorkspaceSubscription, 'workspace'> & { workspace?: Maybe<ResolversTypes['Workspace']> }>;
   WorkspacesChanges: ResolverTypeWrapper<Omit<WorkspacesChanges, 'added' | 'updated'> & { added: Array<ResolversTypes['Workspace']>, updated: Array<ResolversTypes['Workspace']> }>;
 };
@@ -1554,6 +1570,7 @@ export type ResolversParentTypes = {
   WorkspaceInput: WorkspaceInput;
   WorkspaceNumber: WorkspaceNumber;
   WorkspaceNumberInput: WorkspaceNumberInput;
+  WorkspaceQuery: WorkspaceQuery;
   WorkspaceSubscription: Omit<WorkspaceSubscription, 'workspace'> & { workspace?: Maybe<ResolversParentTypes['Workspace']> };
   WorkspacesChanges: Omit<WorkspacesChanges, 'added' | 'updated'> & { added: Array<ResolversParentTypes['Workspace']>, updated: Array<ResolversParentTypes['Workspace']> };
 };
@@ -1741,6 +1758,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   updateSelf?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateSelfArgs, 'props'>>;
   updateWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationUpdateWorkspaceArgs, 'id' | 'workspace'>>;
   upsertWorkspaceNumber?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<MutationUpsertWorkspaceNumberArgs, 'workspaceId' | 'workspaceNumber'>>;
+  upsertWorkspaceQuery?: Resolver<ResolversTypes['WorkspaceQuery'], ParentType, ContextType, RequireFields<MutationUpsertWorkspaceQueryArgs, 'query' | 'workspaceId'>>;
 };
 
 export type NewResourceQuotaLimitResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['NewResourceQuotaLimit'] = ResolversParentTypes['NewResourceQuotaLimit']> = {
@@ -2115,6 +2133,7 @@ export type WorkspaceResolvers<ContextType = GraphqlContext, ParentType extends 
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   pads?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<WorkspacePadsArgs, 'page'>>;
   plan?: Resolver<Maybe<ResolversTypes['SubscriptionPlansNames']>, ParentType, ContextType>;
+  queries?: Resolver<Array<ResolversTypes['WorkspaceQuery']>, ParentType, ContextType>;
   resourceUsages?: Resolver<Maybe<Array<Maybe<ResolversTypes['ResourceUsage']>>>, ParentType, ContextType>;
   roles?: Resolver<Maybe<Array<ResolversTypes['Role']>>, ParentType, ContextType>;
   secrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType>;
@@ -2136,6 +2155,12 @@ export type WorkspaceNumberResolvers<ContextType = GraphqlContext, ParentType ex
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   origin?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type WorkspaceQueryResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceQuery'] = ResolversParentTypes['WorkspaceQuery']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  query?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -2218,6 +2243,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   Workspace?: WorkspaceResolvers<ContextType>;
   WorkspaceAccess?: WorkspaceAccessResolvers<ContextType>;
   WorkspaceNumber?: WorkspaceNumberResolvers<ContextType>;
+  WorkspaceQuery?: WorkspaceQueryResolvers<ContextType>;
   WorkspaceSubscription?: WorkspaceSubscriptionResolvers<ContextType>;
   WorkspacesChanges?: WorkspacesChangesResolvers<ContextType>;
 };

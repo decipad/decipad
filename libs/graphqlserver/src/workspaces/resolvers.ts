@@ -49,6 +49,7 @@ import {
   maybeThrowForbidden,
 } from './helpers';
 import { getBoolean } from '@decipad/backend-utils';
+import { nanoid } from 'nanoid';
 
 const workspaces = resource('workspace');
 
@@ -400,6 +401,37 @@ const resolvers: Resolvers = {
 
       return dbGetWorkspaceById(workspaceId, context);
     },
+
+    async upsertWorkspaceQuery(_, { id, workspaceId, query }, __) {
+      const data = await tables();
+
+      const workspace = await data.workspaces.get({ id: workspaceId });
+      if (workspace == null) {
+        throw Boom.notFound('This workspace does not exist');
+      }
+
+      const queryId = id ?? nanoid();
+      const existingQuery = await data.queries.get({ id: queryId });
+
+      if (existingQuery != null) {
+        return existingQuery;
+      }
+
+      if (existingQuery == null) {
+        await data.queries.put({
+          id: queryId,
+          workspace_id: workspace.id,
+          query,
+        });
+
+        return {
+          id: queryId,
+          query,
+        };
+      } else {
+        return existingQuery;
+      }
+    },
   },
 
   Workspace: {
@@ -565,6 +597,23 @@ const resolvers: Resolvers = {
         name: workspaceNumberRecord.name,
         encoding: workspaceNumberRecord.encoding,
         origin: workspaceNumberRecord.origin ?? '',
+      }));
+    },
+
+    async queries(workspace) {
+      const data = await tables();
+
+      const { Items: workspaceQueries } = await data.queries.query({
+        IndexName: 'byWorkspace',
+        KeyConditionExpression: 'workspace_id = :workspace_id',
+        ExpressionAttributeValues: {
+          ':workspace_id': workspace.id,
+        },
+      });
+
+      return workspaceQueries.map((query) => ({
+        id: query.id,
+        query: query.query,
       }));
     },
   },

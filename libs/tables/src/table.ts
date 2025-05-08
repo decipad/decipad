@@ -24,6 +24,7 @@ const enhancedTables: Set<keyof DataTables> = new Set([
   'externaldatasnapshots',
   'workspacenumbers',
   'datalakes',
+  'queries',
 ]);
 
 const observedTables: Set<keyof DataTables> = new Set([
