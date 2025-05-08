@@ -83,9 +83,9 @@ export function ChatPanel({
     stop,
     setMessages,
     addToolResult,
-    data,
   } = useChat({
-    api: `${apiRouteURL}?provider=openai&model=gpt-4.1`,
+    api: `${apiRouteURL}?provider=openai&model=gpt-4o-mini`,
+    sendExtraMessageFields: true,
     fetch: (url, options) => {
       return fetch(url, {
         ...options,
@@ -100,12 +100,13 @@ export function ChatPanel({
       { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
     ],
     maxSteps: 50,
+    onFinish: (message) => {
+      console.info('💬 ~ onFinish ~ messages:', messages);
+      console.info('💬 ~ onFinish ~ last message:', message);
+    },
     // TODO: fix this type
     onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
   });
-  console.log('🚀 ~ data:', data);
-
-  console.log('🚀 ~ messages:', messages);
 
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
     toolsRequiringConfirmation
@@ -121,7 +122,6 @@ export function ChatPanel({
     )
   );
 
-  console.log('messageValues:', messageValues);
   const handleSubmitMessage = () => {
     if (status === 'streaming') {
       return;
@@ -131,13 +131,13 @@ export function ChatPanel({
       {
         content: input,
         role: 'user',
-        annotations: { userSelections: messageValues },
+        annotations: [{ messageFormValues: messageValues }],
       },
       {
         data: {
           context: stringifyContext(),
           mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
-          userSelections: messageValues,
+          messageFormValues: messageValues,
         },
       }
     );
@@ -152,7 +152,6 @@ export function ChatPanel({
   };
 
   const isLoading = pendingToolCallConfirmation || status !== 'ready';
-  // console.log(messages);
 
   return (
     <div
