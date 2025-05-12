@@ -42,6 +42,7 @@ import {
   ToolInvocationUIPart,
   ToolInvocation,
 } from '@ai-sdk/ui-utils';
+import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 
 export function ChatPanel({
   className: _className,
@@ -55,6 +56,11 @@ export function ChatPanel({
   );
 
   const { notebookId } = useNotebookRoute();
+  const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+
+  const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
   const handleToolCall = useToolCalls();
 
   useEffect(() => {
@@ -124,6 +130,7 @@ export function ChatPanel({
         data: {
           context: stringifyContext(),
           mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
+          workspaceId: workspaceId || '',
         },
       }
     );

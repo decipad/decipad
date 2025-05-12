@@ -91,23 +91,42 @@ This is also know as "Deep analysis".
 
 // Tools
 export const tools: Record<string, Tool> = {
-  getData: tool({
-    description:
-      "Get data from a table (AKA dataset). Always call at least once getTableSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again. After calling this tool, you should use the think tool to verify the results and make sure they are correct.",
+  // getData: tool({
+  //   description:
+  //     "Get data from a table (AKA dataset). Always call at least once getTableSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again. After calling this tool, you should use the think tool to verify the results and make sure they are correct.",
+  //   parameters: z.object({
+  //     query: z
+  //       .string()
+  //       .describe(
+  //         'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
+  //       ),
+  //     varName: z
+  //       .string()
+  //       .describe('The name of the variable using Pascal_Snake_Case'),
+  //     description: z
+  //       .string()
+  //       .describe(
+  //         'A description of the data you are getting. It should be between 15 and 30 words. This will be used to give AI context about the data.'
+  //       ),
+  //   }),
+  // }),
+
+  getQueries: tool({
+    description: 'Get the available queries',
+    parameters: z.object({}),
+  }),
+
+  runQuery: tool({
+    description: 'Run a query',
     parameters: z.object({
-      query: z
-        .string()
-        .describe(
-          'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
-        ),
-      varName: z
-        .string()
-        .describe('The name of the variable using Pascal_Snake_Case'),
-      description: z
-        .string()
-        .describe(
-          'A description of the data you are getting. It should be between 15 and 30 words. This will be used to give AI context about the data.'
-        ),
+      query: z.string().describe('The query to run'),
+    }),
+  }),
+
+  addQueryToNotebook: tool({
+    description: 'Add a query to the notebook',
+    parameters: z.object({
+      query: z.string().describe('The query to add'),
     }),
   }),
 

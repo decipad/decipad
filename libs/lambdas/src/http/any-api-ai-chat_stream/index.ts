@@ -33,6 +33,7 @@ import {
 } from 'libs/ai-shared/src/tools';
 import { enhanceResponseStream } from './enhanceResponseStream';
 import { queryWorkspaceTables } from 'libs/backend-data-lake/src/services/queryWorkspace';
+import { tables } from 'libs/tables/src/tables';
 
 const providers = {
   openai: () =>
@@ -78,6 +79,7 @@ type RequestBody = {
   data?: {
     context?: string;
     mode?: 'notebook' | 'data-mode';
+    workspaceId?: string;
   };
 };
 
@@ -144,6 +146,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       data: {
         context: '',
         mode: 'notebook',
+        workspaceId: '',
       },
     };
 
@@ -248,6 +251,25 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   console.error('Error in getTableSchema:', error);
                   return `Error in getTableSchema: ${error}`;
                 }
+              },
+              getQueries: async () => {
+                console.log('🚀 ~ execute: ~ getQueries:');
+                const data = await tables();
+                const { Items: queries } = await data.queries.query({
+                  IndexName: 'byWorkspace',
+                  KeyConditionExpression: 'workspace_id = :workspace_id',
+                  ExpressionAttributeValues: {
+                    ':workspace_id': body.data?.workspaceId || '',
+                  },
+                });
+                if (!queries || queries.length === 0) {
+                  return 'There are no saved queries available in this workspace.';
+                }
+
+                const queryList = queries
+                  .map((q) => `- ID: ${q.id}, Query: ${q.query}`)
+                  .join('\n');
+                return `Here are the saved queries available in this workspace:\n\n${queryList}\n\nYou can reference these queries by their ID.`;
               },
               // @ts-expect-error TODO: fix this type
               handoverAnalysis: async (args, { toolCallId }) => {
