@@ -8,7 +8,7 @@ const createQueryRequestBodyParser = once(() =>
   z.object({
     time: z.number(),
     query: z.string(),
-  }),
+  })
 );
 
 const MAX_COL_SIZE = 10000;
@@ -31,7 +31,7 @@ const bigQuery = async (workspaceId: string, query: string) => {
       location: 'EU',
       defaultDataset: {
         projectId: 'datalakedevproject',
-        datasetId: `workspaces_${(id).replaceAll('-', '_')}`,
+        datasetId: `workspaces_${id.replaceAll('-', '_')}`,
       },
     })
     .then(([j]) => j.getQueryResults());
@@ -40,7 +40,7 @@ const bigQuery = async (workspaceId: string, query: string) => {
 const tableQueryValidator = z.array(
   z.strictObject({
     table_id: z.string(),
-  }),
+  })
 );
 
 const getWithStatement =
@@ -57,7 +57,7 @@ const getWithStatement =
 const prepareQuery = async (workspaceId: string, date: Date, query: string) => {
   const [rows] = await bigQuery(
     workspaceId,
-    GET_WORKSPACE_TABLES_WITH_TIME_TRAVELING,
+    GET_WORKSPACE_TABLES_WITH_TIME_TRAVELING
   );
 
   const tableRows = tableQueryValidator.parse(rows);
@@ -72,7 +72,7 @@ const prepareQuery = async (workspaceId: string, date: Date, query: string) => {
 const _queryWorkspace = async (
   workspaceId: string,
   time: Date,
-  _query: string,
+  _query: string
 ) => {
   const query = await prepareQuery(workspaceId, time, _query);
   // eslint-disable-next-line no-console
@@ -87,7 +87,7 @@ const _queryWorkspace = async (
 
     if (rows.length > MAX_COL_SIZE) {
       throw badData(
-        `Result has too much data.Please use a WHERE or a LIMIT clause to filter the result.`,
+        `Result has too much data.Please use a WHERE or a LIMIT clause to filter the result.`
       );
     }
     const fields: Array<{ name?: string; type?: string }> =
@@ -95,8 +95,8 @@ const _queryWorkspace = async (
     return prepareForJSON(
       rowsToColumns({ rows, fields }),
       Object.fromEntries(
-        fields.map((field) => [field.name ?? '', field.type ?? '']),
-      ),
+        fields.map((field) => [field.name ?? '', field.type ?? ''])
+      )
     );
   } catch (e) {
     // eslint-disable-next-line no-console
@@ -111,7 +111,7 @@ const unwantedColumns = new Set(['_valid_from', '_valid_to']);
 
 const stripUnwantedColumns = (data: Record<string, Array<unknown>>) => {
   return Object.fromEntries(
-    Object.entries(data).filter(([key]) => !unwantedColumns.has(key)),
+    Object.entries(data).filter(([key]) => !unwantedColumns.has(key))
   );
 };
 
@@ -131,8 +131,8 @@ export const queryWorkspace = async (workspaceId: string, body: object) => {
     await _queryWorkspace(
       workspaceId,
       new Date(parsedBody.time),
-      parsedBody.query,
-    ),
+      parsedBody.query
+    )
   );
 };
 
