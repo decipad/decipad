@@ -14,6 +14,13 @@ const createQueryRequestBodyParser = once(() =>
 const MAX_COL_SIZE = 10000;
 const GET_WORKSPACE_TABLES_QUERY = `SELECT table_id, row_count FROM __TABLES__;`;
 
+const GET_WORKSPACE_TABLES_WITH_TIME_TRAVELING = `
+SELECT t.table_id FROM __TABLES__ t
+INNER JOIN INFORMATION_SCHEMA.COLUMNS c on c.table_name = t.table_id
+WHERE c.column_name = '_valid_from' OR c.column_name = '_valid_to'
+GROUP BY t.table_id;
+`;
+
 const bigQuery = async (workspaceId: string, query: string) => {
   const id = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID ?? workspaceId;
   const client = await getDataLakeConnection(workspaceId);
@@ -33,7 +40,6 @@ const bigQuery = async (workspaceId: string, query: string) => {
 const tableQueryValidator = z.array(
   z.strictObject({
     table_id: z.string(),
-    row_count: z.number(),
   }),
 );
 
@@ -44,12 +50,15 @@ const getWithStatement =
     SELECT *
     FROM ${tableName}
     WHERE
-    _valid_from <= CAST("${time.toISOString}" as TIMESTAMP) AND
+    _valid_from <= CAST("${time.toISOString()}" as TIMESTAMP) AND
     _valid_to > CAST("${time.toISOString()}" as TIMESTAMP))`;
   };
 
 const prepareQuery = async (workspaceId: string, date: Date, query: string) => {
-  const [rows] = await bigQuery(workspaceId, GET_WORKSPACE_TABLES_QUERY);
+  const [rows] = await bigQuery(
+    workspaceId,
+    GET_WORKSPACE_TABLES_WITH_TIME_TRAVELING,
+  );
 
   const tableRows = tableQueryValidator.parse(rows);
   const withStatement = `WITH ${tableRows
