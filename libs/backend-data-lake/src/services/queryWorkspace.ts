@@ -1,10 +1,8 @@
 import { badData, badRequest, notFound } from '@hapi/boom';
 import { getDataLakeConnection } from '../utils/getDataLakeConnection';
 import { prepareForJSON, rowsToColumns } from '@decipad/backend-external-db';
-import { getDataLake, getEnrichedDataLake } from './getDataLake';
 import { once } from '@decipad/utils';
 import { z } from 'zod';
-import { fakeFullDatalakeRecord } from '../routes/fakeFullDatalakeRecord';
 
 const createQueryRequestBodyParser = once(() =>
   z.object({
@@ -35,7 +33,7 @@ const _queryWorkspace = async (
   // if (!lake) {
   //   throw notFound('Data lake not found');
   // }
-  const client = await getDataLakeConnection(workspaceId);
+  const client = await getDataLakeConnection(); // workspaceId);
 
   // eslint-disable-next-line no-console
   console.warn('preparedQuery', preparedQuery);
