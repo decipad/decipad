@@ -32,6 +32,7 @@ export type ChangableVariableOptions = {
 type CommonTableProps = {
   tableResult: Result.Result<'table'>;
   hiddenColumns: Array<string>;
+  className?: string;
 };
 
 export type ConnectionTableProps =
@@ -272,7 +273,7 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
   }
 
   return (
-    <TableWrapper padLeft={props.type === 'static'}>
+    <TableWrapper className={props.className} padLeft={props.type === 'static'}>
       <StyledTable contentEditable={false}>
         <TableHeader {...props} />
         <tbody>

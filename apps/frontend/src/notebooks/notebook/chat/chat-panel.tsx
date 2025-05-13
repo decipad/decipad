@@ -112,8 +112,6 @@ export function ChatPanel({
     toolsRequiringConfirmation
   );
 
-  console.log('🚀 ~ messages:', messages);
-
   // To disable input while confirmation is pending
   const pendingToolCallConfirmation = messages.some((m: Message) =>
     m.parts?.some(
@@ -174,7 +172,7 @@ export function ChatPanel({
 
             return (
               <ChatMessage key={message.id} id={message.id}>
-                <div className="flex flex-col gap-4 pl-1 pr-[10%]">
+                <div className="flex flex-col gap-4 pl-1 w-full pr-[10%]">
                   <AllToolCalls
                     message={message}
                     parts={parts}
@@ -382,11 +380,15 @@ function AutoToolCalls({
 
   switch (toolName) {
     case 'runQuery':
+      // @ts-ignore
       if (!toolInvocation.result) {
-        return <>Loading...</>;
+        return (
+          <div className="w-full h-[470px] rounded-md bg-slate-100 animate-pulse" />
+        );
       }
 
-      const result = toolInvocation.result.result;
+      // @ts-expect-error result is being checked above
+      const { result } = toolInvocation.result;
       const _table: Result.Result<'table'> = {
         type: {
           columnNames: Object.keys(result),
@@ -401,13 +403,15 @@ function AutoToolCalls({
           (row) => (start, end) => slice(from(row as Array<any>), start, end)
         ),
       };
-      console.log('table', _table);
       return (
-        <ConnectionTable
-          type="static"
-          tableResult={_table}
-          hiddenColumns={[]}
-        ></ConnectionTable>
+        <div className="w-full overflow-x-scroll rounded-md">
+          <ConnectionTable
+            type="static"
+            tableResult={_table}
+            hiddenColumns={[]}
+            className="pl-0!"
+          ></ConnectionTable>
+        </div>
       );
     case 'fetchDataQuery':
     case 'getData':
