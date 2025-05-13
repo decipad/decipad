@@ -699,6 +699,11 @@ export interface LogRecord extends TableRecordBase {
   expiresAt: number;
 }
 
+export interface QueryRecord extends TableRecordBase {
+  query: string;
+  workspace_id: string;
+}
+
 export interface DataLakeDataConnectionBase {
   connectionId: string;
   state: 'pending' | 'ready' | 'inactive';
@@ -818,6 +823,7 @@ export interface DataTables extends EnhancedDataTables {
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   logs: DataTable<LogRecord>;
+  queries: DataTable<QueryRecord>;
 }
 
 export type ConcreteRecord =

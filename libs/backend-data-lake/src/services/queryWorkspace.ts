@@ -12,52 +12,83 @@ const createQueryRequestBodyParser = once(() =>
 );
 
 const MAX_COL_SIZE = 10000;
-const getWorkspaceTablesQuery = `SELECT table_id, row_count FROM __TABLES__;`;
+const GET_WORKSPACE_TABLES_QUERY = `SELECT table_id, row_count FROM __TABLES__;`;
+
+const GET_WORKSPACE_TABLES_WITH_TIME_TRAVELING = `
+SELECT t.table_id FROM __TABLES__ t
+INNER JOIN INFORMATION_SCHEMA.COLUMNS c on c.table_name = t.table_id
+WHERE c.column_name = '_valid_from' OR c.column_name = '_valid_to'
+GROUP BY t.table_id;
+`;
+
+const bigQuery = async (workspaceId: string, query: string) => {
+  const id = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID ?? workspaceId;
+  const client = await getDataLakeConnection();
+
+  return client
+    .createQueryJob({
+      query,
+      location: 'EU',
+      defaultDataset: {
+        projectId: 'datalakedevproject',
+        datasetId: `workspaces_${id.replaceAll('-', '_')}`,
+      },
+    })
+    .then(([j]) => j.getQueryResults());
+};
+
+const tableQueryValidator = z.array(
+  z.strictObject({
+    table_id: z.string(),
+  })
+);
+
+const getWithStatement =
+  (time: Date) =>
+  (tableName: string): string => {
+    return `${tableName} AS (
+    SELECT *
+    FROM ${tableName}
+    WHERE
+    _valid_from <= CAST("${time.toISOString()}" as TIMESTAMP) AND
+    _valid_to > CAST("${time.toISOString()}" as TIMESTAMP))`;
+  };
+
+const prepareQuery = async (workspaceId: string, date: Date, query: string) => {
+  const [rows] = await bigQuery(
+    workspaceId,
+    GET_WORKSPACE_TABLES_WITH_TIME_TRAVELING
+  );
+
+  const tableRows = tableQueryValidator.parse(rows);
+  const withStatement = `WITH ${tableRows
+    .map((row) => row.table_id)
+    .map(getWithStatement(date))
+    .join(',')}`;
+
+  return `${withStatement} ${query}`;
+};
 
 const _queryWorkspace = async (
   workspaceId: string,
-  _time: Date,
-  query: string
+  time: Date,
+  _query: string
 ) => {
-  const preparedQuery = query;
-  const overrideWorkspaceId = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID;
-
-  // const lake = overrideWorkspaceId
-  //   ? await getEnrichedDataLake(
-  //       overrideWorkspaceId,
-  //       fakeFullDatalakeRecord(overrideWorkspaceId)
-  //     )
-  //   : await getDataLake(workspaceId, {
-  //       enrichConnections: false,
-  //     });
-  // if (!lake) {
-  //   throw notFound('Data lake not found');
-  // }
-  const client = await getDataLakeConnection(); // workspaceId);
+  const query = await prepareQuery(workspaceId, time, _query);
 
   // eslint-disable-next-line no-console
-  console.warn('preparedQuery', preparedQuery);
+  console.warn('preparedQuery', query);
 
   try {
-    const [rows, , metadata] = await client
-      .createQueryJob({
-        query: preparedQuery,
-        location: 'EU',
-        defaultDataset: {
-          projectId: 'datalakedevproject',
-          datasetId: `workspaces_${(
-            overrideWorkspaceId ?? workspaceId
-          ).replaceAll('-', '_')}`,
-        },
-      })
-      .then(([j]) => j.getQueryResults());
+    const [rows, , metadata] = await bigQuery(workspaceId, query);
 
     if (!rows) {
       throw notFound('No rows found');
     }
+
     if (rows.length > MAX_COL_SIZE) {
       throw badData(
-        `Result has too much data. Please use a WHERE or a LIMIT clause to filter the result.`
+        `Result has too much data.Please use a WHERE or a LIMIT clause to filter the result.`
       );
     }
     const fields: Array<{ name?: string; type?: string }> =
@@ -71,8 +102,8 @@ const _queryWorkspace = async (
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error(e);
-    throw badRequest(`Failed to query workspace: ${(e as Error).message}`, {
-      preparedQuery,
+    throw badRequest(`Failed to query workspace: ${(e as Error).message} `, {
+      query,
     });
   }
 };
@@ -90,7 +121,7 @@ export const queryWorkspace = async (workspaceId: string, body: object) => {
   try {
     parsedBody = createQueryRequestBodyParser().parse(body);
   } catch (e) {
-    throw badRequest(`Invalid request body:${(e as Error).message}`);
+    throw badRequest(`Invalid request body:${(e as Error).message} `);
   }
 
   // TODO: instead of identityPreparedQuery.
@@ -107,5 +138,5 @@ export const queryWorkspace = async (workspaceId: string, body: object) => {
 };
 
 export const queryWorkspaceTables = async (workspaceId: string) => {
-  return _queryWorkspace(workspaceId, new Date(), getWorkspaceTablesQuery);
+  return _queryWorkspace(workspaceId, new Date(), GET_WORKSPACE_TABLES_QUERY);
 };

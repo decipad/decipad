@@ -26,6 +26,11 @@ type WorkspaceNumber {
   origin: String!
 }
 
+type WorkspaceQuery {
+  id: ID!
+  query: String!
+}
+
 type Workspace {
   id: ID!
   name: String!
@@ -42,6 +47,7 @@ type Workspace {
   plan: SubscriptionPlansNames
 
   workspaceNumbers: [WorkspaceNumber!]!
+  queries: [WorkspaceQuery!]!
 }
 
 type WorkspacesChanges {
@@ -71,6 +77,12 @@ extend type Mutation {
     workspaceId: ID!
     workspaceNumber: WorkspaceNumberInput!
   ): Workspace
+
+  upsertWorkspaceQuery(
+    workspaceId: ID!
+    id: ID
+    query: String!
+  ): WorkspaceQuery!
 }
 
 extend type Subscription {

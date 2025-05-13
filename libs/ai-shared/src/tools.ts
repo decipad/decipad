@@ -63,6 +63,11 @@ In order to access the available tables, you should call \`getAvailableTables\`.
       "WITH something AS (SELECT * FROM \`something\`)"
   - Do:
       ", something AS (SELECT * FROM \`something\`)"
+- Some tables contain date fields, such as \`_valid_from\` and \`_valid_to\`. It is important you use the correct notebook variables, when you see this.
+  - Example
+    "SELECT * FROM TABLE where _valid_from > {{FilterBeginStartDate}} AND  _valid_to < {{FilterEndDate}}"
+  - Not all columns will have this exact field, try to find the correct date fields where possible.
+  - If no date fields can be found, you don't need to use this filter.
 - You can inject any notebook variables into the query using the {{variableName}} syntax.
 - Regarding dates, the UI shows a time period UI, so you need to append the dynamic date range to the query. Don't use the current date, but the filter variables instead.
 - Tell the user the date range you used and say they can change it in the UI.
