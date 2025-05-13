@@ -1,69 +1,51 @@
 import { useComputer } from '@decipad/editor-hooks';
-import {
-  getNotebookIntegrationStore,
-  useNotebookWithIdState,
-} from '@decipad/notebook-state';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookRoute } from '@decipad/routing';
 import { ToolCall } from 'ai';
 import { useCallback } from 'react';
 import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';
-import { Glowing } from 'glowing';
 import 'glowing/dist/index.css';
-import { deserializeMd } from '@udecode/plate-serializer-md';
-
-import {
-  ELEMENT_METRIC,
-  ELEMENT_PLOT,
-  FIRST_TAB_INDEX,
-  MetricElement,
-  MyElement,
-  PlotElement,
-} from '@decipad/editor-types';
-import { nanoid } from 'nanoid';
-import { getNodeString } from '@udecode/plate-common';
 
 export type UseToolCallsReturn = (args: {
   // TODO: this should be consolidated big time.
-  toolCall:
-    | ToolCall<'getTableSchema', { query: string; varName: string }>
-    // | ToolCall<
-    //     'getData',
-    //     { varName: string; query: string; description: string }
-    //   >
-    | ToolCall<'saveData', { varName: string }>
-    | ToolCall<'runQuery', { query: string }>
-    | ToolCall<'addQueryToNotebook', { query: string }>
-    | ToolCall<'appendDataNarrative', { markdownText: string }>
-    | ToolCall<
-        'appendChart',
-        {
-          sourceVarName: string;
-          xColumnName: string;
-          yColumnNames: Array<string>;
-          chartType: 'line' | 'bar' | 'arc';
-          title: string;
-        }
-      >
-    | ToolCall<'editSelectedText', { text: string }>
-    | ToolCall<
-        'appendMetric',
-        {
-          tableColumn: string;
-          caption: string;
-          aggregation:
-            | 'number:sum'
-            | 'number:max'
-            | 'number:min'
-            | 'number:median'
-            | 'number:average'
-            | 'number:count-unique';
-        }
-      >;
+  toolCall: ToolCall<'runQuery', { query: string }>;
+  // | ToolCall<
+  //     'getData',
+  //     { varName: string; query: string; description: string }
+  //   >
+  // | ToolCall<'saveData', { varName: string }>
+  // | ToolCall<'addQueryToNotebook', { query: string }>
+  // | ToolCall<'appendDataNarrative', { markdownText: string }>
+  // | ToolCall<
+  //     'appendChart',
+  //     {
+  //       sourceVarName: string;
+  //       xColumnName: string;
+  //       yColumnNames: Array<string>;
+  //       chartType: 'line' | 'bar' | 'arc';
+  //       title: string;
+  //     }
+  //   >
+  // | ToolCall<'editSelectedText', { text: string }>
+  // | ToolCall<
+  //     'appendMetric',
+  //     {
+  //       tableColumn: string;
+  //       caption: string;
+  //       aggregation:
+  //         | 'number:sum'
+  //         | 'number:max'
+  //         | 'number:min'
+  //         | 'number:median'
+  //         | 'number:average'
+  //         | 'number:count-unique';
+  //     }
+  //   >
 }) => Promise<unknown | undefined>;
 
-const glowingColor = {
-  colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
-};
+// const glowingColor = {
+//   colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
+// };
 
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
@@ -76,9 +58,49 @@ export const useToolCalls = (): UseToolCallsReturn => {
   return useCallback(
     async ({ toolCall }) => {
       console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
-      const main = document.querySelector('main');
+      // const main = document.querySelector('main');
 
       switch (toolCall.toolName) {
+        case 'runQuery': {
+          const { query } = toolCall.args;
+
+          const result = await fakeRunQuery(query);
+
+          // Extract first 3 columns and rows for a preview
+          const previewColumns = result.columnNames.slice(0, 3);
+          const previewRows = result.value
+            .slice(0, 3)
+            .map((row) => row.slice(0, 3));
+
+          // Format as a readable preview
+          const preview = `
+            Query executed successfully. Here's a preview of the first 3 columns and rows:
+
+            Columns: ${previewColumns.join(', ')}
+            Data:
+            ${previewRows
+              .map(
+                (row, i) =>
+                  `Row ${i + 1}: ${row
+                    .map((cell) =>
+                      cell instanceof Date
+                        ? cell.toISOString().split('T')[0]
+                        : String(cell)
+                    )
+                    .join(', ')}`
+              )
+              .join('\n')}
+
+            The full result is available for further analysis. The query returned ${
+              result.value.length
+            } rows with ${result.columnNames.length} columns.
+          `;
+
+          return {
+            ...result,
+            preview,
+          };
+        }
         // case 'getData': {
         //   assert(controller != null);
 
@@ -164,171 +186,186 @@ export const useToolCalls = (): UseToolCallsReturn => {
         //   }
         // }
 
-        case 'runQuery': {
-          return 'Query run';
-        }
+        // case 'addQueryToNotebook': {
+        //   return 'Query added';
+        // }
 
-        case 'addQueryToNotebook': {
-          return 'Query added';
-        }
+        // case 'saveData': {
+        //   const glow = new Glowing(main!, glowingColor);
+        //   glow.show();
 
-        case 'saveData': {
-          const glow = new Glowing(main!, glowingColor);
-          glow.show();
+        //   const { varName } = toolCall.args;
 
-          const { varName } = toolCall.args;
+        //   if (!controller)
+        //     return `An error occurred while saving data ${varName}`;
 
-          if (!controller)
-            return `An error occurred while saving data ${varName}`;
+        //   const integration =
+        //     getNotebookIntegrationStore(notebookId).getState();
 
-          const integration =
-            getNotebookIntegrationStore(notebookId).getState();
+        //   integration.onCreate(controller, onBeforeCreate);
 
-          integration.onCreate(controller, onBeforeCreate);
+        //   setTimeout(() => glow.remove(), 1500);
 
-          setTimeout(() => glow.remove(), 1500);
+        //   return `Data saved to \`${varName}\`!`;
+        // }
+        // case 'appendDataNarrative': {
+        //   // TODO: might not always be this editor.
+        //   const editor = controller?.getTabEditorAt(0)!;
 
-          return `Data saved to \`${varName}\`!`;
-        }
-        case 'appendDataNarrative': {
-          // TODO: might not always be this editor.
-          const editor = controller?.getTabEditorAt(0)!;
+        //   const tree = deserializeMd(
+        //     editor,
+        //     toolCall.args.markdownText
+        //   ) as MyElement[];
 
-          const tree = deserializeMd(
-            editor,
-            toolCall.args.markdownText
-          ) as MyElement[];
+        //   if (!Array.isArray(tree)) {
+        //     throw new Error('Expected tree to be array');
+        //   }
 
-          if (!Array.isArray(tree)) {
-            throw new Error('Expected tree to be array');
-          }
+        //   const mappedElements = tree.map((e) => ({ ...e, id: nanoid() }));
+        //   mappedElements.forEach(editor.insertNode);
 
-          const mappedElements = tree.map((e) => ({ ...e, id: nanoid() }));
-          mappedElements.forEach(editor.insertNode);
+        //   setTimeout(
+        //     () =>
+        //       mappedElements.forEach((e) => {
+        //         const glowing = new Glowing(
+        //           document.querySelector(`[data-element-id="${e.id}"]`)!,
+        //           glowingColor
+        //         );
+        //         glowing.show();
+        //         setTimeout(() => glowing.remove(), 1500);
+        //       }),
+        //     3000
+        //   );
 
-          setTimeout(
-            () =>
-              mappedElements.forEach((e) => {
-                const glowing = new Glowing(
-                  document.querySelector(`[data-element-id="${e.id}"]`)!,
-                  glowingColor
-                );
-                glowing.show();
-                setTimeout(() => glowing.remove(), 1500);
-              }),
-            3000
-          );
+        //   return 'Text appended';
+        // }
+        // case 'appendChart': {
+        //   const plotElement: PlotElement = {
+        //     id: nanoid(),
+        //     type: ELEMENT_PLOT,
 
-          return 'Text appended';
-        }
-        case 'appendChart': {
-          const plotElement: PlotElement = {
-            id: nanoid(),
-            type: ELEMENT_PLOT,
+        //     sourceVarName: toolCall.args.sourceVarName,
+        //     xColumnName: toolCall.args.xColumnName,
+        //     yColumnNames: toolCall.args.yColumnNames,
+        //     markType: toolCall.args.chartType,
+        //     title: toolCall.args.title,
 
-            sourceVarName: toolCall.args.sourceVarName,
-            xColumnName: toolCall.args.xColumnName,
-            yColumnNames: toolCall.args.yColumnNames,
-            markType: toolCall.args.chartType,
-            title: toolCall.args.title,
+        //     schema: 'jun-2024',
+        //     arcVariant: 'simple',
+        //     barVariant: 'stacked',
+        //     flipTable: false,
+        //     grid: true,
+        //     groupByX: false,
+        //     lineVariant: 'simple',
+        //     mirrorYAxis: false,
+        //     orientation: 'horizontal',
+        //     showDataLabel: true,
+        //     startFromZero: true,
+        //     yColumnChartTypes: [],
 
-            schema: 'jun-2024',
-            arcVariant: 'simple',
-            barVariant: 'stacked',
-            flipTable: false,
-            grid: true,
-            groupByX: false,
-            lineVariant: 'simple',
-            mirrorYAxis: false,
-            orientation: 'horizontal',
-            showDataLabel: true,
-            startFromZero: true,
-            yColumnChartTypes: [],
+        //     children: [{ text: '' }],
+        //   };
 
-            children: [{ text: '' }],
-          };
+        //   const editor = controller?.getTabEditorAt(0)!;
+        //   editor.insertNode(plotElement);
 
-          const editor = controller?.getTabEditorAt(0)!;
-          editor.insertNode(plotElement);
+        //   const glowing = new Glowing(
+        //     document.querySelector(`[data-element-id="${plotElement.id}"]`)!,
+        //     glowingColor
+        //   );
+        //   glowing.show();
+        //   setTimeout(() => glowing.remove(), 1000);
 
-          const glowing = new Glowing(
-            document.querySelector(`[data-element-id="${plotElement.id}"]`)!,
-            glowingColor
-          );
-          glowing.show();
-          setTimeout(() => glowing.remove(), 1000);
+        //   return 'Chart appended';
+        // }
+        // case 'editSelectedText': {
+        //   const id = aiContext.get('selected-block');
+        //   if (id == null) {
+        //     return undefined;
+        //   }
 
-          return 'Chart appended';
-        }
-        case 'editSelectedText': {
-          const id = aiContext.get('selected-block');
-          if (id == null) {
-            return undefined;
-          }
+        //   const entry = controller?.getEntryFromId(id);
 
-          const entry = controller?.getEntryFromId(id);
+        //   if (entry == null) {
+        //     console.info('🚀 ~ entry:', entry);
+        //     return undefined;
+        //   }
 
-          if (entry == null) {
-            console.info('🚀 ~ entry:', entry);
-            return undefined;
-          }
+        //   const [node, path] = entry;
 
-          const [node, path] = entry;
+        //   controller?.apply({
+        //     type: 'remove_text',
+        //     text: getNodeString(node),
+        //     offset: 0,
+        //     path: [...path, 0],
+        //   });
 
-          controller?.apply({
-            type: 'remove_text',
-            text: getNodeString(node),
-            offset: 0,
-            path: [...path, 0],
-          });
+        //   controller?.apply({
+        //     type: 'insert_text',
+        //     text: toolCall.args.text,
+        //     offset: 0,
+        //     path: [...path, 0],
+        //   });
 
-          controller?.apply({
-            type: 'insert_text',
-            text: toolCall.args.text,
-            offset: 0,
-            path: [...path, 0],
-          });
+        //   const glowing = new Glowing(
+        //     document.querySelector(`[data-element-id="${id}"]`)!,
+        //     glowingColor
+        //   );
+        //   glowing.show();
+        //   setTimeout(() => glowing.remove(), 1500);
 
-          const glowing = new Glowing(
-            document.querySelector(`[data-element-id="${id}"]`)!,
-            glowingColor
-          );
-          glowing.show();
-          setTimeout(() => glowing.remove(), 1500);
+        //   return 'Text changed';
+        // }
+        // case 'appendMetric': {
+        //   const blockId = computer.getVarBlockId(toolCall.args.tableColumn);
+        //   if (blockId == null) {
+        //     return 'This table column does not exist';
+        //   }
 
-          return 'Text changed';
-        }
-        case 'appendMetric': {
-          const blockId = computer.getVarBlockId(toolCall.args.tableColumn);
-          if (blockId == null) {
-            return 'This table column does not exist';
-          }
+        //   const metric: MetricElement = {
+        //     id: nanoid(),
+        //     type: ELEMENT_METRIC,
+        //     children: [{ text: '' }],
 
-          const metric: MetricElement = {
-            id: nanoid(),
-            type: ELEMENT_METRIC,
-            children: [{ text: '' }],
+        //     aggregation: toolCall.args.aggregation,
+        //     blockId,
 
-            aggregation: toolCall.args.aggregation,
-            blockId,
+        //     caption: toolCall.args.caption,
+        //     comparisonBlockId: '',
+        //     comparisonDescription: '',
+        //   };
 
-            caption: toolCall.args.caption,
-            comparisonBlockId: '',
-            comparisonDescription: '',
-          };
+        //   controller?.apply({
+        //     type: 'insert_node',
+        //     path: [FIRST_TAB_INDEX, 0],
+        //     node: metric,
+        //   });
 
-          controller?.apply({
-            type: 'insert_node',
-            path: [FIRST_TAB_INDEX, 0],
-            node: metric,
-          });
-
-          return 'Metric appended';
-        }
+        //   return 'Metric appended';
+        // }
         default:
           return undefined;
       }
     },
     [computer, controller, notebookId, onBeforeCreate, aiContext]
   );
+};
+
+const fakeRunQuery = async (query: string) => {
+  // Simulate query execution by returning structured data with a delay
+  await new Promise((resolve) => {
+    setTimeout(resolve, 1500);
+  }); // Fake a 1.5 second delay
+
+  return {
+    type: 'table',
+    columnNames: ['customer_id', 'purchase_date', 'total_amount'],
+    columnTypes: [{ kind: 'string' }, { kind: 'date' }, { kind: 'number' }],
+    value: [
+      ['C1093', new Date('2023-05-12'), 245.67],
+      ['C2847', new Date('2023-05-13'), 89.99],
+      ['C1156', new Date('2023-05-13'), 532.4],
+    ],
+    query,
+  };
 };

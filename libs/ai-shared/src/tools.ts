@@ -91,53 +91,6 @@ This is also know as "Deep analysis".
 
 // Tools
 export const tools: Record<string, Tool> = {
-  // getData: tool({
-  //   description:
-  //     "Get data from a table (AKA dataset). Always call at least once getTableSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again. After calling this tool, you should use the think tool to verify the results and make sure they are correct.",
-  //   parameters: z.object({
-  //     query: z
-  //       .string()
-  //       .describe(
-  //         'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
-  //       ),
-  //     varName: z
-  //       .string()
-  //       .describe('The name of the variable using Pascal_Snake_Case'),
-  //     description: z
-  //       .string()
-  //       .describe(
-  //         'A description of the data you are getting. It should be between 15 and 30 words. This will be used to give AI context about the data.'
-  //       ),
-  //   }),
-  // }),
-
-  getQueries: tool({
-    description: 'Get the available queries',
-    parameters: z.object({}),
-  }),
-
-  runQuery: tool({
-    description: 'Run a query',
-    parameters: z.object({
-      query: z.string().describe('The query to run'),
-    }),
-  }),
-
-  addQueryToNotebook: tool({
-    description: 'Add a query to the notebook',
-    parameters: z.object({
-      query: z.string().describe('The query to add'),
-    }),
-  }),
-
-  // saveData: tool({
-  //   description:
-  //     'To save data. Alway call confirmSaveData before calling this tool and only call it if the user confirms!',
-  //   parameters: z.object({
-  //     varName: z.string().describe('The name of the variable using Pascal_Snake_Case'),
-  //   }),
-  // }),
-
   getTables: tool({
     description: 'Get the available tables',
     parameters: z.object({}),
@@ -151,55 +104,18 @@ export const tools: Record<string, Tool> = {
         .describe('The name of the tables to get the schema for'),
     }),
   }),
-  appendDataNarrative: tool({
-    description:
-      "Append relevant narrative text to the notebook. Don't add your reply to the user, just text that describes, explains or narrates the data of the notebook.",
+
+  runQuery: tool({
+    description: 'Run a query',
     parameters: z.object({
-      markdownText: z.string().describe('Markdown string to append'),
+      query: z.string().describe('The query to run'),
     }),
   }),
-  appendChart: tool({
-    description: 'Append a chart based on a table',
+
+  saveQuery: tool({
+    description: 'Save a query',
     parameters: z.object({
-      sourceVarName: z.string().describe('The name of the source table'),
-      xColumnName: z
-        .string()
-        .describe('the name of the column to plot on the x-axis'),
-      yColumnNames: z
-        .array(z.string())
-        .describe('The name of the columns to plot on the y axis'),
-      chartType: z
-        .enum(['line', 'bar', 'arc'])
-        .describe('The type of chart to use.'),
-      title: z.string().describe('The title of the chart'),
-    }),
-  }),
-  editSelectedText: tool({
-    description: 'Changes the text of the selected block',
-    parameters: z.object({
-      text: z.string().describe('Plain text content.'),
-    }),
-  }),
-  appendMetric: tool({
-    description:
-      'Append a metric widget to show case a certain value. Always call think before this tool to make sure you have all the information you need. If not call getData first.',
-    parameters: z.object({
-      tableColumn: z
-        .string()
-        .describe(
-          'The name of the table and column to compare. In the form Table.Column'
-        ),
-      caption: z.string().describe('A short name for this metric'),
-      aggregation: z
-        .enum([
-          'number:sum',
-          'number:max',
-          'number:min',
-          'number:median',
-          'number:average',
-          'number:count-unique',
-        ])
-        .describe('The type of aggregation to display on the notebook'),
+      query: z.string().describe('The query to save'),
     }),
   }),
 
@@ -251,6 +167,101 @@ For extracting insights from the data. It will return a list of insights. AKA "D
         ),
     }),
   }),
+
+  // getData: tool({
+  //   description:
+  //     "Get data from a table (AKA dataset). Always call at least once getTableSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again. After calling this tool, you should use the think tool to verify the results and make sure they are correct.",
+  //   parameters: z.object({
+  //     query: z
+  //       .string()
+  //       .describe(
+  //         'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
+  //       ),
+  //     varName: z
+  //       .string()
+  //       .describe('The name of the variable using Pascal_Snake_Case'),
+  //     description: z
+  //       .string()
+  //       .describe(
+  //         'A description of the data you are getting. It should be between 15 and 30 words. This will be used to give AI context about the data.'
+  //       ),
+  //   }),
+  // }),
+
+  // getQueries: tool({
+  //   description: 'Get the available queries',
+  //   parameters: z.object({}),
+  // }),
+
+  // addQueryToNotebook: tool({
+  //   description: 'Add a query to the notebook',
+  //   parameters: z.object({
+  //     query: z.string().describe('The query to add'),
+  //   }),
+  // }),
+
+  // saveData: tool({
+  //   description:
+  //     'To save data. Alway call confirmSaveData before calling this tool and only call it if the user confirms!',
+  //   parameters: z.object({
+  //     varName: z.string().describe('The name of the variable using Pascal_Snake_Case'),
+  //   }),
+  // }),
+
+  // appendDataNarrative: tool({
+  //   description:
+  //     "Append relevant narrative text to the notebook. Don't add your reply to the user, just text that describes, explains or narrates the data of the notebook.",
+  //   parameters: z.object({
+  //     markdownText: z.string().describe('Markdown string to append'),
+  //   }),
+  // }),
+
+  // appendChart: tool({
+  //   description: 'Append a chart based on a table',
+  //   parameters: z.object({
+  //     sourceVarName: z.string().describe('The name of the source table'),
+  //     xColumnName: z
+  //       .string()
+  //       .describe('the name of the column to plot on the x-axis'),
+  //     yColumnNames: z
+  //       .array(z.string())
+  //       .describe('The name of the columns to plot on the y axis'),
+  //     chartType: z
+  //       .enum(['line', 'bar', 'arc'])
+  //       .describe('The type of chart to use.'),
+  //     title: z.string().describe('The title of the chart'),
+  //   }),
+  // }),
+
+  // editSelectedText: tool({
+  //   description: 'Changes the text of the selected block',
+  //   parameters: z.object({
+  //     text: z.string().describe('Plain text content.'),
+  //   }),
+  // }),
+
+  // appendMetric: tool({
+  //   description:
+  //     'Append a metric widget to show case a certain value. Always call think before this tool to make sure you have all the information you need. If not call getData first.',
+  //   parameters: z.object({
+  //     tableColumn: z
+  //       .string()
+  //       .describe(
+  //         'The name of the table and column to compare. In the form Table.Column'
+  //       ),
+  //     caption: z.string().describe('A short name for this metric'),
+  //     aggregation: z
+  //       .enum([
+  //         'number:sum',
+  //         'number:max',
+  //         'number:min',
+  //         'number:median',
+  //         'number:average',
+  //         'number:count-unique',
+  //       ])
+  //       .describe('The type of aggregation to display on the notebook'),
+  //   }),
+  // }),
 };
 
 // Tools that require confirmation

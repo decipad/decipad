@@ -180,12 +180,11 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
     // Define data-related tools
     const dataRelatedTools = {
-      getData: tools.getData,
-      saveData: tools.saveData,
       getTableSchema: tools.getTableSchema,
+      getTables: tools.getTables,
       think: tools.think,
       planNotebookSteps: tools.planNotebookSteps,
-      replyMessage: tools.replyMessage,
+      handoverAnalysis: tools.handoverAnalysis,
     };
 
     // Select tools based on mode
@@ -252,25 +251,43 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   return `Error in getTableSchema: ${error}`;
                 }
               },
-              getQueries: async () => {
-                console.log('🚀 ~ execute: ~ getQueries:');
+              saveQuery: async ({ query }) => {
+                console.log('🚀 ~ execute: ~ saveQuery:', query);
                 const data = await tables();
-                const { Items: queries } = await data.queries.query({
-                  IndexName: 'byWorkspace',
-                  KeyConditionExpression: 'workspace_id = :workspace_id',
-                  ExpressionAttributeValues: {
-                    ':workspace_id': body.data?.workspaceId || '',
-                  },
-                });
-                if (!queries || queries.length === 0) {
-                  return 'There are no saved queries available in this workspace.';
+
+                if (!body.data?.workspaceId) {
+                  throw new Error('Workspace ID is required');
                 }
 
-                const queryList = queries
-                  .map((q) => `- ID: ${q.id}, Query: ${q.query}`)
-                  .join('\n');
-                return `Here are the saved queries available in this workspace:\n\n${queryList}\n\nYou can reference these queries by their ID.`;
+                // Save the query to the tables
+                await data.queries.put({
+                  id: `query-${Date.now()}`,
+                  workspace_id: body.data.workspaceId,
+                  query,
+                  createdAt: +new Date(),
+                });
+
+                return 'done';
               },
+              // getQueries: async () => {
+              //   console.log('🚀 ~ execute: ~ getQueries:');
+              //   const data = await tables();
+              //   const { Items: queries } = await data.queries.query({
+              //     IndexName: 'byWorkspace',
+              //     KeyConditionExpression: 'workspace_id = :workspace_id',
+              //     ExpressionAttributeValues: {
+              //       ':workspace_id': body.data?.workspaceId || '',
+              //     },
+              //   });
+              //   if (!queries || queries.length === 0) {
+              //     return 'There are no saved queries available in this workspace.';
+              //   }
+
+              //   const queryList = queries
+              //     .map((q) => `- ID: ${q.id}, Query: ${q.query}`)
+              //     .join('\n');
+              //   return `Here are the saved queries available in this workspace:\n\n${queryList}\n\nYou can reference these queries by their ID.`;
+              // },
               // @ts-expect-error TODO: fix this type
               handoverAnalysis: async (args, { toolCallId }) => {
                 try {
