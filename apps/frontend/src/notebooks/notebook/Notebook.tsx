@@ -69,6 +69,8 @@ import { getNodeString } from '@udecode/plate-common';
 import { Button } from 'libs/ui/src/ui/button';
 import { Input } from 'libs/ui/src/ui/input';
 import { NotebookActions } from '../NotebookActions';
+import { useReactiveEditorChildren } from './hooks/useReactiveEditorChildren';
+import { checkEditorEmpty } from '../../utils/checkEditorEmpty';
 
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
@@ -206,8 +208,7 @@ const WithTopbar: FC = () => {
             <ChatPanel />
           </div>
         </ResizablePanel>
-        <ResizableHandle />
-        <ResizablePanel>
+        <ConditionalRightPanel>
           <div className="flex flex-col h-full">
             <ToolbarContainer>
               <Topbar
@@ -228,8 +229,30 @@ const WithTopbar: FC = () => {
               <Outlet />
             </MainWrapper>
           </div>
-        </ResizablePanel>
+        </ConditionalRightPanel>
       </ResizablePanelGroup>
+    </>
+  );
+};
+
+const ConditionalRightPanel = ({ children }: { children: React.ReactNode }) => {
+  const [isEditorEmpty, setIsEditorEmpty] = useState(true);
+  const [controller] = useNotebookWithIdState((s) => [s.controller]);
+
+  const nodes = useReactiveEditorChildren({ controller });
+
+  useEffect(() => {
+    setIsEditorEmpty(checkEditorEmpty(nodes));
+  }, [nodes]);
+
+  return (
+    <>
+      {!isEditorEmpty && <ResizableHandle />}
+      {!isEditorEmpty ? (
+        <ResizablePanel>{children}</ResizablePanel>
+      ) : (
+        <div className="w-0 h-0 opacity-0">{children}</div>
+      )}
     </>
   );
 };

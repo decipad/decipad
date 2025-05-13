@@ -151,7 +151,7 @@ export function ChatPanel({
     <div
       className={cn([
         'flex-1 flex flex-col',
-        'max-h-[100vh] -mt-12 pt-12', // Fix for scrollbar and compensate for the header
+        'max-h-[100vh] max-w-2xl w-full mx-auto -mt-12 pt-12', // Fix for scrollbar and compensate for the header
       ])}
       {...props}
     >
