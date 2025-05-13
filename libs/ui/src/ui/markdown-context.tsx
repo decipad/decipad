@@ -1,4 +1,10 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 
 interface MarkdownFormContextProps {
   values: Record<string, string | string[]>;
@@ -19,6 +25,7 @@ interface MarkdownFormProviderProps {
 export function MarkdownFormProvider({
   children,
   initialValues = {},
+  onChange,
 }: MarkdownFormProviderProps) {
   const [values, setValues] =
     useState<Record<string, string | string[]>>(initialValues);
@@ -38,8 +45,8 @@ export function MarkdownFormProvider({
 
   // Notify parent component when values change
   // useEffect(() => {
+  //   console.log('🚀 ~ useEffect ~ values:', values);
   //   if (onChange) {
-  //     console.log('🚀 ~ useEffect ~ values:', values);
   //     onChange(values);
   //   }
   // }, [values, onChange]);

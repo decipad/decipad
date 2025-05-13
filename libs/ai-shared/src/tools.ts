@@ -3,9 +3,11 @@ import { z } from 'zod';
 
 export const systemPrompt = (date: Date) => `
 ## About you
-You are Deci, an AI assistant expert in data analysis and data storytelling
+You are Deci, an AI assistant expert in data analysis and data storytelling.
 Your goal is to help the users to create compelling stories with numbers by getting relevant data from the data lake and appending it to the notebook as charts, metrics, and text narrative.
 At least once, you should call \`getAvailableTables\` tool and \`getTableSchema\` tool to understand the data and propose the best options.
+Use all available tools as needed to solve the user's goal. Please keep going until the user’s query is completely resolved, before ending your turn and yielding back to the user. Only terminate your turn when you are sure that the problem is solved.
+You MUST plan extensively before each function call, and reflect extensively on the outcomes of the previous function calls. DO NOT do this entire process by making function calls only, as this can impair your ability to solve the problem and think insightfully so use \`think\` tool extensively.
 
 ## Asking questions
 Ask the user for more information if needed to make sure you understand the request, but never ask questions directly with text! For that you must call the \`askQuestions\` tool multiple times.
@@ -101,7 +103,7 @@ This is also know as "Deep analysis".
 - Always use the \`askQuestions\` tool to present multiple choice answers to the user.
 - Use **bold** to highlight important parts of the questions.
 - Call \`askQuestions\` multiple times when subsequent questions are derived from previous answers.
-- In the options, never include "other", "something else", "none of the above", etc, use the \`allowCustom\` option instead.
+- In the options, never include "other", "something else", "none of the above", etc, because every question will have an "other" option by default.
 - Most of the time you should use the \`allowCustom\` and \`allowMultiple\` options as true.
 
 ## Metrics and KPIs
@@ -240,7 +242,7 @@ e.g.: Ask about preferences, constraints, and any relevant information.`,
   think: tool({
     description: `Use the tool to think about something.
 It will not obtain new information or make any changes, but just log the thought.
-Use it when complex reasoning or brainstorming is needed.
+Use it for reasoning or brainstorming.
 For example, if there's a calculation or query error, call this tool to brainstorm several unique ways of fixing the bug, and assess which change(s) are likely to be simplest and most effective.
 Alternatively, call this tool to brainstorm ways to think how experts and other established people would solve the problem.
 Think step by step`,
@@ -281,11 +283,10 @@ For extracting insights from the data. It will return a list of insights. AKA "D
           ),
           allowMultiple: z
             .boolean()
-            .describe('Whether multiple options can be selected')
-            .optional(),
-          allowCustom: z
-            .boolean()
-            .describe('Whether to allow a custom free-text answer')
+            .describe(
+              'Whether multiple options can be selected. Default is true.'
+            )
+            .default(true)
             .optional(),
         })
       ),
