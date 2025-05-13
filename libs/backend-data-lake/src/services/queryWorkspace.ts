@@ -23,7 +23,7 @@ GROUP BY t.table_id;
 
 const bigQuery = async (workspaceId: string, query: string) => {
   const id = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID ?? workspaceId;
-  const client = await getDataLakeConnection(workspaceId);
+  const client = await getDataLakeConnection();
 
   return client
     .createQueryJob({
@@ -75,6 +75,7 @@ const _queryWorkspace = async (
   _query: string
 ) => {
   const query = await prepareQuery(workspaceId, time, _query);
+
   // eslint-disable-next-line no-console
   console.warn('preparedQuery', query);
 

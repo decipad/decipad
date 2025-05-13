@@ -7,10 +7,10 @@ import { datalake as datalakeConfig } from '@decipad/backend-config';
 import { parseBigQueryCredentials } from './parseBigQueryCredentials';
 // import { fakeFullDatalakeRecord } from '../routes/fakeFullDatalakeRecord';
 
-export const getDataLakeConnection = async (workspaceId: string) => {
+export const getDataLakeConnection = async () => {
   // const data = await tables();
-  const overrideWorkspaceId = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID;
-  const effectiveWorkspaceId = overrideWorkspaceId ?? workspaceId;
+  // const overrideWorkspaceId = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID;
+  // const effectiveWorkspaceId = overrideWorkspaceId ?? workspaceId;
   // const dataSetId = dataLakeId(effectiveWorkspaceId);
 
   // const lake = overrideWorkspaceId
