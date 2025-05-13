@@ -123,7 +123,10 @@ export const useToolCalls = (): UseToolCallsReturn => {
               } rows with ${Object.keys(result).length} columns.
             `;
 
-            return preview;
+            return {
+              result,
+              preview,
+            };
           } catch (error) {
             console.error('🚀 ~ error:', error);
             return 'Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax.';

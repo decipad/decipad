@@ -43,6 +43,9 @@ import {
   ToolInvocation,
 } from '@ai-sdk/ui-utils';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import { Result } from '@decipad/language-interfaces';
+import { ConnectionTable } from '@decipad/editor-integrations';
+import { from, slice } from '@decipad/generator-utils';
 
 export function ChatPanel({
   className: _className,
@@ -108,6 +111,8 @@ export function ChatPanel({
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
     toolsRequiringConfirmation
   );
+
+  console.log('🚀 ~ messages:', messages);
 
   // To disable input while confirmation is pending
   const pendingToolCallConfirmation = messages.some((m: Message) =>
@@ -376,6 +381,34 @@ function AutoToolCalls({
   const { toolCallId, toolName, state, args } = toolInvocation;
 
   switch (toolName) {
+    case 'runQuery':
+      if (!toolInvocation.result) {
+        return <>Loading...</>;
+      }
+
+      const result = toolInvocation.result.result;
+      const _table: Result.Result<'table'> = {
+        type: {
+          columnNames: Object.keys(result),
+          columnTypes: Object.keys(result).map(() => ({
+            kind: 'string',
+          })),
+          indexName: null,
+          delegatesIndexTo: null,
+          kind: 'table',
+        },
+        value: Object.values(result).map(
+          (row) => (start, end) => slice(from(row as Array<any>), start, end)
+        ),
+      };
+      console.log('table', _table);
+      return (
+        <ConnectionTable
+          type="static"
+          tableResult={_table}
+          hiddenColumns={[]}
+        ></ConnectionTable>
+      );
     case 'fetchDataQuery':
     case 'getData':
       return (

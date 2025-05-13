@@ -41,18 +41,20 @@ export const ToolCallConfirmation = ({
 
   const getIcon = () => {
     switch (tool) {
-      case 'appendDataNarrative':
-        return <FileText className="size-3" />;
-      case 'appendMetric':
-        return <LineChart className="size-3" />;
-      case 'appendChart':
-        return <BarChart3 className="size-3" />;
-      case 'editSelectedText':
-        return <Edit className="size-3" />;
-      case 'getData':
-        return <Database className="size-3" />;
-      case 'saveData':
-        return <Save className="size-3" />;
+      // case 'appendDataNarrative':
+      //   return <FileText className="size-3" />;
+      // case 'appendMetric':
+      //   return <LineChart className="size-3" />;
+      // case 'appendChart':
+      //   return <BarChart3 className="size-3" />;
+      // case 'editSelectedText':
+      //   return <Edit className="size-3" />;
+      // case 'getData':
+      //   return <Database className="size-3" />;
+      // case 'saveData':
+      //   return <Save className="size-3" />;
+      case 'runQuery':
+        return <Table className="size-3" />;
       case 'getTableSchema':
         return <Table className="size-3" />;
       case 'auto':
