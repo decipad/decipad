@@ -55,7 +55,7 @@ export function ChatPanel({
   const [bearerToken, setBearerToken] = useState('');
 
   const [stringifyContext, aiContext] = useNotebookWithIdState(
-    (s) => [s.stringifyContext, s.aiContext] as const
+    (s) => [s.stringifyContext, s.aiContext] as const,
   );
 
   const { notebookId } = useNotebookRoute();
@@ -109,7 +109,7 @@ export function ChatPanel({
     onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
   });
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
-    toolsRequiringConfirmation
+    toolsRequiringConfirmation,
   );
 
   // To disable input while confirmation is pending
@@ -118,8 +118,8 @@ export function ChatPanel({
       (part) =>
         part.type === 'tool-invocation' &&
         part.toolInvocation.state === 'call' &&
-        toolsRequiringConfirmationKeys.includes(part.toolInvocation.toolName)
-    )
+        toolsRequiringConfirmationKeys.includes(part.toolInvocation.toolName),
+    ),
   );
 
   const handleSubmitMessage = () => {
@@ -135,7 +135,7 @@ export function ChatPanel({
           mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
           workspaceId: workspaceId || '',
         },
-      }
+      },
     );
 
     setInput('');
@@ -162,7 +162,7 @@ export function ChatPanel({
         {messages.map((message) => {
           if (message.role !== 'user') {
             const toolsByOtherAgents = message?.annotations?.filter(
-              (y) => !!y && typeof y === 'object' && 'toolInvocation' in y
+              (y) => !!y && typeof y === 'object' && 'toolInvocation' in y,
             ) as unknown as ToolInvocationUIPart[];
 
             const parts = [
@@ -387,8 +387,13 @@ function AutoToolCalls({
         );
       }
 
+      if (typeof toolInvocation.result === 'string') {
+        return <p>{toolInvocation.result}</p>;
+      }
+
       // @ts-expect-error result is being checked above
       const { result } = toolInvocation.result;
+
       const _table: Result.Result<'table'> = {
         type: {
           columnNames: Object.keys(result),
@@ -400,7 +405,7 @@ function AutoToolCalls({
           kind: 'table',
         },
         value: Object.values(result).map(
-          (row) => (start, end) => slice(from(row as Array<any>), start, end)
+          (row) => (start, end) => slice(from(row as Array<any>), start, end),
         ),
       };
       return (
@@ -519,8 +524,8 @@ function AutoToolCalls({
             args?.chartType === 'line'
               ? ChartLine
               : args?.chartType === 'bar'
-              ? BarChart
-              : ChartPie
+                ? BarChart
+                : ChartPie
           }
           state={state}
           successMessage={
@@ -616,7 +621,7 @@ function AutoToolCalls({
             }
             loadingMessage="Creating a plan..."
           />
-        )
+        ),
       );
     default:
       return (

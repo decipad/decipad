@@ -53,7 +53,7 @@ export type UseToolCallsReturn = (args: {
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
   const [controller, aiContext] = useNotebookWithIdState(
-    (s) => [s.controller, s.aiContext] as const
+    (s) => [s.controller, s.aiContext] as const,
   );
   const { notebookId } = useNotebookRoute();
   const onBeforeCreate = useOnBeforeCreateIntegration();
@@ -86,11 +86,16 @@ export const useToolCalls = (): UseToolCallsReturn => {
                   query: appliedQuery,
                   workspaceId,
                 }),
-              }
+              },
             )
               .then((res) => res.json())
               .then((res) => {
                 // debugger;
+                if (res.error) {
+                  throw new Error(res.error);
+                }
+
+                //
                 if (res.statusCode) {
                   throw new Error(res.message);
                 }
@@ -112,9 +117,9 @@ export const useToolCalls = (): UseToolCallsReturn => {
                       .map((cell) =>
                         cell instanceof Date
                           ? cell.toISOString().split('T')[0]
-                          : String(cell)
+                          : String(cell),
                       )
-                      .join(', ')}`
+                      .join(', ')}`,
                 )
                 .join('\n')}
 
@@ -129,7 +134,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
             };
           } catch (error) {
             console.error('🚀 ~ error:', error);
-            return 'Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax.';
+            return `Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax. Error is ${error.message}`;
           }
 
           // // Extract first 3 columns and rows for a preview
@@ -413,7 +418,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return undefined;
       }
     },
-    [computer, controller, notebookId, onBeforeCreate, aiContext]
+    [computer, controller, notebookId, onBeforeCreate, aiContext],
   );
 };
 
