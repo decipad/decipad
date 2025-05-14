@@ -91,7 +91,7 @@ export function ChatPanel({
     setMessages,
     addToolResult,
   } = useChat({
-    api: `${apiRouteURL}?provider=openai&model=gpt-4o-mini`,
+    api: `${apiRouteURL}?provider=openai&model=gpt-4.1-mini`,
     sendExtraMessageFields: true,
     fetch: (url, options) => {
       return fetch(url, {
@@ -104,85 +104,7 @@ export function ChatPanel({
     },
     body: { notebookId },
     initialMessages: [
-      {
-        id: '2',
-        content: 'Hi, how can I help you?',
-        role: 'assistant',
-        parts: [
-          {
-            type: 'text',
-            text: 'Hi, how can I help you?',
-          },
-        ],
-      },
-      {
-        content:
-          'ask me questions:  \n- multiple choices\n- single option\n- boolean options\n- single choice form multiple options',
-        role: 'user',
-        annotations: [
-          {
-            messageFormValues: {},
-          },
-        ],
-        id: 't5AEPoTBDewK6CA4',
-        parts: [
-          {
-            type: 'text',
-            text: 'ask me questions:  \n- multiple choices\n- single option\n- boolean options\n- single choice form multiple options',
-          },
-        ],
-      },
-      {
-        id: 'msg-SIWKpbdDlQbNFRrtMUF2StCz',
-        role: 'assistant',
-        content: '',
-        parts: [
-          {
-            type: 'tool-invocation',
-            toolInvocation: {
-              state: 'call',
-              step: 0,
-              toolCallId: 'call_0PQsJbtEX5RIhnrGVdPJg6Gb',
-              toolName: 'askQuestions',
-              args: {
-                questions: [
-                  {
-                    id: 'q1',
-                    question:
-                      '**What type of analysis would you like to perform?**',
-                    options: [
-                      'Data Trends',
-                      'Comparative Analysis',
-                      'Statistical Analysis',
-                      'Other',
-                    ],
-                    allowMultiple: false,
-                  },
-                ],
-              },
-            },
-          },
-          {
-            type: 'tool-invocation',
-            toolInvocation: {
-              state: 'call',
-              step: 0,
-              toolCallId: 'call_gs8xy1vzyx9G7vjPAIectCQ1',
-              toolName: 'askQuestions',
-              args: {
-                questions: [
-                  {
-                    id: 'q2',
-                    question: '**Do you want to visualize the data?**',
-                    options: ['Yes', 'No'],
-                    allowMultiple: false,
-                  },
-                ],
-              },
-            },
-          },
-        ],
-      },
+      { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
     ],
     maxSteps: 50,
     onFinish: (message) => {
@@ -193,18 +115,10 @@ export function ChatPanel({
     onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
   });
 
+  const toolResultsRef = useRef<Record<string, any>>({});
+
   const setToolResults = (toolCallId: string, result: Record<string, any>) => {
-    // updateToolCallResult({
-    //   messages,
-    //   toolCallId,
-    //   toolResult: result,
-    // });
-    // setMessages([...messages]);
-    console.info('💬 ~ setToolResults ~ result:', {
-      messages,
-      toolCallId,
-      toolResult: result,
-    });
+    toolResultsRef.current[toolCallId] = result;
   };
 
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
@@ -251,13 +165,15 @@ export function ChatPanel({
       {
         content: input,
         role: 'user',
-        annotations: [{ messageFormValues: messageValues }],
       },
       {
         data: {
           context: stringifyContext(),
           mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
-          messageFormValues: messageValues,
+          messageFormValues: {
+            answers: messageValues,
+            unsubmittedResults: toolResultsRef.current,
+          },
         },
       }
     );
@@ -273,13 +189,8 @@ export function ChatPanel({
 
   const isLoading = pendingToolCallConfirmation || status !== 'ready';
 
-  console.info('💬 ~ messages:', messages[messages.length - 1]);
-
   const [, forceUpdate] = useState({});
-
-  const forceUpdateState = useCallback(() => {
-    forceUpdate({});
-  }, []);
+  const forceUpdateState = useCallback(() => forceUpdate({}), []);
 
   return (
     <div

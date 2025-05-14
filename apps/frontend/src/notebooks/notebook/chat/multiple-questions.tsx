@@ -109,7 +109,7 @@ export function MultipleQuestionsUI({
       // Call onFormChange with the updated responses
       const results = questions.map((question) => ({
         id: question.id,
-        selectedOptions: responses[question.id]?.selectedOptions || [],
+        selectedOptions: newSelections,
         customAnswer: responses[question.id]?.customAnswer,
       }));
 
@@ -135,7 +135,7 @@ export function MultipleQuestionsUI({
       const results = questions.map((question) => ({
         id: question.id,
         selectedOptions: responses[question.id]?.selectedOptions || [],
-        customAnswer: responses[question.id]?.customAnswer,
+        customAnswer: value,
       }));
 
       // Call onFormChange with the updated responses

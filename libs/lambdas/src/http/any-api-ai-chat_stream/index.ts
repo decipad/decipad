@@ -88,6 +88,10 @@ type RequestBody = {
   data?: {
     context?: string;
     mode?: 'notebook' | 'data-mode';
+    messageFormValues?: {
+      answers: Record<string, string>;
+      unsubmittedResults: Record<string, string>;
+    };
   };
 };
 
@@ -169,9 +173,6 @@ export const handler = streamifyResponse(async (event, responseStream) => {
         messages = body.messages;
       }
     }
-    console.log('💬 ~ handler ~ messages:', messages);
-
-    console.log('💽 ~ handler ~ body.data:', body.data);
 
     if (body.data?.context?.length) {
       const messagesWithContext: Array<Message> = [
@@ -184,7 +185,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
         {
           role: 'user',
           content: `User selections: ${JSON.stringify(
-            body.data.userSelections
+            body.data.messageFormValues
           )}`,
           id: 'user-selection-system-message',
         },
@@ -399,6 +400,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                 console.error("\n\nError on streamText's onError:", error);
                 replyWithError(responseStream, error as Error);
               },
+              // Same implementation as: https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#example-use-a-model-with-structured-outputs-for-repair
               experimental_repairToolCall: async ({
                 toolCall,
                 tools: toolsObj,
@@ -409,8 +411,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   return null; // do not attempt to fix invalid tool names
                 }
 
-                // log info trying to fix tool call
-                console.log('🔨 Trying to fix tool call:', toolCall);
+                console.info('🔨 Trying to fix tool call:', toolCall);
 
                 const tool =
                   toolsObj[toolCall.toolName as keyof typeof toolsObj];
@@ -483,7 +484,6 @@ export const getTableSchema = async (
 
   // get string from result
   const stringResult = JSON.stringify(result);
-  console.log('🚀 ~ stringResult:', stringResult);
 
   return stringResult;
 };

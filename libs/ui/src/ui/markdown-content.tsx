@@ -307,7 +307,6 @@ const components: Partial<Components> = {
           ? Array.from(e.target.selectedOptions, (option) => option.value)
           : e.target.value;
 
-        console.log('🚀 ~ handleChange ~ value:', value);
         setValue(name, value);
       }
 
@@ -422,13 +421,17 @@ export const MarkdownContent = memo(function MarkdownContent({
     [content]
   );
 
-  return blocks.map((block, index) => (
-    <MemoizedMarkdownBlock
-      content={block}
-      className={className}
-      key={`${id}-block_${index}`}
-    />
-  ));
+  return (
+    <>
+      {blocks.map((block, index) => (
+        <MemoizedMarkdownBlock
+          content={block}
+          className={className}
+          key={`${id}-block_${index}`}
+        />
+      ))}
+    </>
+  );
 });
 
 MarkdownContent.displayName = 'MarkdownContent';
