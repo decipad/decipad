@@ -162,10 +162,10 @@ export const useToolCalls = (): UseToolCallsReturn => {
           //   } rows with ${result.columnNames.length} columns.
           // `;
 
-          return {
-            ...result,
-            // preview,
-          };
+          // return {
+          //   ...result,
+          //   // preview,
+          // };
         }
         // case 'getData': {
         //   assert(controller != null);
