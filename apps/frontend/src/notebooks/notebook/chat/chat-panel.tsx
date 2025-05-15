@@ -420,8 +420,6 @@ const TableResult = ({ result }: { result: string }) => {
         return undefined;
       }
 
-      debugger;
-
       const table = importedTable as Result.Result<'table'>;
 
       const dateColumn = table.value[dateColumnIndexes[0]];
