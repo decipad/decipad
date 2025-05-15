@@ -54,6 +54,7 @@ import { all, from, slice } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
 import { importFromUnknownJson } from '@decipad/import';
 import { useComputer } from '@decipad/editor-hooks';
+import { KPI } from './KPI';
 
 export function ChatPanel({
   className: _className,
@@ -379,90 +380,6 @@ interface AutoToolCallsProps {
   toolInvocation: ToolInvocation;
 }
 
-const TableResult = ({ result }: { result: string }) => {
-  const computer = useComputer();
-
-  const importedTable = useResolved(
-    useMemo(
-      () =>
-        importFromUnknownJson(computer, { Col1: ['2024-02'], Col2: [5] }, {}),
-      [computer, result],
-    ),
-  );
-
-  const [dateColumnIndexes, numberColumnIndexes] = useMemo(() => {
-    if (importedTable == null) {
-      return [[], []];
-    }
-
-    const table = importedTable as Result.Result<'table'>;
-
-    return [
-      table.type.columnTypes
-        .map((t, i) => [t, i] as const)
-        .filter(([t]) => t.kind === 'date')
-        .map(([, i]) => i),
-      table.type.columnTypes
-        .map((t, i) => [t, i] as const)
-        .filter(([t]) => t.kind === 'number')
-        .map(([, i]) => i),
-    ];
-  }, [importedTable]);
-
-  const isValidKpi =
-    importedTable != null &&
-    dateColumnIndexes.length > 0 &&
-    numberColumnIndexes.length > 0;
-
-  const dateAndNumber = useResolved(
-    useMemo(async () => {
-      if (!isValidKpi) {
-        return undefined;
-      }
-
-      const table = importedTable as Result.Result<'table'>;
-
-      const dateColumn = table.value[dateColumnIndexes[0]];
-      const numberColumn = table.value[numberColumnIndexes[0]];
-
-      const date = await all(dateColumn(0, 1));
-      const number = await all(numberColumn(0, 1));
-
-      return [
-        { type: table.type.columnTypes[dateColumnIndexes[0]], value: date[0] },
-        {
-          type: table.type.columnTypes[numberColumnIndexes[0]],
-          value: number[0],
-        },
-      ] as const;
-    }, [dateColumnIndexes, numberColumnIndexes]),
-  );
-
-  if (importedTable == null || dateAndNumber == null) {
-    return null;
-  }
-
-  const [date, number] = dateAndNumber;
-
-  console.log(date, number);
-
-  return (
-    <>
-      <ConnectionTable
-        type="static"
-        tableResult={importedTable}
-        hiddenColumns={[]}
-      />
-      {isValidKpi && (
-        <div>
-          This table contains a valid KPI Date: <CodeResult {...date} />
-          KPI: <CodeResult {...number} />
-        </div>
-      )}
-    </>
-  );
-};
-
 function AutoToolCalls({
   addToolResult,
   toolInvocation,
@@ -486,24 +403,9 @@ function AutoToolCalls({
       // @ts-expect-error result is being checked above
       const { result } = toolInvocation.result;
 
-      const _table: Result.Result<'table'> = {
-        type: {
-          columnNames: Object.keys(result),
-          columnTypes: Object.keys(result).map(() => ({
-            kind: 'string',
-          })),
-          indexName: null,
-          delegatesIndexTo: null,
-          kind: 'table',
-        },
-        value: Object.values(result).map(
-          (row) => (start, end) => slice(from(row as Array<any>), start, end),
-        ),
-      };
-
       return (
         <div className="w-full overflow-x-scroll rounded-md">
-          <TableResult result={result} />
+          <KPI result={result} />
         </div>
       );
     case 'fetchDataQuery':
