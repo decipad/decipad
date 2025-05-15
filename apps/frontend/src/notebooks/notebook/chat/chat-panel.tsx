@@ -5,7 +5,12 @@ import {
 } from 'libs/ui/src/ui/chat-input';
 import { ChatMessage, ChatMessageContent } from 'libs/ui/src/ui/chat-message';
 import { ChatMessageArea } from 'libs/ui/src/ui/chat-message-area';
-import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentPropsWithoutRef,
+} from 'react';
 import { Message, useChat } from '@ai-sdk/react';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookRoute } from '@decipad/routing';
@@ -46,6 +51,9 @@ import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { Result } from '@decipad/language-interfaces';
 import { ConnectionTable } from '@decipad/editor-integrations';
 import { from, slice } from '@decipad/generator-utils';
+import { useResolved } from '@decipad/react-utils';
+import { importFromUnknownJson } from '@decipad/import';
+import { useComputer } from '@decipad/editor-hooks';
 
 export function ChatPanel({
   className: _className,
@@ -371,6 +379,48 @@ interface AutoToolCallsProps {
   toolInvocation: ToolInvocation;
 }
 
+const TableResult = ({ result }: { result: string }) => {
+  const computer = useComputer();
+
+  const importedTable = useResolved(
+    useMemo(
+      () => importFromUnknownJson(computer, result, {}),
+      [computer, result],
+    ),
+  );
+
+  if (importedTable == null) {
+    return null;
+  }
+
+  const isValidKpi = () => {
+    const table = importedTable as Result.Result<'table'>;
+
+    const dateColumnIndexes = table.type.columnTypes
+      .map((t, i) => [t, i] as const)
+      .filter(([t]) => t.kind === 'date')
+      .map(([, i]) => i);
+
+    const numberColumnIndexes = table.type.columnTypes
+      .map((t, i) => [t, i] as const)
+      .filter(([t]) => t.kind === 'number')
+      .map(([, i]) => i);
+
+    return dateColumnIndexes.length > 0 && numberColumnIndexes.length > 0;
+  };
+
+  return (
+    <>
+      <ConnectionTable
+        type="static"
+        tableResult={importedTable}
+        hiddenColumns={[]}
+      />
+      {isValidKpi() && <div>This table contains a valid KPI</div>}
+    </>
+  );
+};
+
 function AutoToolCalls({
   addToolResult,
   toolInvocation,
@@ -408,14 +458,10 @@ function AutoToolCalls({
           (row) => (start, end) => slice(from(row as Array<any>), start, end),
         ),
       };
+
       return (
         <div className="w-full overflow-x-scroll rounded-md">
-          <ConnectionTable
-            type="static"
-            tableResult={_table}
-            hiddenColumns={[]}
-            className="pl-0!"
-          ></ConnectionTable>
+          <TableResult result={result} />
         </div>
       );
     case 'fetchDataQuery':
