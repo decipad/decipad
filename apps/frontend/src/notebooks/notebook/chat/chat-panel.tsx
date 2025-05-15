@@ -420,13 +420,15 @@ const TableResult = ({ result }: { result: string }) => {
         return undefined;
       }
 
+      debugger;
+
       const table = importedTable as Result.Result<'table'>;
 
       const dateColumn = table.value[dateColumnIndexes[0]];
       const numberColumn = table.value[numberColumnIndexes[0]];
 
-      const date = await all(dateColumn(0, 0));
-      const number = await all(numberColumn(0, 0));
+      const date = await all(dateColumn(0, 1));
+      const number = await all(numberColumn(0, 1));
 
       return [
         { type: table.type.columnTypes[dateColumnIndexes[0]], value: date[0] },
@@ -444,6 +446,8 @@ const TableResult = ({ result }: { result: string }) => {
 
   const [date, number] = dateAndNumber;
 
+  console.log(date, number);
+
   return (
     <>
       <ConnectionTable
@@ -453,9 +457,8 @@ const TableResult = ({ result }: { result: string }) => {
       />
       {isValidKpi && (
         <div>
-          This table contains a valid KPI
-          <CodeResult {...date} />
-          <CodeResult {...number} />
+          This table contains a valid KPI Date: <CodeResult {...date} />
+          KPI: <CodeResult {...number} />
         </div>
       )}
     </>
