@@ -196,13 +196,13 @@ export function ChatPanel({
     <div
       className={cn([
         'flex-1 flex flex-col',
-        'max-h-[100vh] max-w-2xl w-full mx-auto -mt-12 pt-12', // Fix for scrollbar and compensate for the header
+        'max-h-[100vh] w-full mx-auto -mt-12 pt-12', // Fix for scrollbar and compensate for the header
       ])}
       {...props}
     >
       <ChatMessageArea
         scrollButtonAlignment="center"
-        className="w-full px-4 py-8 space-y-4"
+        className="w-full px-4 py-8 space-y-4 max-w-2xl mx-auto"
       >
         {messages.map((message) => {
           if (message.role !== 'user') {

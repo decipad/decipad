@@ -177,7 +177,7 @@ export function MultipleQuestionsUI({
   return (
     <Card
       className={cn(
-        'flex flex-col gap-6 p-4 mb-2 rounded-md',
+        'flex flex-col gap-6 p-4 rounded-md',
         readOnly ? 'bg-gray-50/50 border-gray-100' : 'bg-gray-50'
       )}
       asChild
