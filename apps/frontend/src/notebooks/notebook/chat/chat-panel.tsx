@@ -35,7 +35,7 @@ import {
   Text,
   Atom,
 } from 'lucide-react';
-import { Loading, VoidBlock, cn } from '@decipad/ui';
+import { CodeResult, Loading, VoidBlock, cn } from '@decipad/ui';
 import { ToolCallConfirmation } from './chat-ai-tools';
 import { ToolCallStatus } from './tool-call-status';
 import { Number as NumberIcon } from 'libs/ui/src/icons';
@@ -50,7 +50,7 @@ import {
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { Result } from '@decipad/language-interfaces';
 import { ConnectionTable } from '@decipad/editor-integrations';
-import { from, slice } from '@decipad/generator-utils';
+import { all, from, slice } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
 import { importFromUnknownJson } from '@decipad/import';
 import { useComputer } from '@decipad/editor-hooks';
@@ -384,30 +384,65 @@ const TableResult = ({ result }: { result: string }) => {
 
   const importedTable = useResolved(
     useMemo(
-      () => importFromUnknownJson(computer, result, {}),
+      () =>
+        importFromUnknownJson(computer, { Col1: ['2024-02'], Col2: [5] }, {}),
       [computer, result],
     ),
   );
 
-  if (importedTable == null) {
+  const [dateColumnIndexes, numberColumnIndexes] = useMemo(() => {
+    if (importedTable == null) {
+      return [[], []];
+    }
+
+    const table = importedTable as Result.Result<'table'>;
+
+    return [
+      table.type.columnTypes
+        .map((t, i) => [t, i] as const)
+        .filter(([t]) => t.kind === 'date')
+        .map(([, i]) => i),
+      table.type.columnTypes
+        .map((t, i) => [t, i] as const)
+        .filter(([t]) => t.kind === 'number')
+        .map(([, i]) => i),
+    ];
+  }, [importedTable]);
+
+  const isValidKpi =
+    importedTable != null &&
+    dateColumnIndexes.length > 0 &&
+    numberColumnIndexes.length > 0;
+
+  const dateAndNumber = useResolved(
+    useMemo(async () => {
+      if (!isValidKpi) {
+        return undefined;
+      }
+
+      const table = importedTable as Result.Result<'table'>;
+
+      const dateColumn = table.value[dateColumnIndexes[0]];
+      const numberColumn = table.value[numberColumnIndexes[0]];
+
+      const date = await all(dateColumn(0, 0));
+      const number = await all(numberColumn(0, 0));
+
+      return [
+        { type: table.type.columnTypes[dateColumnIndexes[0]], value: date[0] },
+        {
+          type: table.type.columnTypes[numberColumnIndexes[0]],
+          value: number[0],
+        },
+      ] as const;
+    }, [dateColumnIndexes, numberColumnIndexes]),
+  );
+
+  if (importedTable == null || dateAndNumber == null) {
     return null;
   }
 
-  const isValidKpi = () => {
-    const table = importedTable as Result.Result<'table'>;
-
-    const dateColumnIndexes = table.type.columnTypes
-      .map((t, i) => [t, i] as const)
-      .filter(([t]) => t.kind === 'date')
-      .map(([, i]) => i);
-
-    const numberColumnIndexes = table.type.columnTypes
-      .map((t, i) => [t, i] as const)
-      .filter(([t]) => t.kind === 'number')
-      .map(([, i]) => i);
-
-    return dateColumnIndexes.length > 0 && numberColumnIndexes.length > 0;
-  };
+  const [date, number] = dateAndNumber;
 
   return (
     <>
@@ -416,7 +451,13 @@ const TableResult = ({ result }: { result: string }) => {
         tableResult={importedTable}
         hiddenColumns={[]}
       />
-      {isValidKpi() && <div>This table contains a valid KPI</div>}
+      {isValidKpi && (
+        <div>
+          This table contains a valid KPI
+          <CodeResult {...date} />
+          <CodeResult {...number} />
+        </div>
+      )}
     </>
   );
 };
