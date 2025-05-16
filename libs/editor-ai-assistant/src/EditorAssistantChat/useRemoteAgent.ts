@@ -25,11 +25,13 @@ type ConnectState = 'disconnected' | 'connecting' | 'connected';
 type MessageWrapper = {
   messages: ChatCompletionMessageParam[];
   forceMode: 'creation' | 'conversation' | undefined;
+  remoteUpdates?: string;
 };
 
 type InputMessageWrapper = {
   messages: Message[];
   forceMode: 'creation' | 'conversation' | undefined;
+  remoteUpdates?: string;
 };
 
 export interface UseRemoteAgentResult {
@@ -123,6 +125,7 @@ export const useRemoteAgent = ({
             (m) => !(m.type === 'event' && m.status === 'ui-only-error')
           )
         ),
+        ...(message.remoteUpdates ? { remoteUpdates: message.remoteUpdates } : {}),
       });
 
       const onAbort = () => {

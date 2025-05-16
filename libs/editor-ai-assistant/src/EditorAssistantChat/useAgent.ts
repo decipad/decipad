@@ -11,6 +11,7 @@ import { useCallback, useRef } from 'react';
 import { nanoid } from 'nanoid';
 
 import { useActiveEditor, useComputer } from '@decipad/editor-hooks';
+import * as Y from 'yjs';
 import type {
   Action,
   GenericSummaryResult,
@@ -70,10 +71,19 @@ export const useAgent = ({ notebookId }: AgentParams) => {
       let errorCount = consecutiveErrors;
 
       try {
+        let remoteUpdates: string | undefined;
+        if (controller && (controller as any).sharedType?.doc) {
+          const update = Y.encodeStateAsUpdate(
+            (controller as any).sharedType.doc
+          );
+          remoteUpdates = Buffer.from(update).toString('base64');
+        }
+
         const { mode, usage, message } = await remoteAgent.setMessage(
           {
             forceMode,
             messages,
+            remoteUpdates,
           },
           signal
         );

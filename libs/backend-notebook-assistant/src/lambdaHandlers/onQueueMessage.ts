@@ -22,10 +22,12 @@ export const onQueueMessage = async (
   try {
     let messages: ChatCompletionMessage[];
     let forceMode: string;
+    let remoteUpdates: string | undefined;
     try {
       const parsedMessage = JSON.parse(message);
       messages = parsedMessage.messages;
       forceMode = parsedMessage.forceMode;
+      remoteUpdates = parsedMessage.remoteUpdates;
     } catch (err) {
       throw badRequest('invalid message');
     }
@@ -52,6 +54,7 @@ export const onQueueMessage = async (
       messages,
       forceMode,
       notebookId: resource.id,
+      remoteUpdates,
     });
 
     await tryWSSend(connectionId, response);
