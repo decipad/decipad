@@ -6,6 +6,8 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import rehypeRaw from 'rehype-raw';
+import { useMarkdownForm } from './markdown-context';
 
 const DEFAULT_PRE_BLOCK_CLASS =
   'my-4 overflow-x-auto w-fit rounded-xl bg-zinc-950 text-zinc-50 dark:bg-zinc-900 border border-border p-4';
@@ -291,6 +293,66 @@ const components: Partial<Components> = {
     );
   },
   pre: ({ children }) => <>{children}</>,
+  select: ({
+    children,
+    name,
+    multiple,
+    ...props
+  }: React.SelectHTMLAttributes<HTMLSelectElement>) => {
+    const { values, setValue } = useMarkdownForm();
+
+    const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+      if (name) {
+        const value = multiple
+          ? Array.from(e.target.selectedOptions, (option) => option.value)
+          : e.target.value;
+
+        setValue(name, value);
+      }
+
+      props?.onChange?.(e);
+    };
+
+    return (
+      <select
+        className="my-2 p-2 border rounded"
+        onChange={handleChange}
+        value={name ? values[name] || undefined : undefined}
+        multiple={multiple}
+        {...props}
+      >
+        {children}
+      </select>
+    );
+  },
+  option: ({
+    children,
+    ...props
+  }: React.OptionHTMLAttributes<HTMLOptionElement>) => (
+    <option {...props}>{children}</option>
+  ),
+  input: ({ name, ...props }: React.InputHTMLAttributes<HTMLInputElement>) => {
+    const { values, setValue } = useMarkdownForm();
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (name) {
+        setValue(name, e.target.value);
+      }
+
+      if (props.onChange) {
+        props.onChange(e);
+      }
+    };
+
+    return (
+      <input
+        className="my-2 p-2 border rounded"
+        onChange={handleChange}
+        value={name ? values[name] || '' : undefined}
+        {...props}
+      />
+    );
+  },
 };
 
 function parseMarkdownIntoBlocks(markdown: string): string[] {
@@ -324,8 +386,8 @@ const MemoizedMarkdownBlock = memo(
     return (
       <div className={className}>
         <ReactMarkdown
-          remarkPlugins={[[remarkMath, remarkMathOptions], remarkGfm]} // Pass options as the second element of the array
-          rehypePlugins={[rehypeKatex]} // Include rehypeRaw for HTML, rehypeKatex for LaTeX
+          remarkPlugins={[[remarkMath, remarkMathOptions], remarkGfm]}
+          rehypePlugins={[rehypeRaw, rehypeKatex]}
           components={components}
         >
           {preprocessMarkdown(content)}

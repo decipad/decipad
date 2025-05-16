@@ -46,9 +46,10 @@ export type UseToolCallsReturn = (args: {
   //   >
 }) => Promise<unknown | undefined>;
 
-// const glowingColor = {
-//   colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
-// };
+const glowingOptions = {
+  colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
+  timeout: 1000,
+};
 
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
@@ -76,6 +77,30 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const variables = getVariablesFromComputer(computer);
           const appliedQuery = applyToTemplate(query, variables);
+          // const glow = new Glowing(main!, glowingOptions);
+          // glow.show();
+          //
+          // let integration = getNotebookIntegrationStore(notebookId).getState();
+          // const onStartPromise = integration.onStart(
+          //   notebookId,
+          //   computer,
+          //   {
+          //     type: 'datalake',
+          //     query: format(toolCall.args.query, { language: 'bigquery' }),
+          //   },
+          //   createFormulaEditor(computer)
+          // );
+          //
+          // // get the updated type to "set"
+          // integration = getNotebookIntegrationStore(notebookId).getState();
+          // assert(integration.type === 'set', 'Integration is not set');
+          //
+          // const { varName, description } = toolCall.args as {
+          //   varName: string;
+          //   description: string;
+          // };
+          // integration.onSetName(varName);
+          // integration.onSetDescription(description);
 
           try {
             const result: Record<string, Array<any>> = await fetch(
@@ -136,42 +161,85 @@ export const useToolCalls = (): UseToolCallsReturn => {
             console.error('🚀 ~ error:', error);
             return `Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax. Error is ${error.message}`;
           }
-
-          // // Extract first 3 columns and rows for a preview
-          // const previewColumns = result.columnNames.slice(0, 3);
-          // const previewRows = result.value
-          //   .slice(0, 3)
-          //   .map((row) => row.slice(0, 3));
-
-          // // Format as a readable preview
-          // const preview = `
-          //   Query executed successfully. Here's a preview of the first 3 columns and rows:
-
-          //   Columns: ${previewColumns.join(', ')}
-          //   Data:
-          //   ${previewRows
-          //     .map(
-          //       (row, i) =>
-          //         `Row ${i + 1}: ${row
-          //           .map((cell) =>
-          //             cell instanceof Date
-          //               ? cell.toISOString().split('T')[0]
-          //               : String(cell)
-          //           )
-          //           .join(', ')}`
-          //     )
-          //     .join('\n')}
-
-          //   The full result is available for further analysis. The query returned ${
-          //     result.value.length
-          //   } rows with ${result.columnNames.length} columns.
-          // `;
-
-          // return {
-          //   ...result,
-          //   // preview,
-          // };
         }
+
+        // case 'saveData': {
+        // Re-imlpement
+        //
+        // const glow = new Glowing(main!, glowingOptions);
+        // glow.show();
+        //
+        // const { varName } = toolCall.args;
+        //
+        // if (!controller)
+        //   return `An error occurred while saving data ${varName}`;
+        //
+        // const integration =
+        //   getNotebookIntegrationStore(notebookId).getState();
+        //
+        // integration.onCreate(controller, onBeforeCreate);
+        //
+        // return `Data saved to \`${varName}\`!`;
+        // }
+        // case 'appendDataNarrative': {
+        //   // TODO: might not always be this editor.
+        //   const editor = controller?.getTabEditorAt(0)!;
+        //
+        //   const tree = deserializeMd(
+        //     editor,
+        //     toolCall.args.markdownText
+        //   ) as MyElement[];
+        //
+        //   if (!Array.isArray(tree)) {
+        //     throw new Error('Expected tree to be array');
+        //   }
+
+        // // Extract first 3 columns and rows for a preview
+        // const previewColumns = result.columnNames.slice(0, 3);
+        // const previewRows = result.value
+        //   .slice(0, 3)
+        //   .map((row) => row.slice(0, 3));
+
+        // // Format as a readable preview
+        // const preview = `
+        //   Query executed successfully. Here's a preview of the first 3 columns and rows:
+        // setTimeout(
+        //   () =>
+        //     mappedElements.forEach((e) => {
+        //       const glowing = new Glowing(
+        //         document.querySelector(`[data-element-id="${e.id}"]`)!,
+        //         glowingOptions
+        //       );
+        //       glowing.show();
+        //     }),
+        //   100
+        // );
+
+        //   Columns: ${previewColumns.join(', ')}
+        //   Data:
+        //   ${previewRows
+        //     .map(
+        //       (row, i) =>
+        //         `Row ${i + 1}: ${row
+        //           .map((cell) =>
+        //             cell instanceof Date
+        //               ? cell.toISOString().split('T')[0]
+        //               : String(cell)
+        //           )
+        //           .join(', ')}`
+        //     )
+        //     .join('\n')}
+
+        //   The full result is available for further analysis. The query returned ${
+        //     result.value.length
+        //   } rows with ${result.columnNames.length} columns.
+        // `;
+
+        // return {
+        //   ...result,
+        //   // preview,
+        // };
+        // }
         // case 'getData': {
         //   assert(controller != null);
 
@@ -200,6 +268,11 @@ export const useToolCalls = (): UseToolCallsReturn => {
         //   };
         //   integration.onSetName(varName);
         //   integration.onSetDescription(description);
+        // const glowing = new Glowing(
+        //   document.querySelector(`[data-element-id="${plotElement.id}"]`)!,
+        //   glowingOptions
+        // );
+        // glowing.show();
 
         //   try {
         //     await onStartPromise;
@@ -222,6 +295,11 @@ export const useToolCalls = (): UseToolCallsReturn => {
         //     const stringResult = `
         //               Here's a sample of 3 rows of the table for your context. Don't need to display this in your reply.
         //               The user will see the full table in the data tab.
+        // const glowing = new Glowing(
+        //   document.querySelector(`[data-element-id="${id}"]`)!,
+        //   glowingOptions
+        // );
+        // glowing.show();
 
         //               ## Columns
         //               Names: ${tableResult.type.columnNames.join(', ')}

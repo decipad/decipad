@@ -22,6 +22,7 @@ import {
   useSetCssVarWidth,
   // NotebookListPlaceholder,
   useScrollToHash,
+  MarkdownFormProvider,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
 import {
@@ -205,7 +206,10 @@ const WithTopbar: FC = () => {
                 notebookId={notebookId}
               />
             </ToolbarContainer>
-            <ChatPanel />
+
+            <MarkdownFormProvider>
+              <ChatPanel />
+            </MarkdownFormProvider>
           </div>
         </ResizablePanel>
         <ConditionalRightPanel>

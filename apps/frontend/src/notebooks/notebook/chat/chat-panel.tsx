@@ -8,6 +8,8 @@ import { ChatMessageArea } from 'libs/ui/src/ui/chat-message-area';
 import {
   useEffect,
   useMemo,
+  useCallback,
+  useRef,
   useState,
   type ComponentPropsWithoutRef,
 } from 'react';
@@ -35,7 +37,7 @@ import {
   Text,
   Atom,
 } from 'lucide-react';
-import { CodeResult, Loading, VoidBlock, cn } from '@decipad/ui';
+import { CodeResult, cn, Loading, VoidBlock, cn, useMarkdownForm } from '@decipad/ui';
 import { ToolCallConfirmation } from './chat-ai-tools';
 import { ToolCallStatus } from './tool-call-status';
 import { Number as NumberIcon } from 'libs/ui/src/icons';
@@ -46,6 +48,7 @@ import {
   FileUIPart,
   ToolInvocationUIPart,
   ToolInvocation,
+  updateToolCallResult,
 } from '@ai-sdk/ui-utils';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { Result } from '@decipad/language-interfaces';
@@ -55,6 +58,7 @@ import { useResolved } from '@decipad/react-utils';
 import { importFromUnknownJson } from '@decipad/import';
 import { useComputer } from '@decipad/editor-hooks';
 import { KPI } from './KPI';
+import { MultipleQuestionsUI } from './multiple-questions';
 
 export function ChatPanel({
   className: _className,
@@ -62,6 +66,8 @@ export function ChatPanel({
 }: ComponentPropsWithoutRef<'div'>) {
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
+  const { values: messageValues, reset: resetMessageValues } =
+    useMarkdownForm();
 
   const [stringifyContext, aiContext] = useNotebookWithIdState(
     (s) => [s.stringifyContext, s.aiContext] as const,
@@ -100,6 +106,7 @@ export function ChatPanel({
     addToolResult,
   } = useChat({
     api: `${apiRouteURL}?provider=openai&model=gpt-4.1-mini`,
+    sendExtraMessageFields: true,
     fetch: (url, options) => {
       return fetch(url, {
         ...options,
@@ -113,10 +120,21 @@ export function ChatPanel({
     initialMessages: [
       { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
     ],
-    maxSteps: 15,
+    maxSteps: 50,
+    onFinish: (message) => {
+      console.info('💬 ~ onFinish ~ messages:', messages);
+      console.info('💬 ~ onFinish ~ last message:', message);
+    },
     // TODO: fix this type
     onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
   });
+
+  const toolResultsRef = useRef<Record<string, any>>({});
+
+  const setToolResults = (toolCallId: string, result: Record<string, any>) => {
+    toolResultsRef.current[toolCallId] = result;
+  };
+
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
     toolsRequiringConfirmation,
   );
@@ -136,17 +154,47 @@ export function ChatPanel({
       return;
     }
 
+    // Get all pending tool calls from messages
+    const pendingToolCalls = messages.flatMap(
+      (message) =>
+        message.parts
+          ?.filter(
+            (part): part is ToolInvocationUIPart =>
+              part.type === 'tool-invocation' &&
+              part.toolInvocation.state === 'call'
+          )
+          .map((part) => part.toolInvocation.toolCallId) || []
+    );
+
+    // Handle all pending tool calls except the last one
+    pendingToolCalls.forEach((toolCallId) => {
+      updateToolCallResult({
+        messages,
+        toolCallId,
+        toolResult: "User didn't reply",
+      });
+    });
+
     append(
-      { content: input, role: 'user' },
+      {
+        content: input,
+        role: 'user',
+      },
       {
         data: {
           context: stringifyContext(),
           mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
           workspaceId: workspaceId || '',
+          messageFormValues: {
+            answers: messageValues,
+            unsubmittedResults: toolResultsRef.current,
+          },
         },
       },
     );
 
+    // Reset form state after submitting
+    resetMessageValues();
     setInput('');
   };
 
@@ -156,17 +204,20 @@ export function ChatPanel({
 
   const isLoading = pendingToolCallConfirmation || status !== 'ready';
 
+  const [, forceUpdate] = useState({});
+  const forceUpdateState = useCallback(() => forceUpdate({}), []);
+
   return (
     <div
       className={cn([
         'flex-1 flex flex-col',
-        'max-h-[100vh] max-w-2xl w-full mx-auto -mt-12 pt-12', // Fix for scrollbar and compensate for the header
+        'max-h-[100vh] w-full mx-auto -mt-12 pt-12', // Fix for scrollbar and compensate for the header
       ])}
       {...props}
     >
       <ChatMessageArea
         scrollButtonAlignment="center"
-        className="w-full px-4 py-8 space-y-4"
+        className="w-full px-4 py-8 space-y-4 max-w-2xl mx-auto"
       >
         {messages.map((message) => {
           if (message.role !== 'user') {
@@ -188,7 +239,12 @@ export function ChatPanel({
                     toolsRequiringConfirmationKeys={
                       toolsRequiringConfirmationKeys
                     }
-                    addToolResult={addToolResult}
+                    addToolResult={(x) => {
+                      addToolResult(x);
+                      // force update to render the new tool call result, otherwise it will only update when all forms/tool calls are submitted
+                      forceUpdateState();
+                    }}
+                    onResultChange={setToolResults}
                   />
                 </div>
               </ChatMessage>
@@ -206,6 +262,7 @@ export function ChatPanel({
             </ChatMessage>
           );
         })}
+
         {/* Show loading animation when the message is submitted and the last message is not an assistant message */}
         {status === 'submitted' && isLoading && (
           <div className="flex justify-start items-center p-3">
@@ -261,6 +318,7 @@ interface AllToolCallsProps {
   parts: Part[];
   toolsRequiringConfirmationKeys: string[];
   addToolResult: (params: { toolCallId: string; result: any }) => void;
+  onResultChange: (toolCallId: string, result: any) => void;
 }
 
 function AllToolCalls({
@@ -268,6 +326,7 @@ function AllToolCalls({
   parts: allTools,
   toolsRequiringConfirmationKeys,
   addToolResult,
+  onResultChange,
 }: AllToolCallsProps) {
   if (!message?.parts?.length) return null;
 
@@ -362,6 +421,7 @@ function AllToolCalls({
                       ? (part.originalToolCallId as string)
                       : undefined
                   }
+                  onResultChange={onResultChange}
                   toolInvocation={toolInvocation}
                 />
               );
@@ -378,10 +438,12 @@ interface AutoToolCallsProps {
   addToolResult: (params: { toolCallId: string; result: any }) => void;
   originalToolCallId?: string;
   toolInvocation: ToolInvocation;
+  onResultChange: (toolCallId: string, result: any) => void;
 }
 
 function AutoToolCalls({
   addToolResult,
+  onResultChange,
   toolInvocation,
   originalToolCallId: _, // TODO Make sure visually it is represented as a sub-agent toll call
 }: AutoToolCallsProps) {
@@ -613,6 +675,35 @@ function AutoToolCalls({
           />
         ),
       );
+
+    case 'askQuestions':
+      if (state === 'call') {
+        return (
+          <MultipleQuestionsUI
+            questions={(args as any).questions}
+            toolCallId={toolCallId}
+            onFormChange={onResultChange}
+            onSubmit={addToolResult}
+          />
+        );
+      }
+      // For result state, display the answered questions
+      const resultData =
+        state === 'result' && 'result' in toolInvocation
+          ? toolInvocation.result
+          : [];
+
+      return (
+        <MultipleQuestionsUI
+          questions={(args as any).questions}
+          toolCallId={toolCallId}
+          onFormChange={onResultChange}
+          onSubmit={addToolResult}
+          readOnly={true}
+          result={resultData}
+        />
+      );
+
     default:
       return (
         <ToolCallStatus

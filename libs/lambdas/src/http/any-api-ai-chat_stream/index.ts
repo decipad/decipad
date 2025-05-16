@@ -2,7 +2,9 @@
 import { JSONValue, Message, ToolInvocationUIPart } from '@ai-sdk/ui-utils';
 import { ResponseStream, streamifyResponse } from 'lambda-stream';
 import {
+  generateObject,
   generateText,
+  NoSuchToolError,
   pipeDataStreamToResponse,
   streamText,
   ToolResult,
@@ -57,20 +59,28 @@ const providers = {
         'GROQ_API_KEY is not defined'
       ),
     }),
-  googleVertex: () =>
-    createVertex({
+  googleVertex: () => {
+    const base64Key = getDefined(
+      process.env.GOOGLE_VERTEX_API_KEY,
+      'GOOGLE_VERTEX_API_KEY is not defined'
+    );
+
+    const jsonString = Buffer.from(base64Key, 'base64').toString('utf-8');
+
+    return createVertex({
+      location: getDefined(
+        process.env.GOOGLE_VERTEX_LOCATION,
+        'GOOGLE_VERTEX_LOCATION is not defined'
+      ),
+      project: getDefined(
+        process.env.GOOGLE_VERTEX_PROJECT,
+        'GOOGLE_VERTEX_PROJECT is not defined'
+      ),
       googleAuthOptions: {
-        credentials: JSON.parse(
-          Buffer.from(
-            getDefined(
-              process.env.GOOGLE_VERTEX_API_KEY,
-              'GOOGLE_VERTEX_API_KEY is not defined'
-            ),
-            'base64'
-          ).toString('utf-8')
-        ),
+        credentials: JSON.parse(jsonString),
       },
-    }),
+    });
+  },
 };
 
 type RequestBody = {
@@ -80,6 +90,10 @@ type RequestBody = {
     context?: string;
     mode?: 'notebook' | 'data-mode';
     workspaceId?: string;
+    messageFormValues?: {
+      answers: Record<string, string>;
+      unsubmittedResults: Record<string, string>;
+    };
   };
 };
 
@@ -127,6 +141,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     const providerName = event.queryStringParameters?.provider;
     const providerConstructor =
       providers[providerName as keyof typeof providers];
+
     if (!providerConstructor) {
       throw notFound(`Provider ${providerName} not found`);
     }
@@ -166,9 +181,16 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       const messagesWithContext: Array<Message> = [
         ...messages.slice(0, -1),
         {
-          role: 'system',
+          role: 'user',
           content: body.data.context,
           id: 'context-system-message',
+        },
+        {
+          role: 'user',
+          content: `User selections: ${JSON.stringify(
+            body.data.messageFormValues
+          )}`,
+          id: 'user-selection-system-message',
         },
         ...messages.slice(-1),
       ];
@@ -397,28 +419,64 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
           const system = systemPrompt(new Date());
 
-          const result = streamText({
-            model: provider(model),
-            messages: processedMessages as any, // TODO: fix this type
-            tools: processedTools,
-            system,
-            // toolChoice: 'required',
-            temperature: 1, // mandatory for o4-mini
-            seed: 42,
-            onFinish: (finish) => {
-              console.log(
-                '🚀 ~ execute: ~ onFinish:',
-                finish.finishReason,
-                finish.usage
-              );
-            },
-            onError: ({ error }) => {
-              console.error("\n\nError on streamText's onError:", error);
-              replyWithError(responseStream, error as Error);
-            },
-          });
+          try {
+            const result = streamText({
+              model: provider(model),
+              messages: processedMessages as any, // TODO: fix this type
+              tools: processedTools,
+              system,
+              // toolChoice: 'required',
+              temperature: 1, // mandatory for o4-mini
+              seed: 42,
+              onFinish: (finish) => {
+                console.log(
+                  '🚀 ~ execute: ~ onFinish:',
+                  finish.finishReason,
+                  finish.usage
+                );
+              },
+              onError: ({ error }) => {
+                console.error("\n\nError on streamText's onError:", error);
+                replyWithError(responseStream, error as Error);
+              },
+              // Same implementation as: https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#example-use-a-model-with-structured-outputs-for-repair
+              experimental_repairToolCall: async ({
+                toolCall,
+                tools: toolsObj,
+                parameterSchema,
+                error,
+              }) => {
+                if (NoSuchToolError.isInstance(error)) {
+                  return null; // do not attempt to fix invalid tool names
+                }
 
-          result.mergeIntoDataStream(dataStream);
+                console.info('🔨 Trying to fix tool call:', toolCall);
+
+                const tool =
+                  toolsObj[toolCall.toolName as keyof typeof toolsObj];
+
+                const { object: repairedArgs } = await generateObject({
+                  model: provider(model),
+                  schema: tool.parameters,
+                  prompt: [
+                    `The model tried to call the tool "${toolCall.toolName}"` +
+                      ` with the following arguments:`,
+                    JSON.stringify(toolCall.args),
+                    `The tool accepts the following schema:`,
+                    JSON.stringify(parameterSchema(toolCall)),
+                    'Please fix the arguments.',
+                  ].join('\n'),
+                });
+
+                return { ...toolCall, args: JSON.stringify(repairedArgs) };
+              },
+            });
+
+            result.mergeIntoDataStream(dataStream);
+          } catch (error) {
+            console.error('Error in streamText:', error);
+            replyWithError(responseStream, error as Error);
+          }
         },
       }
     );
@@ -465,7 +523,6 @@ export const getTableSchema = async (
 
   // get string from result
   const stringResult = JSON.stringify(result);
-  console.log('🚀 ~ stringResult:', stringResult);
 
   return stringResult;
 };
