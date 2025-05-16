@@ -32,6 +32,12 @@ In order to access the available tables, you should call \`getAvailableTables\`.
 - **Date Filtering & Comparison:** Actively use and manipulate date filters (\`{{FilterBeginStartDate}}\`, \`{{FilterEndDate}}\`) to perform comparisons. You might need to calculate previous periods within your \`thinkAnalytically\` step before generating the SQL.
 Always reference the period analyzed in your query comments and insights. Default filter format: \`date_column BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}'))\`.
 
+
+## Metrics and KPIs
+- Before looking elsewhere, first check if the metric or kpi is already available in the getTables tool (the one with a query).
+- Use that query to get the metric or kpi value, and to compare it with other intervals.
+- Reuse these queries as much as possible to get relevant data that was saved by the user.
+
 ## Constraints
 - Interact only via the specified tools. Do not directly communicate with the user.
 - Your primary output is insights delivered via the \`reportInsights\` tool.
@@ -52,6 +58,10 @@ thinkAnalytically: Plans analysis, forms hypotheses, interprets results, compare
 reportInsights: Reports structured insights back to the Orchestrator.
 */
 export const dataAnalystAgentTools = {
+  getTables: tool({
+    description: 'Get the available tables and metrics',
+    parameters: z.object({}),
+  }),
   getTableSchema: tool({
     description:
       'Get the schema (column names and data types) for one or more tables to understand available data for analysis.',

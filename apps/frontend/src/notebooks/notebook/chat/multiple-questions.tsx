@@ -240,7 +240,7 @@ export function MultipleQuestionsUI({
                       No option selected
                     </div>
                   ) : null
-                ) : allowMultiple ? (
+                ) : allowMultiple ?? true ? (
                   // Multiple select: use Checkbox
                   question.options.map((option) => (
                     <label
@@ -331,7 +331,7 @@ export function MultipleQuestionsUI({
         {!readOnly && (
           <div className="flex justify-end gap-2 mt-2">
             <Button type="submit" disabled={!allAnswered}>
-              Save
+              Send
             </Button>
           </div>
         )}

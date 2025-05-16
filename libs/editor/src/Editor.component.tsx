@@ -25,6 +25,7 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { blockSelectionStore } from '@udecode/plate-selection';
 import { useNotebookRoute } from '@decipad/routing';
 import { createSerializer } from '@decipad/notebook-tabs';
+import { handleQueryParamsChanges } from 'libs/notebook-tabs/src/params/handleQueryParamsChanges';
 
 export interface EditorProps {
   workspaceId: string;
@@ -167,9 +168,15 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   );
 
   useEffect(() => {
-    setTimeout(() => onChange(), 1000);
+    const timeout = setTimeout(() => onChange(), 1000);
+
+    // Handle query params changes
+    handleQueryParamsChanges(() => {
+      setTimeout(() => onChange(), 100);
+    });
 
     return () => {
+      clearTimeout(timeout);
       deleteContextItem('notebook-context');
       deleteContextItem('variables');
     };

@@ -9,7 +9,7 @@ import { Card } from 'libs/ui/src/ui/card';
 import { useMemo } from 'react';
 
 type KPIProps = {
-  result: string;
+  result: string | undefined;
 };
 
 export const KPI = ({ result }: KPIProps) => {
@@ -17,10 +17,7 @@ export const KPI = ({ result }: KPIProps) => {
 
   const importedTable = useResolved(
     useMemo(
-      () => importFromUnknownJson(computer, result, {}),
-      // Change this line below to get more results.
-      // () =>
-      //   importFromUnknownJson(computer, { Col1: ['2025-05'], Col2: [5] }, {}),
+      () => (result ? importFromUnknownJson(computer, result, {}) : null),
       [computer, result]
     )
   );
@@ -78,7 +75,7 @@ export const KPI = ({ result }: KPIProps) => {
     }, [isValidKpi, importedTable, dateColumnIndexes, numberColumnIndexes])
   );
 
-  if (importedTable == null || dateAndNumber == null) {
+  if (!result || importedTable == null || dateAndNumber == null) {
     return null;
   }
 
@@ -96,7 +93,7 @@ export const KPI = ({ result }: KPIProps) => {
   ) : (
     <ConnectionTable
       type="static"
-      tableResult={importedTable}
+      tableResult={importedTable as Result.Result<'table'>}
       hiddenColumns={[]}
     />
   );

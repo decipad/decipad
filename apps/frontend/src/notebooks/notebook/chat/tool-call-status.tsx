@@ -55,7 +55,7 @@ export function ToolCallStatus({
               : {
                   y: 0,
                   opacity: 1,
-                  scale: 0.9,
+                  scale: 1,
                   marginTop: -20,
                 }
           }
