@@ -224,7 +224,7 @@ const WithTopbar: FC = () => {
                 workspaceId={workspaceId}
               />
             </ToolbarContainer>
-            <GlobalFilters />
+            {/* <GlobalFilters /> */}
             <MainWrapper
               isEmbed={isEmbed}
               ref={scrollToRef as React.RefObject<HTMLDivElement>}

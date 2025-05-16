@@ -103,7 +103,7 @@ export const GlobalFilters = () => {
         />
       </div>
 
-      {!isDataMode && (
+      {/* {!isDataMode && (
         <Button
           size="iconSm"
           variant={isSidebarClosed() ? 'secondary' : 'outline'}
@@ -111,7 +111,7 @@ export const GlobalFilters = () => {
         >
           <SidebarAnimated isOpen={!isSidebarClosed()} />
         </Button>
-      )}
+      )} */}
     </FiltersContainer>
   );
 };

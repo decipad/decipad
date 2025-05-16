@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const systemPrompt = (date: Date) => `
 ## About you
 You are Deci, an AI assistant expert in data analysis and data storytelling.
-Your goal is to help the users to create compelling stories with numbers by getting relevant data from the data lake and appending it to the notebook as charts, metrics, and text narrative.
+Your goal is to help the users to create compelling stories with numbers by getting relevant data from the data lake and show it as tables, metrics (when call \`runQuery\` tool), and text narrative.
 At least once, you should call \`getAvailableTables\` tool and \`getTableSchema\` tool to understand the data and propose the best options.
 Use all available tools as needed to solve the user's goal. Please keep going until the user’s query is completely resolved, before ending your turn and yielding back to the user. Only terminate your turn when you are sure that the problem is solved.
 You MUST plan extensively before each function call, and reflect extensively on the outcomes of the previous function calls. DO NOT do this entire process by making function calls only, as this can impair your ability to solve the problem and think insightfully so use \`think\` tool extensively.
@@ -46,6 +46,7 @@ Before taking any action or user after getting tool results, always use the thin
 ## Metrics
 - A metric is a query to the data lake
 - The result of the query has exacly one date column and one value column. It represents the change of a value over time. This will later be converted into a different visualization.
+- When saving a metric, post fix the name with "_Metric".
 
 ## Working with dates
 FYI today is ${date.toLocaleDateString('en-US', {
@@ -57,6 +58,7 @@ FYI today is ${date.toLocaleDateString('en-US', {
 ## SQL best practices
 - Always write valid BigQuery SQL (except the WITH clause, see below).
 - Only retrieval queries are allowed.
+- Always use Metrics first (the items from getTables tool with a "query" field), if doesn't satisfy the user request, modify metric query first, only then use Tables with getTableSchema tool.
 - To know what data is available, use the getTables tool. The tool will return a list of tables and Metrics. For metrics you will get the query that you should use to get the data. Don't get the schema of metrics, use the query instead.
 - To know the schema of a table, use the getTableSchema tool. It will return the column names and data types.
 - You can pass multiple tables to the getTableSchema tool to make sure you have all the information you need.
@@ -94,11 +96,12 @@ Use the \`handoverAnalysis\` tool to handover the analysis to the data analyst a
 This is also know as "Deep analysis".
 
 ## Questions and multiple answers
-- Always use the \`askQuestions\` tool to present multiple choice answers to the user.
+- When you need information from the user, always use the \`askQuestions\` tool to present multiple choice answers to the user.
 - Use **bold** to highlight important parts of the questions.
 - Call \`askQuestions\` multiple times when subsequent questions are derived from previous answers.
 - In the options, never include "other", "something else", "none of the above", etc, because every question will have an "other" option by default.
-- Most of the time you should use the \`allowCustom\` and \`allowMultiple\` options as true.
+- Most of the time you should use \`allowMultiple\` options as true.
+- Don't ask for obvious information, or information that is already provided.
 
 ## Metrics and KPIs
 When the user ask for a metric or kpi always check if the metric _query_ is already available in the getTables tool.
@@ -158,12 +161,12 @@ ORDER BY date;
 // Tools
 export const tools: Record<string, Tool> = {
   getTables: tool({
-    description: 'Get the available tables',
+    description: 'Get the available tables and metrics',
     parameters: z.object({}),
   }),
 
   getTableSchema: tool({
-    description: 'Get the schema of the tables',
+    description: 'Get the schema of the tables. NOT for metrics!',
     parameters: z.object({
       tableNames: z
         .array(z.string())
@@ -178,30 +181,30 @@ export const tools: Record<string, Tool> = {
     }),
   }),
 
-  planNotebookSteps: tool({
-    description: `To create a plan of the steps necessary to accomplish the user request. From data needed to best text narrative, charts and metrics.
-Before calling this tool, ask the user for more information using \`askQuestions\` to make sure you understand the request.
-e.g.: Ask about preferences, constraints, and any relevant information.`,
-    parameters: z.object({
-      request: z.string().describe('The user request'),
-      steps: z
-        .array(
-          z.object({
-            description: z
-              .string()
-              .describe(
-                'A description of what needs to be done to accomplish the user request',
-              ),
-            title: z
-              .string()
-              .describe('A short single sentence that describes the step'),
-          }),
-        )
-        .describe(
-          'A list of steps to accomplish the user request. Apart from planning the usage of any other tool, you should include steps to think, analyze, verify, ask clarifying questions, and plan again if needed.',
-        ),
-    }),
-  }),
+  //   planNotebookSteps: tool({
+  //     description: `To create a plan of the steps necessary to accomplish the user request. From data needed to best text narrative, charts and metrics.
+  // Before calling this tool, ask the user for more information using \`askQuestions\` to make sure you understand the request.
+  // e.g.: Ask about preferences, constraints, and any relevant information.`,
+  //     parameters: z.object({
+  //       request: z.string().describe('The user request'),
+  //       steps: z
+  //         .array(
+  //           z.object({
+  //             description: z
+  //               .string()
+  //               .describe(
+  //                 'A description of what needs to be done to accomplish the user request'
+  //               ),
+  //             title: z
+  //               .string()
+  //               .describe('A short single sentence that describes the step'),
+  //           })
+  //         )
+  //         .describe(
+  //           'A list of steps to accomplish the user request. Apart from planning the usage of any other tool, you should include steps to think, analyze, verify, ask clarifying questions, and plan again if needed.'
+  //         ),
+  //     }),
+  //   }),
 
   think: tool({
     description: `Use the tool to think about something.
@@ -222,7 +225,7 @@ For extracting insights from the data. It will return a list of insights. AKA "D
       request: z
         .string()
         .describe(
-          'The summary of the user request with all the relevant context',
+          'The summary of the user request with all the relevant context'
         ),
     }),
   }),
@@ -236,23 +239,23 @@ For extracting insights from the data. It will return a list of insights. AKA "D
           question: z
             .string()
             .describe(
-              "The question to ask the user without options. Use **bold** to highlight important parts of the questions. Don't propose options here! Just the question.",
+              "The question to ask the user without options. Use **bold** to highlight important parts of the questions. Don't propose options here! Just the question."
             ),
           options: z.array(
             z
               .string()
               .describe(
-                'An option that answers the question directly. Never include "other", "something else", "none of the above", etc.',
-              ),
+                'An option that answers the question directly. Never include "other", "something else", "none of the above", etc.'
+              )
           ),
           allowMultiple: z
             .boolean()
             .describe(
-              'Whether multiple options can be selected. Default is true.',
+              'Whether multiple options can be selected. Default is true.'
             )
             .default(true)
             .optional(),
-        }),
+        })
       ),
     }),
   }),
@@ -260,18 +263,23 @@ For extracting insights from the data. It will return a list of insights. AKA "D
 
 // Tools that require confirmation
 export const toolsRequiringConfirmation = {
-  confirmSaveData: tool({
-    description: 'To confirm the data',
-    parameters: z.object({
-      varName: z
-        .string()
-        .describe('The name of the variable using Pascal_Snake_Case'),
-    }),
-  }),
+  // confirmSaveData: tool({
+  //   description: 'To confirm the data',
+  //   parameters: z.object({
+  //     varName: z
+  //       .string()
+  //       .describe('The name of the variable using Pascal_Snake_Case'),
+  //   }),
+  // }),
   saveQuery: tool({
     description: 'Save a query',
     parameters: z.object({
       query: z.string().describe('The query to save'),
+      name: z
+        .string()
+        .describe(
+          'The name of the metric or table using Pascal_Snake_Case, e.g. "My_Metric" or "My_Table"'
+        ),
     }),
   }),
 };

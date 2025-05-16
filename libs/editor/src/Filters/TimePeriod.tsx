@@ -199,11 +199,11 @@ export const TimePeriod = memo(
           </FiltersButton>
         </DatePickerWrapper>
 
-        <FilterLabel style={{ opacity: isInvalid ? 0.5 : 1 }}>
+        {/* <FilterLabel style={{ opacity: isInvalid ? 0.5 : 1 }}>
           Compare to
-        </FilterLabel>
+        </FilterLabel> */}
 
-        <FilterDropdown
+        {/* <FilterDropdown
           name="compare-to"
           value={lastPeriod}
           onChange={(e) => setLastPeriod(e.target.value as LastPeriod)}
@@ -211,7 +211,7 @@ export const TimePeriod = memo(
         >
           <option value="last-period">Last {interval}</option>
           {interval !== 'Year' && <option value="last-year">Last Year</option>}
-        </FilterDropdown>
+        </FilterDropdown> */}
       </FiltersButtonGroup>
     );
   }

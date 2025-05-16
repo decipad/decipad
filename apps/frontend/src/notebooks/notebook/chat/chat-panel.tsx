@@ -52,6 +52,7 @@ import {
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { KPI } from './KPI';
 import { MultipleQuestionsUI } from './multiple-questions';
+import { GlobalFilters } from '@decipad/editor';
 
 export function ChatPanel({
   className: _className,
@@ -276,8 +277,13 @@ export function ChatPanel({
             loading={isLoading}
             onStop={stop}
           >
-            <div className="flex justify-between w-full mb-2">
-              <ChatAIContext className="self-start relative z-10" />
+            <div className="flex flex-col gap-2 w-full">
+              <div className="scale-90 origin-top-left -mt-2 -ml-2 pb-2">
+                <GlobalFilters />
+              </div>
+              <div className="flex justify-between w-full mb-2">
+                <ChatAIContext className="self-start relative z-10" />
+              </div>
             </div>
 
             <div className="flex w-full items-start">
