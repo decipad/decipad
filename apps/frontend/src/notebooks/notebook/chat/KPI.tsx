@@ -5,6 +5,7 @@ import { importFromUnknownJson } from '@decipad/import';
 import { useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
 import { CodeResult } from '@decipad/ui';
+import { Card } from 'libs/ui/src/ui/card';
 import { useMemo } from 'react';
 
 type KPIProps = {
@@ -62,37 +63,41 @@ export const KPI = ({ result }: KPIProps) => {
       const date = await all(dateColumn(0, 1));
       const number = await all(numberColumn(0, 1));
 
+      const hasSecondRow = (await all(dateColumn(1, 2))).length > 0;
+
       return [
         { type: table.type.columnTypes[dateColumnIndexes[0]], value: date[0] },
         {
           type: table.type.columnTypes[numberColumnIndexes[0]],
           value: number[0],
         },
+        {
+          type: hasSecondRow ? 'table' : 'metric',
+        },
       ] as const;
-    }, [dateColumnIndexes, numberColumnIndexes])
+    }, [isValidKpi, importedTable, dateColumnIndexes, numberColumnIndexes])
   );
 
   if (importedTable == null || dateAndNumber == null) {
     return null;
   }
 
-  const [date, number] = dateAndNumber;
+  const [date, number, { type }] = dateAndNumber;
 
-  return (
-    <>
-      {isValidKpi && (
-        <div>
-          <CodeResult {...date} />
-          <h1 className="text-2xl font-bold">
-            <CodeResult {...number} />
-          </h1>
-        </div>
-      )}
-      <ConnectionTable
-        type="static"
-        tableResult={importedTable}
-        hiddenColumns={[]}
-      />
-    </>
+  return type === 'metric' ? (
+    <Card className="py-4 px-6 flex flex-col gap-0 shrink-0 w-fit">
+      <h1 className="text-3xl font-semibold">
+        <CodeResult {...number} />
+      </h1>
+      <div className="text-sm text-gray-500">
+        <CodeResult {...date} />
+      </div>
+    </Card>
+  ) : (
+    <ConnectionTable
+      type="static"
+      tableResult={importedTable}
+      hiddenColumns={[]}
+    />
   );
 };
