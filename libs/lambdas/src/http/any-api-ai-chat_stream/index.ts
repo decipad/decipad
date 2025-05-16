@@ -249,7 +249,27 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               planNotebookSteps: async () => 'done',
               getTables: async () => {
                 try {
-                  return await queryWorkspaceTables(rawWorkspaceId);
+                  const [tableAndRowCount] = await queryWorkspaceTables(
+                    rawWorkspaceId
+                  );
+
+                  const availableData: string[] = [
+                    `ContractUtilizationRateMetric, query:
+                        , base AS ( SELECT e.spent_date AS date, SUM( CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END ) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM \`timetracking_harvest_time_entries\` e JOIN \`workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users\` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}') ) AND DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}') ) GROUP BY e.spent_date ) SELECT date, CASE WHEN total_reported_hours = 0 THEN 0 ELSE total_billable_hours / total_reported_hours END AS utilization_percentage FROM base ORDER BY date`,
+                    `GlobalUtilizationMetric, query:
+                        , base AS ( SELECT e.spent_date AS date, SUM(CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM \`timetracking_harvest_time_entries\` e JOIN \`workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users\` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}')) GROUP BY e.spent_date ) SELECT DATE_TRUNC(date, MONTH) AS date, CASE WHEN SUM(total_reported_hours) = 0 THEN 0 ELSE SUM(total_billable_hours) / SUM(total_reported_hours) END AS value FROM base GROUP BY date ORDER BY date`,
+                  ];
+                  console.log(
+                    '🚀 ~ tableAndRowCount.forEach ~ tableAndRowCount:',
+                    tableAndRowCount
+                  );
+
+                  tableAndRowCount.forEach(({ table_id, row_count }) => {
+                    availableData.push(`${table_id} (${row_count} rows)`);
+                  });
+                  console.log('🚀 ~ tables.forEach ~ tables:', availableData);
+
+                  return availableData.join('\n');
                 } catch (error) {
                   console.error('Error in getTables:', error);
 
@@ -273,7 +293,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   return `Error in getTableSchema: ${error}`;
                 }
               },
-              saveQuery: async ({ query }) => {
+              saveQuery: async ({ query }: { query: string }) => {
                 console.log('🚀 ~ execute: ~ saveQuery:', query);
                 const data = await tables();
 

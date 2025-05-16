@@ -21,7 +21,7 @@ WHERE c.column_name = '_valid_from' OR c.column_name = '_valid_to'
 GROUP BY t.table_id;
 `;
 
-const bigQuery = async (workspaceId: string, query: string) => {
+export const bigQuery = async (workspaceId: string, query: string) => {
   const id = process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID ?? workspaceId;
   const client = await getDataLakeConnection();
 
@@ -138,5 +138,5 @@ export const queryWorkspace = async (workspaceId: string, body: object) => {
 };
 
 export const queryWorkspaceTables = async (workspaceId: string) => {
-  return _queryWorkspace(workspaceId, new Date(), GET_WORKSPACE_TABLES_QUERY);
+  return bigQuery(workspaceId, GET_WORKSPACE_TABLES_QUERY);
 };

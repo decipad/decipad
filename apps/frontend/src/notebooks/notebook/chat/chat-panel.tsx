@@ -7,7 +7,6 @@ import { ChatMessage, ChatMessageContent } from 'libs/ui/src/ui/chat-message';
 import { ChatMessageArea } from 'libs/ui/src/ui/chat-message-area';
 import {
   useEffect,
-  useMemo,
   useCallback,
   useRef,
   useState,
@@ -37,7 +36,7 @@ import {
   Text,
   Atom,
 } from 'lucide-react';
-import { CodeResult, cn, Loading, VoidBlock, cn, useMarkdownForm } from '@decipad/ui';
+import { cn, Loading, VoidBlock, useMarkdownForm } from '@decipad/ui';
 import { ToolCallConfirmation } from './chat-ai-tools';
 import { ToolCallStatus } from './tool-call-status';
 import { Number as NumberIcon } from 'libs/ui/src/icons';
@@ -51,12 +50,6 @@ import {
   updateToolCallResult,
 } from '@ai-sdk/ui-utils';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
-import { Result } from '@decipad/language-interfaces';
-import { ConnectionTable } from '@decipad/editor-integrations';
-import { all, from, slice } from '@decipad/generator-utils';
-import { useResolved } from '@decipad/react-utils';
-import { importFromUnknownJson } from '@decipad/import';
-import { useComputer } from '@decipad/editor-hooks';
 import { KPI } from './KPI';
 import { MultipleQuestionsUI } from './multiple-questions';
 
@@ -70,7 +63,7 @@ export function ChatPanel({
     useMarkdownForm();
 
   const [stringifyContext, aiContext] = useNotebookWithIdState(
-    (s) => [s.stringifyContext, s.aiContext] as const,
+    (s) => [s.stringifyContext, s.aiContext] as const
   );
 
   const { notebookId } = useNotebookRoute();
@@ -136,7 +129,7 @@ export function ChatPanel({
   };
 
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
-    toolsRequiringConfirmation,
+    toolsRequiringConfirmation
   );
 
   // To disable input while confirmation is pending
@@ -145,8 +138,8 @@ export function ChatPanel({
       (part) =>
         part.type === 'tool-invocation' &&
         part.toolInvocation.state === 'call' &&
-        toolsRequiringConfirmationKeys.includes(part.toolInvocation.toolName),
-    ),
+        toolsRequiringConfirmationKeys.includes(part.toolInvocation.toolName)
+    )
   );
 
   const handleSubmitMessage = () => {
@@ -190,7 +183,7 @@ export function ChatPanel({
             unsubmittedResults: toolResultsRef.current,
           },
         },
-      },
+      }
     );
 
     // Reset form state after submitting
@@ -222,7 +215,7 @@ export function ChatPanel({
         {messages.map((message) => {
           if (message.role !== 'user') {
             const toolsByOtherAgents = message?.annotations?.filter(
-              (y) => !!y && typeof y === 'object' && 'toolInvocation' in y,
+              (y) => !!y && typeof y === 'object' && 'toolInvocation' in y
             ) as unknown as ToolInvocationUIPart[];
 
             const parts = [
@@ -266,7 +259,8 @@ export function ChatPanel({
         {/* Show loading animation when the message is submitted and the last message is not an assistant message */}
         {status === 'submitted' && isLoading && (
           <div className="flex justify-start items-center p-3">
-            <Loading className="size-4" />
+            <span className="text-sm">Working </span>
+            <Loading className="size-4 ml-2" />
           </div>
         )}
       </ChatMessageArea>
@@ -552,12 +546,12 @@ function AutoToolCalls({
         <ToolCallStatus
           addToolResult={addToolResult}
           toolCallId={toolCallId}
-          className="-mb-3"
+          className="-mb-3 overflow-hidden"
           icon={Brain}
           state={state}
           successMessage={
             <div
-              className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[320px]"
+              className="whitespace-nowrap overflow-hidden text-ellipsis max-w-full"
               title={args?.thought}
             >
               {args?.thought}
@@ -576,8 +570,8 @@ function AutoToolCalls({
             args?.chartType === 'line'
               ? ChartLine
               : args?.chartType === 'bar'
-                ? BarChart
-                : ChartPie
+              ? BarChart
+              : ChartPie
           }
           state={state}
           successMessage={
@@ -622,6 +616,7 @@ function AutoToolCalls({
               <span>Reporting insights</span>
             </span>
           }
+          autoHide={false}
         />
       );
     }
@@ -672,8 +667,9 @@ function AutoToolCalls({
               </div>
             }
             loadingMessage="Creating a plan..."
+            autoHide={false}
           />
-        ),
+        )
       );
 
     case 'askQuestions':

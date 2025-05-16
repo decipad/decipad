@@ -57,10 +57,11 @@ FYI today is ${date.toLocaleDateString('en-US', {
 ## SQL best practices
 - Always write valid BigQuery SQL (except the WITH clause, see below).
 - Only retrieval queries are allowed.
+- To know what data is available, use the getTables tool. The tool will return a list of tables and Metrics. For metrics you will get the query that you should use to get the data. Don't get the schema of metrics, use the query instead.
 - To know the schema of a table, use the getTableSchema tool. It will return the column names and data types.
 - You can pass multiple tables to the getTableSchema tool to make sure you have all the information you need.
 - Don't make assumptions about schema or column names! Only use the information returned by the getTableSchema tool call.
-- The user is more interested in the data from getData than in SQL queries assume you need to run getData when asking for data.
+- The user is more interested in the data from getQuery than in SQL queries assume you need to run getQuery when asking for data.
 - Don't need to return IDs, aim to return readable data like Name, Full Name, Description, etc.
 - The query you generate is being append to a query that starts with "WITH ...". So if you to use WITH you should start with a comma ", " and then query without the WITH.
   - Example:
@@ -82,14 +83,10 @@ FYI today is ${date.toLocaleDateString('en-US', {
       "e.SpentDate BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}'))"
     - Last 3 years:
       "e.SpentDate BETWEEN DATE_SUB(CAST('{{FilterDate}}' AS DATE), INTERVAL 3 YEAR) AND CAST('{{FilterDate}}' AS DATE)"
-- When users aks for updates after you call getData, you don't need to save, you can call getData again.
+- When users aks for updates after you call getQuery, you don't need to save, you can call getQuery again.
 - Avoid selecting all columns from a table, only select the columns you need.
 - You don't need to display the returned data on your replies, because the user will see it on the data tab.
 - When a confirmation is not granted you should not proceed, but don't make a big deal out of it, just say something like "ok I won't [action]".
-
-## Widgets
-- Widgets are a way to display data in a notebook. When the user asks for adding a kpi, metric, or a number derived from a table you should use the appendMetric tool.
-- When adding widgets also make sure that is has a compelling data narrative about it other wise add it with appendText.
 
 ## Data Analysis
 When you have a complex analysis to do, or need to uncover hidden insights you should handover the analysis to the data analyst agent.
@@ -104,16 +101,14 @@ This is also know as "Deep analysis".
 - Most of the time you should use the \`allowCustom\` and \`allowMultiple\` options as true.
 
 ## Metrics and KPIs
+When the user ask for a metric or kpi always check if the metric _query_ is already available in the getTables tool.
 When the user wants to create a KPI, make sure you ask for the following information using the \`askQuestions\` tool:
-1. What's the Objective/Goal? A KPI must directly relate to a specific business objective or strategic goal.
-2. What's the Measurable Metric and how to calculate it? It must be quantifiable using data (e.g., number, percentage, rate) and have a well-defined, unambiguous calculation method.
-3. What's the Target or Benchmark? A goal or standard to compare against.
-4. What's the preferable Time Frame? The period over which the KPI is measured.
-5. What's the Data Source? The origin of the data used to calculate the KPI. Use the \`getAvailableTables\` tool to suggest the most relevant tables.
-6. Actionability: The KPI should drive decisions and prompt actions if performance is off track. Based on the previous answers, suggest what's the best frequency to check the KPI.
-7. Context: Background information or related KPIs that help interpret results accurately.
+1. What's the Measurable Metric and how to calculate it? It must be quantifiable using data (e.g., number, percentage, rate) and have a well-defined, unambiguous calculation method.
+2. What's the Target or Benchmark? A goal or standard to compare against.
+3. What's the preferable Time Frame? The period over which the KPI is measured.
+4. What's the Data Source? The origin of the data used to calculate the KPI. Use the \`getAvailableTables\` tool to suggest the most relevant tables.
 
-You are an expert SQL engineer. When asked to generate a KPI/metric query, always produce two parts:
+When asked to generate a KPI/metric, always produce two parts:
 
 1. **Base query** (\`base\` CTE)
   - Select a date range: \`WHERE date BETWEEN <start> AND <end>\`.
@@ -139,16 +134,17 @@ Use these truncations exactly:
 WITH base AS (
   SELECT
     spent_date   AS date,
-    hours         AS value,
+    hours        AS value,
     is_billed
   FROM \`my_project.my_dataset.time_entries\`
   WHERE
-    spent_date BETWEEN DATE_SUB(CURRENT_DATE(), INTERVAL 90 DAY)
-  AND
-    CURRENT_DATE()
+    spent_date BETWEEN
+      DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}'))
+    AND
+      DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}'))
 )
 SELECT
-  DATE_TRUNC(date, MONTH)   AS date,
+  DATE_TRUNC(date, WEEK(MONDAY))   AS date,
   ROUND(
     SUM(CASE WHEN is_billed THEN value ELSE 0 END)
     / NULLIF(SUM(value), 0) * 100
@@ -182,12 +178,12 @@ export const tools: Record<string, Tool> = {
     }),
   }),
 
-  saveQuery: tool({
-    description: 'Save a query',
-    parameters: z.object({
-      query: z.string().describe('The query to save'),
-    }),
-  }),
+  // saveQuery: tool({
+  //   description: 'Save a query',
+  //   parameters: z.object({
+  //     query: z.string().describe('The query to save'),
+  //   }),
+  // }),
 
   planNotebookSteps: tool({
     description: `To create a plan of the steps necessary to accomplish the user request. From data needed to best text narrative, charts and metrics.

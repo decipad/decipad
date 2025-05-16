@@ -20,8 +20,8 @@ export const KPI = ({ result }: KPIProps) => {
       // Change this line below to get more results.
       // () =>
       //   importFromUnknownJson(computer, { Col1: ['2025-05'], Col2: [5] }, {}),
-      [computer, result],
-    ),
+      [computer, result]
+    )
   );
 
   const [dateColumnIndexes, numberColumnIndexes] = useMemo(() => {
@@ -69,7 +69,7 @@ export const KPI = ({ result }: KPIProps) => {
           value: number[0],
         },
       ] as const;
-    }, [dateColumnIndexes, numberColumnIndexes]),
+    }, [dateColumnIndexes, numberColumnIndexes])
   );
 
   if (importedTable == null || dateAndNumber == null) {
@@ -80,17 +80,19 @@ export const KPI = ({ result }: KPIProps) => {
 
   return (
     <>
+      {isValidKpi && (
+        <div>
+          <CodeResult {...date} />
+          <h1 className="text-2xl font-bold">
+            <CodeResult {...number} />
+          </h1>
+        </div>
+      )}
       <ConnectionTable
         type="static"
         tableResult={importedTable}
         hiddenColumns={[]}
       />
-      {isValidKpi && (
-        <div>
-          This table contains a valid KPI Date: <CodeResult {...date} />
-          KPI: <CodeResult {...number} />
-        </div>
-      )}
     </>
   );
 };
