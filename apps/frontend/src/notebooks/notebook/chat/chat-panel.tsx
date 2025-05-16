@@ -143,7 +143,7 @@ export function ChatPanel({
     )
   );
 
-  const [deepAnalysis, setDeepAnalysis] = useState(false);
+  // const [deepAnalysis, setDeepAnalysis] = useState(false);
 
   const handleSubmitMessage = () => {
     if (status === 'streaming') {
@@ -179,7 +179,7 @@ export function ChatPanel({
         answers: messageValues,
         unsubmittedResults: toolResultsRef.current,
       },
-      ...(deepAnalysis ? { deepAnalysis: true } : {}),
+      // ...(deepAnalysis ? { deepAnalysis: true } : {}),
     };
 
     append(
@@ -195,7 +195,7 @@ export function ChatPanel({
     // Reset form state after submitting
     resetMessageValues();
     setInput('');
-    setDeepAnalysis(false);
+    // setDeepAnalysis(false);
   };
 
   const handleClearChat = () => {
@@ -312,7 +312,7 @@ export function ChatPanel({
               <Button variant="link" size="sm" onClick={handleClearChat}>
                 Clear
               </Button>
-              <span className="flex items-center gap-0">
+              {/* <span className="flex items-center gap-0">
                 <Button
                   type="button"
                   variant={deepAnalysis ? 'default' : 'ghost'}
@@ -326,8 +326,7 @@ export function ChatPanel({
                   {deepAnalysis ? 'Deep Analysis' : ''}
                 </Button>
 
-                {/* <span className="text-xs"> </span> */}
-              </span>
+              </span> */}
             </div>
           </ChatInput>
         </div>
