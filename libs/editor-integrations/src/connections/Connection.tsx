@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import type { ConnectionProps } from './types';
 
 import { CodeConnection } from './code';
+import { PythonConnection } from './python';
 import { CSVConnection } from './csv';
 import { SQLConnection, SQLConnectionPicker } from './sql';
 import { NotionConnection } from './notion';
@@ -18,6 +19,8 @@ const ConnectionDataDrawer: FC<ConnectionProps> = (props) => {
       return null;
     case 'codeconnection':
       return <CodeConnection {...props} />;
+    case 'python':
+      return <PythonConnection {...props} />;
     case 'mysql':
       return <SQLConnection {...props} />;
     default:
@@ -34,7 +37,7 @@ const ConnectionDataDrawerPortal: FC<ConnectionProps> = (props) => {
 
   return createPortal(
     <ConnectionDataDrawer {...props} />,
-    document.getElementById('data-drawer-content')!
+    document.getElementById('data-drawer-content')!,
   );
 };
 
@@ -42,6 +45,8 @@ const ConnectionSidebar: FC<ConnectionProps> = (props) => {
   switch (props.connectionType) {
     case 'codeconnection':
       return <Logs logs={props.info} type="javascript" />;
+    case 'python':
+      return <Logs logs={props.info} type="python" />;
     case 'mysql':
       return (
         <>

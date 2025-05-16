@@ -3,6 +3,7 @@ import type { Computer } from '@decipad/computer-interfaces';
 import { Runner } from './runner';
 import { CSVRunner } from './csv';
 import { CodeRunner } from './code';
+import { PythonRunner } from './python';
 import { useEffect, useMemo, useState } from 'react';
 import { SQLRunner } from './mysql';
 import { NotionRunner } from './notion';
@@ -86,6 +87,17 @@ export function getRunner(options: RunnerFactoryParams): Runner {
         padId: options.notebookId,
         filters: options.filters,
       });
+    case 'python':
+      return new PythonRunner(options.id, {
+        padId: options.notebookId,
+        name: options.name,
+        importer: {
+          isFirstHeaderRow: options.integration?.isFirstRowHeader ?? false,
+        },
+        runner: { code: integrationType.code },
+        types: options.types,
+        filters: options.filters,
+      });
     case 'codeconnection':
       return new CodeRunner(options.id, {
         padId: options.notebookId,
@@ -111,14 +123,14 @@ export const useRunner = (opts: RunnerFactoryParams) => {
 };
 
 const integrationWithoutChildren = (
-  integration: RunnerFactoryParams['integration']
+  integration: RunnerFactoryParams['integration'],
 ): Omit<RunnerFactoryParams['integration'], 'children' | 'hideResult'> => {
   return omit(integration, ['children', 'hideResult']);
 };
 
 const useDeepEqualState = <TInput, TOutput>(
   input: TInput,
-  transformer: (i: TInput) => TOutput
+  transformer: (i: TInput) => TOutput,
 ): TInput => {
   const [state, setState] = useState<TInput>(input);
 
@@ -142,7 +154,7 @@ const identity = <T>(i: T) => i;
 export const useResponsiveRunner = (opts: RunnerFactoryParams) => {
   const diffedIntegration = useDeepEqualState(
     opts.integration,
-    integrationWithoutChildren
+    integrationWithoutChildren,
   );
   const diffedTypes = useDeepEqualState(opts.types, identity);
 

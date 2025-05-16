@@ -31,6 +31,11 @@ export interface CodeBlockIntegration {
   code: string;
 }
 
+export interface PythonBlockIntegration {
+  type: 'python';
+  code: string;
+}
+
 export interface SQLBlockIntegration {
   type: 'mysql';
   provider?: ImportElementSource;
@@ -58,6 +63,7 @@ export interface CSVIntegration {
 
 export type IntegrationTypes =
   | CodeBlockIntegration
+  | PythonBlockIntegration
   | SQLBlockIntegration
   | NotionBlockIntegration
   | GoogleSheetIntegration
@@ -74,7 +80,7 @@ export type TypeObject =
 export type TypeMap = Record<string, TypeObject>;
 
 export interface IntegrationBlock<
-  T extends IntegrationTypes['type'] = IntegrationTypes['type']
+  T extends IntegrationTypes['type'] = IntegrationTypes['type'],
 > extends BaseElement {
   type: typeof ELEMENT_INTEGRATION;
   children: [PlainText];

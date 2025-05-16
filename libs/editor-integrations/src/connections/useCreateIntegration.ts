@@ -25,7 +25,7 @@ import {
 } from '@decipad/notebook-tabs';
 
 export const useConcreteIntegration = (
-  props: ConcreteIntegrationProps
+  props: ConcreteIntegrationProps,
 ): UseConcreteIntegrationReturn => {
   const { type, workspaceId, connectionType, existingDataset, onReset } = props;
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
@@ -53,7 +53,7 @@ export const useConcreteIntegration = (
     useState<ConnectionProps['externalData']>(undefined);
 
   const [stage, setStage] = useState<ConnectionProps['stage']>(
-    props.type === 'create' && existingDataset == null ? 'connect' : 'map'
+    props.type === 'create' && existingDataset == null ? 'connect' : 'map',
   );
 
   const computer = useComputer();
@@ -81,7 +81,7 @@ export const useConcreteIntegration = (
 
   const integration = useMemo(
     () => (props.type === 'create' ? undefined : props.integrationBlock),
-    [props]
+    [props],
   );
   const runner = useRunner({
     notebookId,
@@ -167,7 +167,7 @@ export const useConcreteIntegration = (
 
       const types: TypeMap = {};
       for (const [k, v] of Object.entries(
-        props.integrationBlock.typeMappings
+        props.integrationBlock.typeMappings,
       )) {
         types[k] = { ...v, isHidden: false };
       }
@@ -214,7 +214,8 @@ export const useConcreteIntegration = (
       stage === 'connect' &&
       existingDataset == null &&
       connectionType !== 'mysql' &&
-      connectionType !== 'codeconnection'
+      connectionType !== 'codeconnection' &&
+      connectionType !== 'python'
     ) {
       setStage('map');
     } else {

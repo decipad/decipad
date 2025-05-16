@@ -245,6 +245,7 @@ export interface DeprecatedTableInputElement extends BaseElement {
 export type ImportElementSource =
   | 'decipad'
   | 'codeconnection'
+  | 'python'
   | 'gsheets'
   | 'csv'
   | 'json'
@@ -261,6 +262,7 @@ export type ImportElementSource =
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
   codeconnection: 'JS',
+  python: 'Python',
   gsheets: 'Google Sheets',
   csv: 'CSV',
   json: 'JSON',
@@ -447,7 +449,7 @@ export type ElementVariants =
   | 'display';
 export interface VariableBaseElement<
   V extends ElementVariants,
-  T extends BlockElement[]
+  T extends BlockElement[],
 > extends BaseElement {
   type: typeof ELEMENT_VARIABLE_DEF;
   variant: V;
@@ -692,7 +694,7 @@ export interface SmartRefElement extends BaseElement {
 // Layout
 export type ColumnableElement = Exclude<
   TopLevelValue,
-  { type: typeof UNCOLUMNABLE_KINDS[number] }
+  { type: (typeof UNCOLUMNABLE_KINDS)[number] }
 > & {
   columnWidth?: number;
 };
@@ -703,7 +705,7 @@ export interface LayoutElement extends BaseElement {
   children: [ColumnableElement, ...Array<ColumnableElement>];
 }
 
-type MarkKind = typeof markKinds[keyof typeof markKinds];
+type MarkKind = (typeof markKinds)[keyof typeof markKinds];
 
 // Overall node types
 
@@ -838,7 +840,7 @@ export const FIRST_TAB_INDEX = 2;
 export type NotebookValue = [
   TitleElement,
   DataTabElement,
-  ...Array<TabElement>
+  ...Array<TabElement>,
 ];
 
 export type DataTabValue = Array<

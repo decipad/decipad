@@ -18,6 +18,13 @@ export const IntegrationList: ComponentProps<
     enabled: true,
   },
   {
+    icon: <ThumbnailCode />,
+    title: 'Python',
+    description: 'Work with data from APIs using Python',
+    type: 'python',
+    enabled: true,
+  },
+  {
     icon: <ThumbnailSql />,
     title: 'SQL',
     description: 'Access SQL databases with simple queries',
