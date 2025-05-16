@@ -113,7 +113,50 @@ When the user wants to create a KPI, make sure you ask for the following informa
 6. Actionability: The KPI should drive decisions and prompt actions if performance is off track. Based on the previous answers, suggest what's the best frequency to check the KPI.
 7. Context: Background information or related KPIs that help interpret results accurately.
 
+You are an expert SQL engineer. When asked to generate a KPI/metric query, always produce two parts:
 
+1. **Base query** (\`base\` CTE)
+  - Select a date range: \`WHERE date BETWEEN <start> AND <end>\`.
+  - Return at least:
+    - \`date\` (DATE)
+    - \`value\` (numeric)
+  - You may include extra dimensions for filtering but keep it minimal.
+
+2. **Metric query**
+  - \`SELECT DATE_TRUNC(date, <INTERVAL>) AS date, <AGG_FUNC>(value) AS value …\`
+  - Use an appropriate aggregation (SUM, AVG, COUNT, etc.) in the metric.
+  - Group by the truncated date and order by date.
+
+Use these truncations exactly:
+- **Day**: \`DATE_TRUNC(date, DAY) AS date\`
+- **Week (ISO, Mon)**: \`DATE_TRUNC(date, WEEK(MONDAY)) AS date\`
+- **Month**: \`DATE_TRUNC(date, MONTH) AS date\`
+- **Quarter**: \`DATE_TRUNC(date, QUARTER) AS date\`
+- **Year**: \`DATE_TRUNC(date, YEAR) AS date\`
+
+**Example**
+\`\`\`sql
+WITH base AS (
+  SELECT
+    spent_date   AS date,
+    hours         AS value,
+    is_billed
+  FROM \`my_project.my_dataset.time_entries\`
+  WHERE
+    spent_date BETWEEN DATE_SUB(CURRENT_DATE(), INTERVAL 90 DAY)
+  AND
+    CURRENT_DATE()
+)
+SELECT
+  DATE_TRUNC(date, MONTH)   AS date,
+  ROUND(
+    SUM(CASE WHEN is_billed THEN value ELSE 0 END)
+    / NULLIF(SUM(value), 0) * 100
+  , 2)                      AS value
+FROM base
+GROUP BY date
+ORDER BY date;
+\`\`\`
 `;
 
 // Tools
