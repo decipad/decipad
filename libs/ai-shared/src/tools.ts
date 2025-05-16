@@ -178,13 +178,6 @@ export const tools: Record<string, Tool> = {
     }),
   }),
 
-  // saveQuery: tool({
-  //   description: 'Save a query',
-  //   parameters: z.object({
-  //     query: z.string().describe('The query to save'),
-  //   }),
-  // }),
-
   planNotebookSteps: tool({
     description: `To create a plan of the steps necessary to accomplish the user request. From data needed to best text narrative, charts and metrics.
 Before calling this tool, ask the user for more information using \`askQuestions\` to make sure you understand the request.
@@ -197,15 +190,15 @@ e.g.: Ask about preferences, constraints, and any relevant information.`,
             description: z
               .string()
               .describe(
-                'A description of what needs to be done to accomplish the user request'
+                'A description of what needs to be done to accomplish the user request',
               ),
             title: z
               .string()
               .describe('A short single sentence that describes the step'),
-          })
+          }),
         )
         .describe(
-          'A list of steps to accomplish the user request. Apart from planning the usage of any other tool, you should include steps to think, analyze, verify, ask clarifying questions, and plan again if needed.'
+          'A list of steps to accomplish the user request. Apart from planning the usage of any other tool, you should include steps to think, analyze, verify, ask clarifying questions, and plan again if needed.',
         ),
     }),
   }),
@@ -229,7 +222,7 @@ For extracting insights from the data. It will return a list of insights. AKA "D
       request: z
         .string()
         .describe(
-          'The summary of the user request with all the relevant context'
+          'The summary of the user request with all the relevant context',
         ),
     }),
   }),
@@ -243,23 +236,23 @@ For extracting insights from the data. It will return a list of insights. AKA "D
           question: z
             .string()
             .describe(
-              "The question to ask the user without options. Use **bold** to highlight important parts of the questions. Don't propose options here! Just the question."
+              "The question to ask the user without options. Use **bold** to highlight important parts of the questions. Don't propose options here! Just the question.",
             ),
           options: z.array(
             z
               .string()
               .describe(
-                'An option that answers the question directly. Never include "other", "something else", "none of the above", etc.'
-              )
+                'An option that answers the question directly. Never include "other", "something else", "none of the above", etc.',
+              ),
           ),
           allowMultiple: z
             .boolean()
             .describe(
-              'Whether multiple options can be selected. Default is true.'
+              'Whether multiple options can be selected. Default is true.',
             )
             .default(true)
             .optional(),
-        })
+        }),
       ),
     }),
   }),
@@ -273,6 +266,12 @@ export const toolsRequiringConfirmation = {
       varName: z
         .string()
         .describe('The name of the variable using Pascal_Snake_Case'),
+    }),
+  }),
+  saveQuery: tool({
+    description: 'Save a query',
+    parameters: z.object({
+      query: z.string().describe('The query to save'),
     }),
   }),
 };
