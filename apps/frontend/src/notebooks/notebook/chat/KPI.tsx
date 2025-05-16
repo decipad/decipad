@@ -16,10 +16,10 @@ export const KPI = ({ result }: KPIProps) => {
 
   const importedTable = useResolved(
     useMemo(
-      // () => importFromUnknownJson(computer, result, {}),
+      () => importFromUnknownJson(computer, result, {}),
       // Change this line below to get more results.
-      () =>
-        importFromUnknownJson(computer, { Col1: ['2025-05'], Col2: [5] }, {}),
+      // () =>
+      //   importFromUnknownJson(computer, { Col1: ['2025-05'], Col2: [5] }, {}),
       [computer, result],
     ),
   );
