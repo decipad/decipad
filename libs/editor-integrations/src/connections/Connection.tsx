@@ -4,6 +4,7 @@ import { Logs } from '@decipad/ui';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import type { ConnectionProps } from './types';
 import { CodeConnection } from './code';
+import { PythonConnection } from './python';
 import { CSVConnection } from './csv';
 import { SQLConnection, SQLConnectionPicker } from './sql';
 import { NotionConnection } from './notion';
@@ -18,6 +19,8 @@ const ConnectionDataDrawer: FC<ConnectionProps> = (props) => {
       return null;
     case 'codeconnection':
       return <CodeConnection {...props} />;
+    case 'python':
+      return <PythonConnection {...props} />;
     case 'mysql':
       return <SQLConnection {...props} />;
     case 'datalake':
@@ -43,6 +46,8 @@ const ConnectionDataDrawerPortal: FC<ConnectionProps> = (props) => {
 const ConnectionSidebar: FC<ConnectionProps> = (props) => {
   switch (props.connectionType) {
     case 'codeconnection':
+      return <></>;
+    case 'python':
       return <></>;
     case 'mysql':
       return <SQLConnectionPicker {...props} />;

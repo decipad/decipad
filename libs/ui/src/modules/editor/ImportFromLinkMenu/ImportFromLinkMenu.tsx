@@ -21,6 +21,7 @@ const sourceToName: Record<ImportElementSource, string> = {
   mariadb: 'a MariaDB database',
   mssql: 'a SQL Server database',
   codeconnection: 'A code connection',
+  python: 'A Python block',
   notion: 'a Notion connection',
   bigquery: 'a BigQuery database',
   datalake: 'your workspace Data Lake',

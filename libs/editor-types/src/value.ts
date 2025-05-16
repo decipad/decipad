@@ -253,6 +253,7 @@ export interface DeprecatedTableInputElement extends BaseElement {
 export type ImportElementSource =
   | 'decipad'
   | 'codeconnection'
+  | 'python'
   | 'gsheets'
   | 'csv'
   | 'json'
@@ -270,6 +271,7 @@ export type ImportElementSource =
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
   codeconnection: 'JS',
+  python: 'Python',
   gsheets: 'Google Sheets',
   csv: 'CSV',
   json: 'JSON',

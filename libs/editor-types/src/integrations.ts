@@ -45,6 +45,11 @@ export interface CodeBlockIntegration {
   code: string;
 }
 
+export interface PythonBlockIntegration {
+  type: 'python';
+  code: string;
+}
+
 export interface SQLBlockIntegration {
   type: 'mysql';
   provider?: ImportElementSource;
@@ -77,6 +82,7 @@ export interface CSVIntegration {
 
 export type IntegrationTypes =
   | CodeBlockIntegration
+  | PythonBlockIntegration
   | SQLBlockIntegration
   | DataLakeBlockIntegration
   | NotionBlockIntegration

@@ -21,7 +21,7 @@ const isE2E = 'navigator' in globalThis && navigator.webdriver;
 interface CodeEditorProps {
   code: string;
   setCode: (newCode: string) => void;
-  lang: 'javascript' | 'sql';
+  lang: 'javascript' | 'sql' | 'python';
 }
 
 const logDetailHeight = 120;
