@@ -46,6 +46,7 @@ export interface EngageAssistantParams {
   user: User;
   event: APIGatewayProxyEventV2;
   forceMode: string;
+  remoteUpdates?: string;
 }
 
 export interface EngageAssistantResponse {
@@ -61,6 +62,7 @@ export const engageAssistant = async ({
   user,
   event,
   forceMode,
+  remoteUpdates,
 }: EngageAssistantParams): Promise<EngageAssistantResponse> => {
   const { pads, workspaces } = await tables();
   const workspaceId = (await pads.get({ id: notebookId }))?.workspace_id;
@@ -98,7 +100,7 @@ export const engageAssistant = async ({
   });
 
   // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
-  const doc = await exportNotebookContent<RootDocument>(notebookId);
+  const doc = await exportNotebookContent<RootDocument>(notebookId, remoteUpdates);
 
   let verbalizedDoc: string;
   let idMapping: string;
