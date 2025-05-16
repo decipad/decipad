@@ -21,7 +21,7 @@ import {
 } from 'libs/ai-shared/src/utils';
 import { toolsRequiringConfirmation } from 'libs/ai-shared/src/tools';
 import { useToolCalls } from './useToolCalls';
-import { ChatAIContext } from './chat-ai-context';
+// import { ChatAIContext } from './chat-ai-context';
 import { Button } from 'libs/ui/src/ui/button';
 import { Card } from 'libs/ui/src/ui/card';
 import {
@@ -29,7 +29,6 @@ import {
   ChartLine,
   ChartPie,
   BarChart,
-  Check,
   Database,
   Lightbulb,
   Table,
@@ -53,6 +52,7 @@ import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { KPI } from './KPI';
 import { MultipleQuestionsUI } from './multiple-questions';
 import { GlobalFilters } from '@decipad/editor';
+import { AnimatePresence, motion } from 'framer-motion';
 
 export function ChatPanel({
   className: _className,
@@ -143,6 +143,8 @@ export function ChatPanel({
     )
   );
 
+  const [deepAnalysis, setDeepAnalysis] = useState(false);
+
   const handleSubmitMessage = () => {
     if (status === 'streaming') {
       return;
@@ -169,27 +171,31 @@ export function ChatPanel({
       });
     });
 
+    const data = {
+      context: stringifyContext(),
+      mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
+      workspaceId: workspaceId || '',
+      messageFormValues: {
+        answers: messageValues,
+        unsubmittedResults: toolResultsRef.current,
+      },
+      ...(deepAnalysis ? { deepAnalysis: true } : {}),
+    };
+
     append(
       {
         content: input,
         role: 'user',
       },
       {
-        data: {
-          context: stringifyContext(),
-          mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
-          workspaceId: workspaceId || '',
-          messageFormValues: {
-            answers: messageValues,
-            unsubmittedResults: toolResultsRef.current,
-          },
-        },
+        data,
       }
     );
 
     // Reset form state after submitting
     resetMessageValues();
     setInput('');
+    setDeepAnalysis(false);
   };
 
   const handleClearChat = () => {
@@ -256,14 +262,21 @@ export function ChatPanel({
             </ChatMessage>
           );
         })}
-
-        {/* Show loading animation when the message is submitted and the last message is not an assistant message */}
-        {status === 'submitted' && isLoading && (
-          <div className="flex justify-start items-center p-3">
-            <span className="text-sm">Working </span>
-            <Loading className="size-4 ml-2" />
-          </div>
-        )}
+        <AnimatePresence>
+          {/* Show loading animation when the message is submitted and the last message is not an assistant message */}
+          {status === 'submitted' && isLoading && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex justify-start items-center p-3"
+              layout
+            >
+              <span className="text-sm">Working </span>
+              <Loading className="size-4 ml-2" />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </ChatMessageArea>
 
       <VoidBlock dontPreventDefault>
@@ -281,12 +294,12 @@ export function ChatPanel({
               <div className="scale-90 origin-top-left -mt-2 -ml-2 pb-2">
                 <GlobalFilters />
               </div>
-              <div className="flex justify-between w-full mb-2">
+              {/* <div className="flex justify-between w-full mb-2">
                 <ChatAIContext className="self-start relative z-10" />
-              </div>
+              </div> */}
             </div>
 
-            <div className="flex w-full items-start">
+            <div className="flex w-full items-start gap-2">
               <div className="border rounded-full size-6 flex items-center justify-center mt-0.5">
                 <ToolCallConfirmation className="ml-auto relative z-10" />
               </div>
@@ -294,11 +307,27 @@ export function ChatPanel({
               <ChatInputTextArea placeholder="Type a message..." />
             </div>
 
-            <div className="flex gap-0 flex-row-reverse">
+            <div className="flex gap-0 flex-row-reverse w-full">
               <ChatInputSubmit />
               <Button variant="link" size="sm" onClick={handleClearChat}>
                 Clear
               </Button>
+              <span className="flex items-center gap-0">
+                <Button
+                  type="button"
+                  variant={deepAnalysis ? 'default' : 'ghost'}
+                  size="xs"
+                  aria-pressed={deepAnalysis}
+                  title="Toggle Deep Analysis"
+                  onClick={() => setDeepAnalysis((v) => !v)}
+                  className={cn(deepAnalysis && 'bg-primary/40')}
+                >
+                  <Atom className="size-4" />
+                  {deepAnalysis ? 'Deep Analysis' : ''}
+                </Button>
+
+                {/* <span className="text-xs"> </span> */}
+              </span>
             </div>
           </ChatInput>
         </div>
@@ -363,22 +392,22 @@ function AllToolCalls({
 
               switch (toolName) {
                 case 'confirmSaveData':
+                case 'saveQuery':
                 default:
+                  const question =
+                    toolName === 'saveQuery'
+                      ? 'Would you like to save this query for later?'
+                      : 'Do you confirm this action?';
                   confirmationMessage = (
                     <div className="flex flex-col gap-2 p-2 mb-2 rounded-md bg-gray-50">
                       <div>
-                        <div className="flex items-center gap-2 text-sm flex-wrap">
-                          <Check className="size-4" />
-                          Calling {toolName}
+                        <div className="flex items-center gap-2 text-sm flex-wrap font-bold">
+                          {/* <Check className="size-4" /> */}
+                          {question}
                         </div>
                       </div>
                       <div className="flex flex-col gap-2 text-xs">
-                        {Object.entries(args).map(([key, value]) => (
-                          <div key={key}>
-                            <strong>{key}</strong>: {/* TODO: fix this type */}
-                            {value as any}{' '}
-                          </div>
-                        ))}
+                        {args.name}
                       </div>
                     </div>
                   );
@@ -440,7 +469,7 @@ interface AutoToolCallsProps {
   toolInvocation: ToolInvocation;
   onResultChange: (toolCallId: string, result: any) => void;
 }
-
+// eslint-disable-next-line complexity
 function AutoToolCalls({
   addToolResult,
   onResultChange,
@@ -451,25 +480,42 @@ function AutoToolCalls({
 
   switch (toolName) {
     case 'runQuery':
-      // @ts-ignore
-      if (!toolInvocation.result) {
+      if (
+        state !== 'result' ||
+        ('result' in toolInvocation &&
+          typeof toolInvocation.result === 'string')
+      ) {
         return (
-          <div className="w-full h-[470px] rounded-md bg-slate-100 animate-pulse" />
+          <ToolCallStatus
+            addToolResult={addToolResult}
+            toolCallId={toolCallId}
+            className="-mb-3"
+            state={state}
+            icon={Database}
+            loadingMessage="Running query..."
+            successMessage={<p>Query run successfully</p>}
+            autoHide={false}
+          />
         );
       }
 
-      if (typeof toolInvocation.result === 'string') {
+      if (
+        'result' in toolInvocation &&
+        typeof toolInvocation.result === 'string'
+      ) {
         return <p>{toolInvocation.result}</p>;
       }
 
-      // @ts-expect-error result is being checked above
-      const { result } = toolInvocation.result;
+      if (
+        'result' in toolInvocation &&
+        typeof toolInvocation.result === 'object'
+      ) {
+        const { result } = toolInvocation.result;
 
-      return (
-        <div className="w-full overflow-x-scroll rounded-md">
-          <KPI result={result} />
-        </div>
-      );
+        return <KPI result={result} />;
+      }
+      break;
+
     case 'fetchDataQuery':
     case 'getData':
       return (
@@ -656,6 +702,7 @@ function AutoToolCalls({
             </span>
           }
           loadingMessage={<span>Deep Analysis</span>}
+          autoHide={false}
         />
       );
     case 'planNotebookSteps':

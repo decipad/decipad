@@ -16,9 +16,9 @@ import {
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { isValid } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
-import { Button } from 'libs/ui/src/ui/button';
+// import { Button } from 'libs/ui/src/ui/button';
 import { useNotebookMetaData } from '@decipad/react-contexts';
-import SidebarAnimated from 'libs/ui/src/icons/SidebarAnimated';
+// import SidebarAnimated from 'libs/ui/src/icons/SidebarAnimated';
 
 export const GlobalFilters = () => {
   const query = useRouteParams(notebooks({}).notebook);
