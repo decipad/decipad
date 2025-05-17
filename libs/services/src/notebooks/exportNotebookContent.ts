@@ -9,22 +9,36 @@ export const exportNotebookContent = <
   remoteUpdates?: string
 ): Promise<T> => {
   return new Promise((resolve, reject) => {
-    try {
-      const doc = new YDoc();
-      const provider = new DynamodbPersistence(`/pads/${id}`, doc);
-      provider.once('fetched', () => {
-        if (remoteUpdates) {
+    const doc = new YDoc();
+    const provider = new DynamodbPersistence(`/pads/${id}`, doc);
+
+    let resolved = false;
+    const finish = () => {
+      if (resolved) {
+        return;
+      }
+      resolved = true;
+      if (remoteUpdates) {
+        try {
           const update = Buffer.from(remoteUpdates, 'base64');
           applyUpdate(doc, update, 'remote');
+        } catch (err) {
+          // eslint-disable-next-line no-console
+          console.error('Failed applying remote updates', err);
         }
-        try {
-          resolve({ children: doc.getArray().toJSON() } as T);
-        } catch (err2) {
-          reject(err2);
-        }
-      });
+      }
+      try {
+        resolve({ children: doc.getArray().toJSON() } as T);
+      } catch (err2) {
+        reject(err2);
+      }
+    };
+
+    try {
+      provider.once('fetched', finish);
+      provider.whenSynced.catch(() => finish());
     } catch (err) {
-      reject(err);
+      finish();
     }
   });
 };

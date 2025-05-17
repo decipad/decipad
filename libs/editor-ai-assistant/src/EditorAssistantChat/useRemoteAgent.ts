@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
 import { connect } from './connect';
 import { mapChatHistoryToGPTChat } from './helpers';
+import { getLocalNotebookUpdates } from '@decipad/docsync';
 
 export interface RemoteAgentParams {
   notebookId: string;
@@ -25,11 +26,13 @@ type ConnectState = 'disconnected' | 'connecting' | 'connected';
 type MessageWrapper = {
   messages: ChatCompletionMessageParam[];
   forceMode: 'creation' | 'conversation' | undefined;
+  remoteUpdates?: string;
 };
 
 type InputMessageWrapper = {
   messages: Message[];
   forceMode: 'creation' | 'conversation' | undefined;
+  remoteUpdates?: string;
 };
 
 export interface UseRemoteAgentResult {
@@ -116,8 +119,13 @@ export const useRemoteAgent = ({
     setMessage: useCallback(async (message, abortSignal) => {
       // eslint-disable-next-line no-console
       console.debug('set message', message);
+      const updates = await getLocalNotebookUpdates(notebookId);
+      const remoteUpdates = updates
+        ? Buffer.from(updates).toString('base64')
+        : undefined;
       setPendingMessage({
         ...message,
+        remoteUpdates,
         messages: mapChatHistoryToGPTChat(
           message.messages.filter(
             (m) => !(m.type === 'event' && m.status === 'ui-only-error')
