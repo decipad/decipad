@@ -55,6 +55,7 @@ import { GlobalFilters } from '@decipad/editor';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from 'libs/graphql-client/src/hooks/useAuthenticationState';
+import { useGetScrollToBottomFunction } from 'libs/ui/hooks/use-scroll-to-bottom';
 
 export function ChatPanel({
   className: _className,
@@ -83,6 +84,9 @@ export function ChatPanel({
   const { data: session } = useSession();
   const userSession = session as CustomUser | undefined;
   const userId = userSession?.user?.id || 'me';
+
+  // scroll to bottom
+  const scrollToBottom = useGetScrollToBottomFunction();
 
   const handleToolCall = useToolCalls();
 
@@ -249,9 +253,10 @@ export function ChatPanel({
   useEffect(() => {
     if (messages.length > 0 && !isChatInitialized) {
       setIsInitialized(true);
+      scrollToBottom?.();
       console.info('💬 Chat initialized');
     }
-  }, [messages, isChatInitialized]);
+  }, [messages, isChatInitialized, scrollToBottom]);
 
   return (
     <div
