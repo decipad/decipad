@@ -53,11 +53,14 @@ import { KPI } from './KPI';
 import { MultipleQuestionsUI } from './multiple-questions';
 import { GlobalFilters } from '@decipad/editor';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from 'libs/graphql-client/src/hooks/useAuthenticationState';
 
 export function ChatPanel({
   className: _className,
   ...props
 }: ComponentPropsWithoutRef<'div'>) {
+  const [isFinished, setIsFinished] = useState(false);
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
   const { values: messageValues, reset: resetMessageValues } =
@@ -67,27 +70,53 @@ export function ChatPanel({
     (s) => [s.stringifyContext, s.aiContext] as const
   );
 
+  // get notebook id
   const { notebookId } = useNotebookRoute();
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
 
+  // get workspace id
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
+
+  // get user id
+  const { data: session } = useSession();
+  const userSession = session as CustomUser | undefined;
+  const userId = userSession?.user?.id || 'me';
+
   const handleToolCall = useToolCalls();
 
   useEffect(() => {
     (async () => {
       const res = await fetch('/api/auth/token?for=ai');
-
       const token = await res.text();
-
       setBearerToken(token);
-
       const { chatStreamingURL } = await (await fetch('/api/ai/chat')).json();
-
       setApiRouteURL(chatStreamingURL);
     })();
   }, []);
+
+  const localStorageKey = `notebook-${notebookId}-user-${userId}-messages`;
+
+  const fallbackMessages = [
+    { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
+  ];
+
+  const getInitialMessages = () => {
+    try {
+      const storedMessages = global.localStorage.getItem(localStorageKey);
+      if (!storedMessages) {
+        return fallbackMessages;
+      }
+      const parsedMessages = JSON.parse(storedMessages);
+      return Array.isArray(parsedMessages) && parsedMessages.length > 0
+        ? parsedMessages
+        : fallbackMessages;
+    } catch (error) {
+      console.error('Failed to parse stored messages:', error);
+      return fallbackMessages;
+    }
+  };
 
   const {
     messages,
@@ -111,13 +140,12 @@ export function ChatPanel({
       });
     },
     body: { notebookId },
-    initialMessages: [
-      { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
-    ],
+    initialMessages: getInitialMessages(),
     maxSteps: 50,
     onFinish: (message) => {
       console.info('💬 ~ onFinish ~ messages:', messages);
       console.info('💬 ~ onFinish ~ last message:', message);
+      setIsFinished(true);
     },
     // TODO: fix this type
     onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
@@ -206,6 +234,15 @@ export function ChatPanel({
 
   const [, forceUpdate] = useState({});
   const forceUpdateState = useCallback(() => forceUpdate({}), []);
+
+  useEffect(() => {
+    // use isFinished to prevent saving the same messages multiple times on type
+    if (isFinished) {
+      global.localStorage.setItem(localStorageKey, JSON.stringify(messages));
+      console.info('💬 ~ useEffect ~ save chat history to local storage:');
+      setIsFinished(false);
+    }
+  }, [localStorageKey, messages, isFinished]);
 
   return (
     <div
