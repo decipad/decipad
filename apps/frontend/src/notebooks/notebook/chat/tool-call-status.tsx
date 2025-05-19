@@ -14,6 +14,7 @@ interface ToolCallStatusProps {
   addToolResult: (params: { toolCallId: string; result: string }) => void;
   icon?: typeof Check | typeof NumberIcon;
   autoHide?: boolean;
+  initialHide?: boolean;
 }
 
 export function ToolCallStatus({
@@ -25,10 +26,11 @@ export function ToolCallStatus({
   addToolResult,
   icon: Icon,
   autoHide = true,
+  initialHide = false,
 }: ToolCallStatusProps) {
   const isLoading = state === 'call' || state === 'partial-call';
 
-  const [isHidden, setIsHidden] = useState(false);
+  const [isHidden, setIsHidden] = useState(initialHide);
 
   const handleCancel = () => {
     addToolResult({ toolCallId, result: 'Cancelled by the user!' });
@@ -38,7 +40,7 @@ export function ToolCallStatus({
     let timeout: NodeJS.Timeout;
 
     if (autoHide) {
-      timeout = setTimeout(() => setIsHidden(true), 1000);
+      timeout = setTimeout(() => setIsHidden(true), 1500);
     }
 
     return () => clearTimeout(timeout);

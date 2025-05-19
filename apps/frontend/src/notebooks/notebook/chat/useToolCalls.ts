@@ -46,15 +46,15 @@ export type UseToolCallsReturn = (args: {
   //   >
 }) => Promise<unknown | undefined>;
 
-const glowingOptions = {
-  colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
-  timeout: 1000,
-};
+// const glowingOptions = {
+//   colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
+//   timeout: 1000,
+// };
 
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
   const [controller, aiContext] = useNotebookWithIdState(
-    (s) => [s.controller, s.aiContext] as const,
+    (s) => [s.controller, s.aiContext] as const
   );
   const { notebookId } = useNotebookRoute();
   const onBeforeCreate = useOnBeforeCreateIntegration();
@@ -68,7 +68,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
   return useCallback(
     async ({ toolCall }) => {
       console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
-      // const main = document.querySelector('main');
       if (!workspaceId) return 'Workspace ID is required';
 
       switch (toolCall.toolName) {
@@ -77,30 +76,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const variables = getVariablesFromComputer(computer);
           const appliedQuery = applyToTemplate(query, variables);
-          // const glow = new Glowing(main!, glowingOptions);
-          // glow.show();
-          //
-          // let integration = getNotebookIntegrationStore(notebookId).getState();
-          // const onStartPromise = integration.onStart(
-          //   notebookId,
-          //   computer,
-          //   {
-          //     type: 'datalake',
-          //     query: format(toolCall.args.query, { language: 'bigquery' }),
-          //   },
-          //   createFormulaEditor(computer)
-          // );
-          //
-          // // get the updated type to "set"
-          // integration = getNotebookIntegrationStore(notebookId).getState();
-          // assert(integration.type === 'set', 'Integration is not set');
-          //
-          // const { varName, description } = toolCall.args as {
-          //   varName: string;
-          //   description: string;
-          // };
-          // integration.onSetName(varName);
-          // integration.onSetDescription(description);
 
           try {
             const result: Record<string, Array<any>> = await fetch(
@@ -111,11 +86,10 @@ export const useToolCalls = (): UseToolCallsReturn => {
                   query: appliedQuery,
                   workspaceId,
                 }),
-              },
+              }
             )
               .then((res) => res.json())
               .then((res) => {
-                // debugger;
                 if (res.error) {
                   throw new Error(res.error);
                 }
@@ -126,8 +100,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
                 }
                 return res.result;
               });
-
-            // console.log('🚀 ~ res:', result);
 
             const preview = `
               Query executed successfully. Here's a preview of the first 3 columns and rows:
@@ -142,9 +114,9 @@ export const useToolCalls = (): UseToolCallsReturn => {
                       .map((cell) =>
                         cell instanceof Date
                           ? cell.toISOString().split('T')[0]
-                          : String(cell),
+                          : String(cell)
                       )
-                      .join(', ')}`,
+                      .join(', ')}`
                 )
                 .join('\n')}
 
@@ -157,9 +129,9 @@ export const useToolCalls = (): UseToolCallsReturn => {
               result,
               preview,
             };
-          } catch (error) {
+          } catch (error: any) {
             console.error('🚀 ~ error:', error);
-            return `Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax. Error is ${error.message}`;
+            return `Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax. Error is ${error?.message}`;
           }
         }
 
@@ -496,7 +468,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return undefined;
       }
     },
-    [computer, controller, notebookId, onBeforeCreate, aiContext],
+    [computer, controller, notebookId, onBeforeCreate, aiContext]
   );
 };
 

@@ -118,6 +118,8 @@ export function ChatPanel({
     }
   };
 
+  const [isChatInitialized, setIsInitialized] = useState(false);
+
   const {
     messages,
     input,
@@ -244,6 +246,13 @@ export function ChatPanel({
     }
   }, [localStorageKey, messages, isFinished]);
 
+  useEffect(() => {
+    if (messages.length > 0 && !isChatInitialized) {
+      setIsInitialized(true);
+      console.info('💬 Chat initialized');
+    }
+  }, [messages, isChatInitialized]);
+
   return (
     <div
       className={cn([
@@ -282,6 +291,7 @@ export function ChatPanel({
                       forceUpdateState();
                     }}
                     onResultChange={setToolResults}
+                    isChatInitialized={isChatInitialized}
                   />
                 </div>
               </ChatMessage>
@@ -384,6 +394,7 @@ interface AllToolCallsProps {
   toolsRequiringConfirmationKeys: string[];
   addToolResult: (params: { toolCallId: string; result: any }) => void;
   onResultChange: (toolCallId: string, result: any) => void;
+  isChatInitialized: boolean;
 }
 
 function AllToolCalls({
@@ -392,6 +403,7 @@ function AllToolCalls({
   toolsRequiringConfirmationKeys,
   addToolResult,
   onResultChange,
+  isChatInitialized,
 }: AllToolCallsProps) {
   if (!message?.parts?.length) return null;
 
@@ -488,6 +500,7 @@ function AllToolCalls({
                   }
                   onResultChange={onResultChange}
                   toolInvocation={toolInvocation}
+                  chatIsInitialized={isChatInitialized}
                 />
               );
             }
@@ -504,6 +517,7 @@ interface AutoToolCallsProps {
   originalToolCallId?: string;
   toolInvocation: ToolInvocation;
   onResultChange: (toolCallId: string, result: any) => void;
+  chatIsInitialized: boolean;
 }
 // eslint-disable-next-line complexity
 function AutoToolCalls({
@@ -511,6 +525,7 @@ function AutoToolCalls({
   onResultChange,
   toolInvocation,
   originalToolCallId: _, // TODO Make sure visually it is represented as a sub-agent toll call
+  chatIsInitialized,
 }: AutoToolCallsProps) {
   const { toolCallId, toolName, state, args } = toolInvocation;
 
@@ -531,6 +546,7 @@ function AutoToolCalls({
             loadingMessage="Running query..."
             successMessage={<p>Query run successfully</p>}
             autoHide={false}
+            initialHide={!chatIsInitialized}
           />
         );
       }
@@ -580,6 +596,7 @@ function AutoToolCalls({
             )
           }
           loadingMessage="Getting data..."
+          initialHide={!chatIsInitialized}
         />
       );
 
@@ -603,6 +620,7 @@ function AutoToolCalls({
             </>
           }
           loadingMessage="Getting schema..."
+          initialHide={!chatIsInitialized}
         />
       );
     case 'appendMetric':
@@ -615,6 +633,7 @@ function AutoToolCalls({
           state={state}
           successMessage={`Added metric for ${args?.caption}`}
           loadingMessage="Adding metric..."
+          initialHide={!chatIsInitialized}
         />
       );
     case 'appendDataNarrative':
@@ -627,6 +646,7 @@ function AutoToolCalls({
           state={state}
           successMessage={`Added text`}
           loadingMessage="Adding text..."
+          initialHide={!chatIsInitialized}
         />
       );
     case 'think':
@@ -646,6 +666,7 @@ function AutoToolCalls({
             </div>
           }
           loadingMessage="Thinking..."
+          initialHide={!chatIsInitialized}
         />
       );
     case 'appendChart':
@@ -671,6 +692,7 @@ function AutoToolCalls({
             </>
           }
           loadingMessage="Adding chart..."
+          initialHide={!chatIsInitialized}
         />
       );
     case 'reportInsights': {
@@ -705,6 +727,7 @@ function AutoToolCalls({
             </span>
           }
           autoHide={false}
+          initialHide={!chatIsInitialized}
         />
       );
     }
@@ -722,6 +745,7 @@ function AutoToolCalls({
             </span>
           }
           loadingMessage={<span>Thinking analytically</span>}
+          initialHide={!chatIsInitialized}
         />
       );
     case 'handoverAnalysis':
@@ -739,6 +763,7 @@ function AutoToolCalls({
           }
           loadingMessage={<span>Deep Analysis</span>}
           autoHide={false}
+          initialHide={!chatIsInitialized}
         />
       );
     case 'planNotebookSteps':
@@ -757,6 +782,7 @@ function AutoToolCalls({
             }
             loadingMessage="Creating a plan..."
             autoHide={false}
+            initialHide={!chatIsInitialized}
           />
         )
       );
@@ -805,6 +831,7 @@ function AutoToolCalls({
             </>
           }
           loadingMessage={`Calling ${toolName}...`}
+          initialHide={!chatIsInitialized}
         />
       );
   }
