@@ -1,10 +1,7 @@
 import { useComputer } from '@decipad/editor-hooks';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookRoute } from '@decipad/routing';
 import { ToolCall } from 'ai';
 import { useCallback } from 'react';
-import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';
-import 'glowing/dist/index.css';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import { applyToTemplate } from '@decipad/notebook-tabs';
@@ -53,11 +50,7 @@ export type UseToolCallsReturn = (args: {
 
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
-  const [controller, aiContext] = useNotebookWithIdState(
-    (s) => [s.controller, s.aiContext] as const
-  );
   const { notebookId } = useNotebookRoute();
-  const onBeforeCreate = useOnBeforeCreateIntegration();
 
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
@@ -496,7 +489,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return undefined;
       }
     },
-    [computer, controller, notebookId, onBeforeCreate, aiContext]
+    [computer, workspaceId]
   );
 };
 

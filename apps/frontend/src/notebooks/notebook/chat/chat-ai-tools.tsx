@@ -1,17 +1,16 @@
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { cn } from '@decipad/ui';
-import { Table } from 'libs/ui/src/icons';
 import { Button } from 'libs/ui/src/ui/button';
-import { Wrench, Database, Sparkles, Save, Atom } from 'lucide-react';
+import { Atom } from 'lucide-react';
 import { ComponentPropsWithoutRef, useEffect, useState } from 'react';
 
 export const ToolCallConfirmation = ({
-  className,
+  // className,
   ...props
 }: ComponentPropsWithoutRef<'button'>) => {
   const [tool, setTool] = useState<string>(''); // TODO add type safety
 
-  const [aiContext, deleteContextItem, setContextItem] = useNotebookWithIdState(
+  const [_, deleteContextItem, setContextItem] = useNotebookWithIdState(
     (s) => [s.aiContext, s.deleteContextItem, s.setContextItem] as const
   );
 
