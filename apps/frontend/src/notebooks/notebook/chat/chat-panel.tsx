@@ -145,7 +145,7 @@ export function ChatPanel({
         },
       });
     },
-    body: { notebookId },
+    body: { notebookId, workspaceId },
     initialMessages: getInitialMessages(),
     maxSteps: 50,
     onFinish: (message) => {

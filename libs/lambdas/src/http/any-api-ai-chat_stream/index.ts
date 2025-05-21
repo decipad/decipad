@@ -86,10 +86,10 @@ const providers = {
 type RequestBody = {
   messages: Array<Message>;
   notebookId: string;
+  workspaceId: string;
   data?: {
     context?: string;
     mode?: 'notebook' | 'data-mode';
-    workspaceId?: string;
     messageFormValues?: {
       answers: Record<string, string>;
       unsubmittedResults: Record<string, string>;
@@ -158,10 +158,10 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     let body: RequestBody = {
       messages: [],
       notebookId: '',
+      workspaceId: '',
       data: {
         context: '',
         mode: 'notebook',
-        workspaceId: '',
       },
     };
 
@@ -251,7 +251,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                 console.log('🚀 ~ execute: ~ saveQuery:', query);
                 const data = await tables();
 
-                if (!body.data?.workspaceId) {
+                if (!body.workspaceId) {
                   throw new Error('Workspace ID is required');
                 }
 
@@ -259,7 +259,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                 await data.queries.put({
                   id: `query-${Date.now()}`,
                   name,
-                  workspace_id: body.data.workspaceId,
+                  workspace_id: body.workspaceId,
                   query,
                   createdAt: +new Date(),
                 });
@@ -283,7 +283,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                     IndexName: 'byWorkspace',
                     KeyConditionExpression: 'workspace_id = :workspace_id',
                     ExpressionAttributeValues: {
-                      ':workspace_id': body.data!.workspaceId!,
+                      ':workspace_id': body.workspaceId,
                     },
                   });
 
