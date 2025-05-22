@@ -2,6 +2,7 @@ import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookRoute } from '@decipad/routing';
 import { ToolCall } from 'ai';
 import { useCallback } from 'react';
+import 'glowing/dist/index.css';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import { applyToTemplate } from '@decipad/notebook-tabs';
@@ -464,22 +465,3 @@ export const useToolCalls = (): UseToolCallsReturn => {
     [computer, workspaceId]
   );
 };
-
-// const fakeRunQuery = async (query: string) => {
-//   // Simulate query execution by returning structured data with a delay
-//   await new Promise((resolve) => {
-//     setTimeout(resolve, 1500);
-//   }); // Fake a 1.5 second delay
-
-//   return {
-//     type: 'table',
-//     columnNames: ['customer_id', 'purchase_date', 'total_amount'],
-//     columnTypes: [{ kind: 'string' }, { kind: 'date' }, { kind: 'number' }],
-//     value: [
-//       ['C1093', new Date('2023-05-12'), 245.67],
-//       ['C2847', new Date('2023-05-13'), 89.99],
-//       ['C1156', new Date('2023-05-13'), 532.4],
-//     ],
-//     query,
-//   };
-// };
