@@ -37,7 +37,7 @@ const unknownResult: Result.Result = {
 const importTableFromArray = async (
   computer: Computer,
   arr: Array<unknown>,
-  options: ImportOptions,
+  options: ImportOptions
 ): Promise<Result.Result> => {
   if (arr.length === 0) {
     return errorResult('Don`t know how to import empty array');
@@ -46,9 +46,9 @@ const importTableFromArray = async (
   return importTableFromObject(
     computer,
     Object.fromEntries(
-      arr.map((elem, index) => [columnNameFromIndex(index), elem]),
+      arr.map((elem, index) => [columnNameFromIndex(index), elem])
     ),
-    options,
+    options
   );
 };
 
@@ -66,7 +66,7 @@ const defaultType = (type: TableCellType): Result.OneResult | undefined => {
 
 const trySalvagingColumnResultFromUncongruentTypes = (
   results: Array<Result.Result>,
-  type?: TableCellType,
+  type?: TableCellType
 ): [TableCellType | undefined, Result.OneResult[]] | undefined => {
   let congruentType: TableCellType | undefined = type;
   const salvagedResult: Result.OneResult[] = [];
@@ -93,7 +93,7 @@ const importFromArray = async (
   computer: Computer,
   arr: Array<unknown>,
   options: ImportOptions,
-  cohersion?: TableCellType,
+  cohersion?: TableCellType
 ): Promise<Result.Result> => {
   if (arr.length === 0) {
     return {
@@ -110,15 +110,13 @@ const importFromArray = async (
   }
 
   const results = await Promise.all(
-    arr.map((cell) =>
-      importFromUnknownJson(computer, cell, options, cohersion),
-    ),
+    arr.map((cell) => importFromUnknownJson(computer, cell, options, cohersion))
   );
 
   if (!sameType(results.map(({ type }) => type))) {
     const salvagedResult = trySalvagingColumnResultFromUncongruentTypes(
       results,
-      cohersion,
+      cohersion
     );
     if (salvagedResult) {
       const [salvagedType, salvagedValues] = salvagedResult;
@@ -143,7 +141,7 @@ const importFromArray = async (
           kind: 'string',
         },
       },
-      results.map((r) => r.value as Result.OneResult),
+      results.map((r) => r.value as Result.OneResult)
     ) as Result.Result;
   }
 
@@ -154,14 +152,14 @@ const importFromArray = async (
       atParentIndex: null,
       cellType: results[0].type,
     },
-    results.map((r) => r.value as Result.OneResult),
+    results.map((r) => r.value as Result.OneResult)
   ) as Result.Result;
 };
 
 const importTableFromObject = async (
   computer: Computer,
   obj: object,
-  options: ImportOptions,
+  options: ImportOptions
 ): Promise<Result.AnyResult> => {
   const values = Object.values(obj);
   if (values.length < 0) {
@@ -176,9 +174,9 @@ const importTableFromObject = async (
           computer,
           value,
           options,
-          options.columnTypeCoercions?.[index as ColIndex],
-        ),
-      ),
+          options.columnTypeCoercions?.[index as ColIndex]
+        )
+      )
   );
 
   const value = results.map((res) => {
@@ -208,13 +206,13 @@ const importTableFromObject = async (
       }),
       indexName: columnNames[0],
     },
-    value,
+    value
   );
 };
 
 const importSingleValueWithCohersion = async (
   value: bigint | number | boolean | string | symbol,
-  cohersion: TableCellType,
+  cohersion: TableCellType
 ): Promise<Result.Result> => {
   switch (cohersion.kind) {
     case 'string':
@@ -273,7 +271,7 @@ const importSingleValueWithCohersion = async (
     }
     default: {
       throw new Error(
-        `Don't know what to do with cohersion of ${stringify(cohersion)}`,
+        `Don't know what to do with cohersion of ${stringify(cohersion)}`
       );
     }
   }
@@ -281,7 +279,7 @@ const importSingleValueWithCohersion = async (
 
 const importSingleValue = async (
   computer: Computer,
-  value: bigint | number | boolean | string | null | symbol,
+  value: bigint | number | boolean | string | null | symbol
 ): Promise<Result.Result> => {
   switch (typeof value) {
     case 'bigint':
@@ -399,7 +397,7 @@ const internalImportFromUnknownJson = async (
   computer: Computer,
   _json: unknown,
   options: ImportOptions,
-  cohersion?: TableCellType,
+  cohersion?: TableCellType
 ): Promise<Result.Result> => {
   const json = options.jsonPath
     ? selectUsingJsonPath(_json, options.jsonPath)
@@ -410,7 +408,7 @@ const internalImportFromUnknownJson = async (
       computer,
       json,
       omit(options, 'columnTypeCoercions'),
-      cohersion,
+      cohersion
     );
   }
 
@@ -442,12 +440,12 @@ export const importFromUnknownJson = async (
   computer: Computer,
   json: unknown,
   options: ImportOptions,
-  cohersion?: TableCellType,
+  cohersion?: TableCellType
 ): Promise<Result.Result> => {
   const hydratedResult = hydrateResult(
     rowsToColumns(
-      await internalImportFromUnknownJson(computer, json, options, cohersion),
-    ),
+      await internalImportFromUnknownJson(computer, json, options, cohersion)
+    )
   );
 
   if (hydratedResult == null) {

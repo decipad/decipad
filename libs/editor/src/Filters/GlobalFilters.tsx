@@ -3,7 +3,6 @@ import { useCallback } from 'react';
 
 import { cssVar } from '@decipad/ui';
 import { TimePeriod } from './TimePeriod';
-// import { useHasBlock } from '@decipad/editor-hooks';
 import { notebooks } from '@decipad/routing';
 import {
   DEFAULT_INTERVAL,
@@ -16,14 +15,10 @@ import {
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { isValid } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
-// import { Button } from 'libs/ui/src/ui/button';
-import { useNotebookMetaData } from '@decipad/react-contexts';
-// import SidebarAnimated from 'libs/ui/src/icons/SidebarAnimated';
 
 export const GlobalFilters = () => {
   const query = useRouteParams(notebooks({}).notebook);
   const navigate = useNavigate();
-  const { setSidebar, isSidebarClosed } = useNotebookMetaData();
 
   const handleOnChange = useCallback(
     ({
@@ -84,14 +79,6 @@ export const GlobalFilters = () => {
   const currentPath = window.location.pathname;
   const isDataMode = currentPath.includes('data-tab');
 
-  const handleToggleSidebar = () => {
-    if (isSidebarClosed()) {
-      setSidebar({ type: 'default-sidebar' });
-    } else {
-      setSidebar({ type: 'closed' });
-    }
-  };
-
   return (
     <FiltersContainer data-mode={isDataMode ? 'data-mode' : 'notebook'}>
       <div className="flex-1">
@@ -102,16 +89,6 @@ export const GlobalFilters = () => {
           onChange={handleOnChange}
         />
       </div>
-
-      {/* {!isDataMode && (
-        <Button
-          size="iconSm"
-          variant={isSidebarClosed() ? 'secondary' : 'outline'}
-          onClick={handleToggleSidebar}
-        >
-          <SidebarAnimated isOpen={!isSidebarClosed()} />
-        </Button>
-      )} */}
     </FiltersContainer>
   );
 };

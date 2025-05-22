@@ -1,9 +1,7 @@
 import { useComputer } from '@decipad/editor-hooks';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookRoute } from '@decipad/routing';
 import { ToolCall } from 'ai';
 import { useCallback } from 'react';
-import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';
 import 'glowing/dist/index.css';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
@@ -46,18 +44,14 @@ export type UseToolCallsReturn = (args: {
   //   >
 }) => Promise<unknown | undefined>;
 
-const glowingOptions = {
-  colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
-  timeout: 1000,
-};
+// const glowingOptions = {
+//   colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
+//   timeout: 1000,
+// };
 
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
-  const [controller, aiContext] = useNotebookWithIdState(
-    (s) => [s.controller, s.aiContext] as const,
-  );
   const { notebookId } = useNotebookRoute();
-  const onBeforeCreate = useOnBeforeCreateIntegration();
 
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
@@ -111,7 +105,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
                   query: appliedQuery,
                   workspaceId,
                 }),
-              },
+              }
             )
               .then((res) => res.json())
               .then((res) => {
@@ -142,9 +136,9 @@ export const useToolCalls = (): UseToolCallsReturn => {
                       .map((cell) =>
                         cell instanceof Date
                           ? cell.toISOString().split('T')[0]
-                          : String(cell),
+                          : String(cell)
                       )
-                      .join(', ')}`,
+                      .join(', ')}`
                 )
                 .join('\n')}
 
@@ -157,7 +151,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
               result,
               preview,
             };
-          } catch (error) {
+          } catch (error: any) {
             console.error('🚀 ~ error:', error);
             return `Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax. Error is ${error.message}`;
           }
@@ -496,25 +490,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return undefined;
       }
     },
-    [computer, controller, notebookId, onBeforeCreate, aiContext],
+    [computer, workspaceId]
   );
-};
-
-const fakeRunQuery = async (query: string) => {
-  // Simulate query execution by returning structured data with a delay
-  await new Promise((resolve) => {
-    setTimeout(resolve, 1500);
-  }); // Fake a 1.5 second delay
-
-  return {
-    type: 'table',
-    columnNames: ['customer_id', 'purchase_date', 'total_amount'],
-    columnTypes: [{ kind: 'string' }, { kind: 'date' }, { kind: 'number' }],
-    value: [
-      ['C1093', new Date('2023-05-12'), 245.67],
-      ['C2847', new Date('2023-05-13'), 89.99],
-      ['C1156', new Date('2023-05-13'), 532.4],
-    ],
-    query,
-  };
 };

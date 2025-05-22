@@ -88,7 +88,7 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
         >
           <TextWithIcon>
             <Add />
-            <span>New Notebook</span>
+            <span>New Chat</span>
           </TextWithIcon>
         </Button>
       </Buttons>

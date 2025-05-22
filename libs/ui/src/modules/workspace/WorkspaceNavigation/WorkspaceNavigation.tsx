@@ -25,7 +25,6 @@ import {
   Templates,
   CreditCard,
   Settings,
-  Upgrade,
 } from '../../../icons';
 import { MenuItem, MenuList } from '../../../shared';
 
@@ -44,7 +43,6 @@ import { NavigationItem } from '../NavigationItem/NavigationItem';
 import { NavigationList } from '../NavigationList/NavigationList';
 import { SectionItem } from '../SectionItem/SectionItem';
 import * as Styled from './styles';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 interface WorkspaceNavigationProps {
   readonly activeWorkspace: ShallowWorkspaceFragment;
@@ -88,7 +86,6 @@ export const WorkspaceNavigation = ({
   const [openRenameMenu, setOpenRenameMenu] = useState(false);
 
   const location = useLocation();
-  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
   const customerPortalLink = useMemo(
     () =>
@@ -101,94 +98,6 @@ export const WorkspaceNavigation = ({
   return (
     <Styled.Container>
       <NavigationList>
-        {!activeWorkspace.isPremium && (
-          <NavigationItem
-            onClick={() => setIsUpgradeWorkspaceModalOpen(true)}
-            key="workspace-upgrade-pro"
-          >
-            <Styled.ItemWrapper data-testid="workspace_upgrade_pro">
-              <Styled.IconWrapper>
-                <Upgrade />
-              </Styled.IconWrapper>
-              <Styled.TextWrapper>Upgrade workspace</Styled.TextWrapper>
-            </Styled.ItemWrapper>
-          </NavigationItem>
-        )}
-        {showAdminSettings && (
-          <NavigationItem
-            key="settings-and-members"
-            items={[
-              <NavigationItem
-                href={activeWorkspaceRoute.members({}).$}
-                key="manage-workspace-members"
-              >
-                <Styled.ItemWrapper data-testid="manage-workspace-members">
-                  <Styled.IconWrapper>
-                    <Users />
-                  </Styled.IconWrapper>
-                  <Styled.TextWrapper>Manage members</Styled.TextWrapper>
-                </Styled.ItemWrapper>
-              </NavigationItem>,
-              customerPortalLink && (
-                <NavigationItem
-                  href={customerPortalLink}
-                  key="billing-settings"
-                >
-                  <Styled.ItemWrapper data-testid="billing-settings">
-                    <Styled.IconWrapper>
-                      <CreditCard />
-                    </Styled.IconWrapper>
-                    <Styled.TextWrapper>Billing settings</Styled.TextWrapper>
-                  </Styled.ItemWrapper>
-                </NavigationItem>
-              ),
-              <NavigationItem
-                href={activeWorkspaceRoute.edit({}).$}
-                key="workspace-settings"
-              >
-                <Styled.ItemWrapper>
-                  <Styled.IconWrapper>
-                    <Settings />
-                  </Styled.IconWrapper>
-                  <Styled.TextWrapper>Workspace settings</Styled.TextWrapper>
-                </Styled.ItemWrapper>
-              </NavigationItem>,
-              <NavigationItem
-                href={activeWorkspaceRoute.connections({}).integrations({}).$}
-                key="data-connections"
-              >
-                <Styled.ItemWrapper>
-                  <Styled.IconWrapper>
-                    <Key />
-                  </Styled.IconWrapper>
-                  <Styled.TextWrapper>Data connections</Styled.TextWrapper>
-                </Styled.ItemWrapper>
-              </NavigationItem>,
-            ]}
-          >
-            <Styled.ItemWrapper data-testid="settings-and-members">
-              <Styled.IconWrapper>
-                <Settings2 />
-              </Styled.IconWrapper>
-              <Styled.TextWrapper>Settings and members</Styled.TextWrapper>
-            </Styled.ItemWrapper>
-          </NavigationItem>
-        )}
-
-        {showDataLakeSettings && (
-          <NavigationItem
-            href={activeWorkspaceRoute.dataLake({}).$}
-            key="data-lake-settings"
-          >
-            <Styled.ItemWrapper>
-              <Styled.IconWrapper>
-                <Database />
-              </Styled.IconWrapper>
-              <Styled.TextWrapper>Data Lake settings</Styled.TextWrapper>
-            </Styled.ItemWrapper>
-          </NavigationItem>
-        )}
-
         <NavigationItem
           href={activeWorkspaceRoute.$}
           key="notebooks"
@@ -284,7 +193,7 @@ export const WorkspaceNavigation = ({
             <Styled.IconWrapper>
               <Home />
             </Styled.IconWrapper>
-            <Styled.TextWrapper>My notebooks</Styled.TextWrapper>
+            <Styled.TextWrapper>Recent Chats</Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
 
@@ -309,6 +218,79 @@ export const WorkspaceNavigation = ({
                 <Archive />
               </Styled.IconWrapper>
               <Styled.TextWrapper>Archived</Styled.TextWrapper>
+            </Styled.ItemWrapper>
+          </NavigationItem>
+        )}
+        {showAdminSettings && (
+          <NavigationItem
+            key="settings-and-members"
+            items={[
+              <NavigationItem
+                href={activeWorkspaceRoute.members({}).$}
+                key="manage-workspace-members"
+              >
+                <Styled.ItemWrapper data-testid="manage-workspace-members">
+                  <Styled.IconWrapper>
+                    <Users />
+                  </Styled.IconWrapper>
+                  <Styled.TextWrapper>Manage members</Styled.TextWrapper>
+                </Styled.ItemWrapper>
+              </NavigationItem>,
+              customerPortalLink && (
+                <NavigationItem
+                  href={customerPortalLink}
+                  key="billing-settings"
+                >
+                  <Styled.ItemWrapper data-testid="billing-settings">
+                    <Styled.IconWrapper>
+                      <CreditCard />
+                    </Styled.IconWrapper>
+                    <Styled.TextWrapper>Billing settings</Styled.TextWrapper>
+                  </Styled.ItemWrapper>
+                </NavigationItem>
+              ),
+              <NavigationItem
+                href={activeWorkspaceRoute.edit({}).$}
+                key="workspace-settings"
+              >
+                <Styled.ItemWrapper>
+                  <Styled.IconWrapper>
+                    <Settings />
+                  </Styled.IconWrapper>
+                  <Styled.TextWrapper>Workspace settings</Styled.TextWrapper>
+                </Styled.ItemWrapper>
+              </NavigationItem>,
+              <NavigationItem
+                href={activeWorkspaceRoute.connections({}).integrations({}).$}
+                key="data-connections"
+              >
+                <Styled.ItemWrapper>
+                  <Styled.IconWrapper>
+                    <Key />
+                  </Styled.IconWrapper>
+                  <Styled.TextWrapper>Data connections</Styled.TextWrapper>
+                </Styled.ItemWrapper>
+              </NavigationItem>,
+              showDataLakeSettings && (
+                <NavigationItem
+                  href={activeWorkspaceRoute.dataLake({}).$}
+                  key="data-lake-settings"
+                >
+                  <Styled.ItemWrapper>
+                    <Styled.IconWrapper>
+                      <Database />
+                    </Styled.IconWrapper>
+                    <Styled.TextWrapper>Data Lake settings</Styled.TextWrapper>
+                  </Styled.ItemWrapper>
+                </NavigationItem>
+              ),
+            ]}
+          >
+            <Styled.ItemWrapper data-testid="settings-and-members">
+              <Styled.IconWrapper>
+                <Settings2 />
+              </Styled.IconWrapper>
+              <Styled.TextWrapper>Settings</Styled.TextWrapper>
             </Styled.ItemWrapper>
           </NavigationItem>
         )}
