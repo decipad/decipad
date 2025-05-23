@@ -5,7 +5,6 @@ import { Atom } from 'lucide-react';
 import { ComponentPropsWithoutRef, useEffect, useState } from 'react';
 
 export const ToolCallConfirmation = ({
-  // className,
   ...props
 }: ComponentPropsWithoutRef<'button'>) => {
   const [tool, setTool] = useState<string>(''); // TODO add type safety
