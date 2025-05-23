@@ -62,7 +62,6 @@ import {
 
 import { ChatPanel } from './chat/chat-panel';
 import { ToolbarContainer } from 'libs/ui/src/ui/toolbar-container';
-import { GlobalFilters } from '@decipad/editor';
 import { useNotebookTitleChange } from './Editor.helpers';
 import { Deci } from 'libs/ui/src/icons';
 import { blockSelectionStore } from '@udecode/plate-selection';

@@ -17,13 +17,12 @@ import { useRouteParams } from 'typesafe-routes/react-router';
 import { isValid } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 // import { Button } from 'libs/ui/src/ui/button';
-import { useNotebookMetaData } from '@decipad/react-contexts';
 // import SidebarAnimated from 'libs/ui/src/icons/SidebarAnimated';
 
 export const GlobalFilters = () => {
   const query = useRouteParams(notebooks({}).notebook);
   const navigate = useNavigate();
-  const { setSidebar, isSidebarClosed } = useNotebookMetaData();
+  // const { setSidebar, isSidebarClosed } = useNotebookMetaData();
 
   const handleOnChange = useCallback(
     ({
@@ -84,13 +83,13 @@ export const GlobalFilters = () => {
   const currentPath = window.location.pathname;
   const isDataMode = currentPath.includes('data-tab');
 
-  const handleToggleSidebar = () => {
-    if (isSidebarClosed()) {
-      setSidebar({ type: 'default-sidebar' });
-    } else {
-      setSidebar({ type: 'closed' });
-    }
-  };
+  // const handleToggleSidebar = () => {
+  //   if (isSidebarClosed()) {
+  //     setSidebar({ type: 'default-sidebar' });
+  //   } else {
+  //     setSidebar({ type: 'closed' });
+  //   }
+  // };
 
   return (
     <FiltersContainer data-mode={isDataMode ? 'data-mode' : 'notebook'}>

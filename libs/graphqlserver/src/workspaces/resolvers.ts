@@ -402,6 +402,7 @@ const resolvers: Resolvers = {
       return dbGetWorkspaceById(workspaceId, context);
     },
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     async upsertWorkspaceQuery(_, { id, workspaceId, query }, __) {
       const data = await tables();
 
@@ -420,6 +421,7 @@ const resolvers: Resolvers = {
       if (existingQuery == null) {
         await data.queries.put({
           id: queryId,
+          name: queryId, // TODO: add name
           workspace_id: workspace.id,
           query,
         });

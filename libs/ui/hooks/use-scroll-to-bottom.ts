@@ -8,6 +8,9 @@ import {
   useState,
 } from 'react';
 
+// Create a global state to store the scroll function
+let globalScrollToBottom: (() => void) | null = null;
+
 export function useScrollToBottom<T extends HTMLElement>(): [
   RefObject<T>,
   boolean,
@@ -120,5 +123,12 @@ export function useScrollToBottom<T extends HTMLElement>(): [
     });
   };
 
+  // Store the scroll function globally
+  globalScrollToBottom = scrollToBottom;
+
   return [containerRef, showScrollButton, scrollToBottom];
+}
+
+export function useGetScrollToBottomFunction() {
+  return globalScrollToBottom;
 }

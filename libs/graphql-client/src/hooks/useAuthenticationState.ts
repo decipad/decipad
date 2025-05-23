@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'react';
 /* we need to override the Session object from useSession()
  * as we decorated it with additional fields in server side
  */
-interface CustomUser extends DefaultSession {
+export interface CustomUser extends DefaultSession {
   user?: {
     name: string;
     email: string;

@@ -67,7 +67,7 @@ export const TimePeriod = memo(
       initialInterval ?? 'Month'
     );
 
-    const [lastPeriod, setLastPeriod] = useState<LastPeriod>(
+    const [lastPeriod] = useState<LastPeriod>(
       initialLastPeriod ?? 'last-period'
     );
     const handleIntervalChange = (e: React.ChangeEvent<HTMLSelectElement>) => {

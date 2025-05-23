@@ -1,10 +1,7 @@
 import { useComputer } from '@decipad/editor-hooks';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookRoute } from '@decipad/routing';
 import { ToolCall } from 'ai';
 import { useCallback } from 'react';
-import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';
-import 'glowing/dist/index.css';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import { applyToTemplate } from '@decipad/notebook-tabs';
@@ -46,18 +43,14 @@ export type UseToolCallsReturn = (args: {
   //   >
 }) => Promise<unknown | undefined>;
 
-const glowingOptions = {
-  colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
-  timeout: 1000,
-};
+// const glowingOptions = {
+//   colors: ['#A5FE1F', '#CDFB89', '#A5FE1F', '#7DB22D', '#CDFB89', '#A5FE1F'],
+//   timeout: 1000,
+// };
 
 export const useToolCalls = (): UseToolCallsReturn => {
   const computer = useComputer();
-  const [controller, aiContext] = useNotebookWithIdState(
-    (s) => [s.controller, s.aiContext] as const,
-  );
   const { notebookId } = useNotebookRoute();
-  const onBeforeCreate = useOnBeforeCreateIntegration();
 
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
@@ -68,7 +61,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
   return useCallback(
     async ({ toolCall }) => {
       console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
-      // const main = document.querySelector('main');
       if (!workspaceId) return 'Workspace ID is required';
 
       switch (toolCall.toolName) {
@@ -77,30 +69,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const variables = getVariablesFromComputer(computer);
           const appliedQuery = applyToTemplate(query, variables);
-          // const glow = new Glowing(main!, glowingOptions);
-          // glow.show();
-          //
-          // let integration = getNotebookIntegrationStore(notebookId).getState();
-          // const onStartPromise = integration.onStart(
-          //   notebookId,
-          //   computer,
-          //   {
-          //     type: 'datalake',
-          //     query: format(toolCall.args.query, { language: 'bigquery' }),
-          //   },
-          //   createFormulaEditor(computer)
-          // );
-          //
-          // // get the updated type to "set"
-          // integration = getNotebookIntegrationStore(notebookId).getState();
-          // assert(integration.type === 'set', 'Integration is not set');
-          //
-          // const { varName, description } = toolCall.args as {
-          //   varName: string;
-          //   description: string;
-          // };
-          // integration.onSetName(varName);
-          // integration.onSetDescription(description);
 
           try {
             const result: Record<string, Array<any>> = await fetch(
@@ -111,11 +79,10 @@ export const useToolCalls = (): UseToolCallsReturn => {
                   query: appliedQuery,
                   workspaceId,
                 }),
-              },
+              }
             )
               .then((res) => res.json())
               .then((res) => {
-                // debugger;
                 if (res.error) {
                   throw new Error(res.error);
                 }
@@ -126,8 +93,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
                 }
                 return res.result;
               });
-
-            // console.log('🚀 ~ res:', result);
 
             const preview = `
               Query executed successfully. Here's a preview of the first 3 columns and rows:
@@ -142,9 +107,9 @@ export const useToolCalls = (): UseToolCallsReturn => {
                       .map((cell) =>
                         cell instanceof Date
                           ? cell.toISOString().split('T')[0]
-                          : String(cell),
+                          : String(cell)
                       )
-                      .join(', ')}`,
+                      .join(', ')}`
                 )
                 .join('\n')}
 
@@ -157,9 +122,9 @@ export const useToolCalls = (): UseToolCallsReturn => {
               result,
               preview,
             };
-          } catch (error) {
+          } catch (error: any) {
             console.error('🚀 ~ error:', error);
-            return `Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax. Error is ${error.message}`;
+            return `Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax. Error is ${error?.message}`;
           }
         }
 
@@ -496,25 +461,25 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return undefined;
       }
     },
-    [computer, controller, notebookId, onBeforeCreate, aiContext],
+    [computer, workspaceId]
   );
 };
 
-const fakeRunQuery = async (query: string) => {
-  // Simulate query execution by returning structured data with a delay
-  await new Promise((resolve) => {
-    setTimeout(resolve, 1500);
-  }); // Fake a 1.5 second delay
+// const fakeRunQuery = async (query: string) => {
+//   // Simulate query execution by returning structured data with a delay
+//   await new Promise((resolve) => {
+//     setTimeout(resolve, 1500);
+//   }); // Fake a 1.5 second delay
 
-  return {
-    type: 'table',
-    columnNames: ['customer_id', 'purchase_date', 'total_amount'],
-    columnTypes: [{ kind: 'string' }, { kind: 'date' }, { kind: 'number' }],
-    value: [
-      ['C1093', new Date('2023-05-12'), 245.67],
-      ['C2847', new Date('2023-05-13'), 89.99],
-      ['C1156', new Date('2023-05-13'), 532.4],
-    ],
-    query,
-  };
-};
+//   return {
+//     type: 'table',
+//     columnNames: ['customer_id', 'purchase_date', 'total_amount'],
+//     columnTypes: [{ kind: 'string' }, { kind: 'date' }, { kind: 'number' }],
+//     value: [
+//       ['C1093', new Date('2023-05-12'), 245.67],
+//       ['C2847', new Date('2023-05-13'), 89.99],
+//       ['C1156', new Date('2023-05-13'), 532.4],
+//     ],
+//     query,
+//   };
+// };
