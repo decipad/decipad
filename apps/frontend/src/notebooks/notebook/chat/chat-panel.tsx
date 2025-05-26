@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
   type ComponentPropsWithoutRef,
+  Suspense,
 } from 'react';
 import { Message, useChat } from '@ai-sdk/react';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
@@ -57,6 +58,8 @@ import { useNotebookTitleChange } from '../Editor.helpers';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from 'libs/graphql-client/src/hooks/useAuthenticationState';
 import { useGetScrollToBottomFunction } from 'libs/ui/hooks/use-scroll-to-bottom';
+import { ChatChart } from './chat-chart';
+import { Sandpack } from '@codesandbox/sandpack-react';
 
 let bruh;
 
@@ -139,7 +142,7 @@ export function ChatPanel({
     setMessages,
     addToolResult,
   } = useChat({
-    api: `${apiRouteURL}?provider=openai&model=gpt-4.1-mini`,
+    api: `${apiRouteURL}?provider=openai&model=gpt-4.1`,
     sendExtraMessageFields: true,
     fetch: (url, options) => {
       return fetch(url, {
@@ -834,6 +837,33 @@ function AutoToolCalls({
           readOnly={true}
           result={resultData}
         />
+      );
+
+    case 'visualizeData':
+      if (state === 'result') {
+        return (
+          <ChatChart
+            code={toolInvocation.result}
+            query={args?.query as string}
+          />
+        );
+      }
+
+      return (
+        <p>Visualizing data...</p>
+        // addToolResult={addToolResult}
+        // toolCallId={toolCallId}
+        // className="-mb-3"
+        // state={state}
+        // icon={BarChart}
+        // successMessage={
+        //   <span className="line-clamp-2" title={args?.chartRequestSummary}>
+        //     Visualizing data...
+        //   </span>
+        // }
+        // loadingMessage={<span>Visualizing data</span>}
+        // autoHide={false}
+        // initialHide={false}
       );
 
     default:

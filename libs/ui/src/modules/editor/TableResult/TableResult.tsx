@@ -22,7 +22,7 @@ import { CodeResultProps } from '../../../types';
 import { isTabularType, toTableHeaderType } from '../../../utils';
 import { TableResultCell } from './TableResultCell';
 
-const MAX_ROWS_PER_PAGE = 10;
+const MAX_ROWS_PER_PAGE = 12;
 
 const liveTableWrapperStyles = css({
   left: '20px',
@@ -115,7 +115,7 @@ export const TableResult: FC<TableResultProps> = ({
       () => ({
         all,
         totalRowCount: tableLength,
-        startingPageSize: 10,
+        startingPageSize: MAX_ROWS_PER_PAGE,
       }),
       [all, tableLength]
     )

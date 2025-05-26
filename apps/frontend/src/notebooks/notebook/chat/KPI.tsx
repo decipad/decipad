@@ -7,6 +7,13 @@ import { Result } from '@decipad/remote-computer';
 import { CodeResult } from '@decipad/ui';
 import { Card } from 'libs/ui/src/ui/card';
 import { useMemo } from 'react';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from 'libs/ui/src/ui/accordion';
+import { TableIcon } from 'lucide-react';
 
 type KPIProps = {
   result: string | undefined;
@@ -91,10 +98,20 @@ export const KPI = ({ result }: KPIProps) => {
       </div>
     </Card>
   ) : (
-    <ConnectionTable
-      type="static"
-      tableResult={importedTable as Result.Result<'table'>}
-      hiddenColumns={[]}
-    />
+    <Accordion type="single" collapsible>
+      <AccordionItem value="data">
+        <AccordionTrigger className="flex items-center justify-start gap-2">
+          <TableIcon className="h-4 w-4 text-muted-foreground" />
+          <span>See data</span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <ConnectionTable
+            type="static"
+            tableResult={importedTable as Result.Result<'table'>}
+            hiddenColumns={[]}
+          />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 };

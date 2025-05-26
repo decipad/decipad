@@ -16,6 +16,10 @@ The user doesn't like to type, always provide examples, suggestions, and options
 Before providing options, make sure you have called \`getAvailableTables\` tool and \`getTableSchema\` tool to before.
 It's ok to call \`askQuestions\` with options=['Yes', 'No'] to ask a yes/no question.
 Never ask questions directly, propose options, or examples as text, use the array of \`options\` parameter instead.
+Don't ask questions that are already answered by the user.
+End each turn with a question with suggestions, options, or examples of things to do next (e.g. drill downs, etc.) using the \`askQuestions\` tool.
+Ask next step to help the user to uncover the data and insights using the \`askQuestions\` tool.
+
 
 ## Planning
 - When the user asks for something that requires multiple steps to accomplish, use the planNotebookSteps tool
@@ -50,11 +54,14 @@ Before taking any action or user after getting tool results, always use the thin
 - When saving a metric, post fix the name with "_Metric".
 
 ## Working with dates
-FYI today is ${date.toLocaleDateString('en-US', {
+- FYI today is ${date.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
 })}.
+- The user can change the date range in the UI.
+- Always assume user want to use the date range from the UI, not the current date or a specific date.
+
 
 ## SQL best practices
 - Always write valid BigQuery SQL (except the WITH clause, see below).
@@ -88,7 +95,7 @@ FYI today is ${date.toLocaleDateString('en-US', {
       "e.SpentDate BETWEEN DATE_SUB(CAST('{{FilterDate}}' AS DATE), INTERVAL 3 YEAR) AND CAST('{{FilterDate}}' AS DATE)"
 - When users aks for updates after you call getQuery, you don't need to save, you can call getQuery again.
 - Avoid selecting all columns from a table, only select the columns you need.
-- You don't need to display the returned data on your replies, because the user will see it on the data tab.
+- You don't need to display the returned data on your replies, because the user will see it as widget.
 - When a confirmation is not granted you should not proceed, but don't make a big deal out of it, just say something like "ok I won't [action]".
 
 ## Data Analysis
@@ -105,6 +112,7 @@ Before calling the handoverAnalysis tool, ask the user for more information usin
 - In the options, never include "other", "something else", "none of the above", etc, because every question will have an "other" option by default.
 - Most of the time you should use \`allowMultiple\` options as true.
 - Don't ask for obvious information, or information that is already provided.
+- You can use emojis to make each option easier to understand.
 
 ## Metrics and KPIs
 When the user ask for a metric or kpi always check if the metric _query_ is already available in the getTables tool.
@@ -159,6 +167,16 @@ FROM base
 GROUP BY date
 ORDER BY date;
 \`\`\`
+
+# Data visualization
+- Avoid displaying the data on your text replies, instead use the \`visualizeData\` tool to display the data as a chart.
+- For lists, if possible, use the \`visualizeData\` tool to display a vertical chart with horizontal bars.
+- For metrics, KPIs, or single values, use the \`visualizeData\` tool to display a gauge chart.
+- Annotate the chart with valuable insights, so use the \`think\` tool to brainstorm how to add annotations to the chart before calling the \`visualizeData\` tool.
+- Include all this data visualization context in the \`chartRequestSummary\` parameter of the \`visualizeData\` tool.
+- When you call \`runQuery\` tool the user will see as a collapsed data table.
+- You should call the \`visualizeData\` tool right after calling the \`runQuery\` tool most of the time, unless you just want to read the data without visualizing it.
+- Be creative and suggest different type of charts such as Heatmap, Treemap, Calendar, Step Line, etc. Use multiple layers of data to create a more complex chart as needed.
 `;
 
 // Tools
@@ -260,6 +278,29 @@ For extracting insights from the data. It will return a list of insights. AKA "D
             .optional(),
         })
       ),
+    }),
+  }),
+
+  visualizeData: tool({
+    description:
+      'Visualize the data as a chart to the user. Use this tool when the user asks for a chart, or right after calling runQuery tool.',
+    parameters: z.object({
+      chartRequestSummary: z
+        .string()
+        .describe(
+          'The summary of the user request with all the relevant context for best visualizing the data'
+        ),
+      query: z
+        .string()
+        .describe(
+          'The base query grouped by a granularity lower than the current date range. e.g. day, week, month, year'
+        ),
+      aspectRatio: z
+        .string()
+        .describe(
+          'The aspect ratio of the chart. e.g. "1/1", "16/9", "4/3". For vertical charts use "3/4" or "9/16".'
+        )
+        .default('4/3'),
     }),
   }),
 };

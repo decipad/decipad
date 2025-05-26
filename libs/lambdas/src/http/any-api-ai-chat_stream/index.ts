@@ -21,6 +21,11 @@ import {
   dataAnalystAgentPrompt,
   dataAnalystAgentTools,
 } from 'libs/ai-shared/src/agents/data-analyst';
+import {
+  chartAgentErrorCode,
+  chartAgentPrompt,
+  chartAgentUserPrompt,
+} from 'libs/ai-shared/src/agents/chart-agent';
 
 import {
   getWorkspace,
@@ -327,6 +332,34 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                 } catch (error) {
                   console.error('Error in getTableSchema:', error);
                   return `Error in getTableSchema: ${error}`;
+                }
+              },
+              visualizeData: async ({
+                query,
+                chartRequestSummary,
+              }: {
+                query: string;
+                chartRequestSummary: string;
+              }) => {
+                try {
+                  const system = chartAgentPrompt;
+
+                  const prompt = chartAgentUserPrompt(
+                    query,
+                    chartRequestSummary
+                  );
+
+                  const { text } = await generateText({
+                    model: provider(model),
+                    temperature: 1, // mandatory for o4-mini
+                    system,
+                    prompt,
+                  });
+
+                  return text;
+                } catch (error) {
+                  console.error('Error in visualizeData:', error);
+                  return chartAgentErrorCode;
                 }
               },
               // getQueries: async () => {
