@@ -53,11 +53,16 @@ import { KPI } from './KPI';
 import { MultipleQuestionsUI } from './multiple-questions';
 import { GlobalFilters } from '@decipad/editor';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useNotebookTitleChange } from '../Editor.helpers';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from 'libs/graphql-client/src/hooks/useAuthenticationState';
+import { useGetScrollToBottomFunction } from 'libs/ui/hooks/use-scroll-to-bottom';
 
 export function ChatPanel({
   className: _className,
   ...props
 }: ComponentPropsWithoutRef<'div'>) {
+  const [isFinished, setIsFinished] = useState(false);
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
   const { values: messageValues, reset: resetMessageValues } =
@@ -67,27 +72,60 @@ export function ChatPanel({
     (s) => [s.stringifyContext, s.aiContext] as const
   );
 
+  // get notebook id
   const { notebookId } = useNotebookRoute();
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
 
+  // get workspace id
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
+
+  // get user id
+  const { data: session } = useSession();
+  const userSession = session as CustomUser | undefined;
+  const userId = userSession?.user?.id || 'me';
+
+  // scroll to bottom
+  const scrollToBottom = useGetScrollToBottomFunction();
+
   const handleToolCall = useToolCalls();
+
+  const { onNotebookTitleChange } = useNotebookTitleChange(notebookId);
 
   useEffect(() => {
     (async () => {
       const res = await fetch('/api/auth/token?for=ai');
-
       const token = await res.text();
-
       setBearerToken(token);
-
       const { chatStreamingURL } = await (await fetch('/api/ai/chat')).json();
-
       setApiRouteURL(chatStreamingURL);
     })();
   }, []);
+
+  const localStorageKey = `notebook-${notebookId}-user-${userId}-messages`;
+
+  const fallbackMessages = [
+    { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
+  ];
+
+  const getInitialMessages = () => {
+    try {
+      const storedMessages = global.localStorage.getItem(localStorageKey);
+      if (!storedMessages) {
+        return fallbackMessages;
+      }
+      const parsedMessages = JSON.parse(storedMessages);
+      return Array.isArray(parsedMessages) && parsedMessages.length > 0
+        ? parsedMessages
+        : fallbackMessages;
+    } catch (error) {
+      console.error('Failed to parse stored messages:', error);
+      return fallbackMessages;
+    }
+  };
+
+  const [isChatInitialized, setIsInitialized] = useState(false);
 
   const {
     messages,
@@ -110,14 +148,13 @@ export function ChatPanel({
         },
       });
     },
-    body: { notebookId },
-    initialMessages: [
-      { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
-    ],
+    body: { notebookId, workspaceId },
+    initialMessages: getInitialMessages(),
     maxSteps: 50,
     onFinish: (message) => {
       console.info('💬 ~ onFinish ~ messages:', messages);
       console.info('💬 ~ onFinish ~ last message:', message);
+      setIsFinished(true);
     },
     // TODO: fix this type
     onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
@@ -207,6 +244,34 @@ export function ChatPanel({
   const [, forceUpdate] = useState({});
   const forceUpdateState = useCallback(() => forceUpdate({}), []);
 
+  useEffect(() => {
+    if (messages.length === 2) {
+      const title =
+        messages[1].content.length > 90
+          ? `${messages[1].content.slice(0, 90)}...`
+          : messages[1].content;
+
+      onNotebookTitleChange(title);
+    }
+  }, [messages, onNotebookTitleChange]);
+
+  useEffect(() => {
+    // use isFinished to prevent saving the same messages multiple times on type
+    if (isFinished) {
+      global.localStorage.setItem(localStorageKey, JSON.stringify(messages));
+      console.info('💬 ~ useEffect ~ save chat history to local storage:');
+      setIsFinished(false);
+    }
+  }, [localStorageKey, messages, isFinished]);
+
+  useEffect(() => {
+    if (messages.length > 0 && !isChatInitialized) {
+      setIsInitialized(true);
+      scrollToBottom?.();
+      console.info('💬 Chat initialized');
+    }
+  }, [messages, isChatInitialized, scrollToBottom]);
+
   return (
     <div
       className={cn([
@@ -245,6 +310,7 @@ export function ChatPanel({
                       forceUpdateState();
                     }}
                     onResultChange={setToolResults}
+                    isChatInitialized={isChatInitialized}
                   />
                 </div>
               </ChatMessage>
@@ -347,6 +413,7 @@ interface AllToolCallsProps {
   toolsRequiringConfirmationKeys: string[];
   addToolResult: (params: { toolCallId: string; result: any }) => void;
   onResultChange: (toolCallId: string, result: any) => void;
+  isChatInitialized: boolean;
 }
 
 function AllToolCalls({
@@ -355,6 +422,7 @@ function AllToolCalls({
   toolsRequiringConfirmationKeys,
   addToolResult,
   onResultChange,
+  isChatInitialized,
 }: AllToolCallsProps) {
   if (!message?.parts?.length) return null;
 
@@ -451,6 +519,7 @@ function AllToolCalls({
                   }
                   onResultChange={onResultChange}
                   toolInvocation={toolInvocation}
+                  chatIsInitialized={isChatInitialized}
                 />
               );
             }
@@ -467,6 +536,7 @@ interface AutoToolCallsProps {
   originalToolCallId?: string;
   toolInvocation: ToolInvocation;
   onResultChange: (toolCallId: string, result: any) => void;
+  chatIsInitialized: boolean;
 }
 // eslint-disable-next-line complexity
 function AutoToolCalls({
@@ -474,6 +544,7 @@ function AutoToolCalls({
   onResultChange,
   toolInvocation,
   originalToolCallId: _, // TODO Make sure visually it is represented as a sub-agent toll call
+  chatIsInitialized,
 }: AutoToolCallsProps) {
   const { toolCallId, toolName, state, args } = toolInvocation;
 
@@ -494,6 +565,7 @@ function AutoToolCalls({
             loadingMessage="Running query..."
             successMessage={<p>Query run successfully</p>}
             autoHide={false}
+            initialHide={!chatIsInitialized}
           />
         );
       }
@@ -543,6 +615,7 @@ function AutoToolCalls({
             )
           }
           loadingMessage="Getting data..."
+          initialHide={!chatIsInitialized}
         />
       );
 
@@ -566,6 +639,7 @@ function AutoToolCalls({
             </>
           }
           loadingMessage="Getting schema..."
+          initialHide={!chatIsInitialized}
         />
       );
     case 'appendMetric':
@@ -578,6 +652,7 @@ function AutoToolCalls({
           state={state}
           successMessage={`Added metric for ${args?.caption}`}
           loadingMessage="Adding metric..."
+          initialHide={!chatIsInitialized}
         />
       );
     case 'appendDataNarrative':
@@ -590,6 +665,7 @@ function AutoToolCalls({
           state={state}
           successMessage={`Added text`}
           loadingMessage="Adding text..."
+          initialHide={!chatIsInitialized}
         />
       );
     case 'think':
@@ -609,6 +685,7 @@ function AutoToolCalls({
             </div>
           }
           loadingMessage="Thinking..."
+          initialHide={!chatIsInitialized}
         />
       );
     case 'appendChart':
@@ -634,6 +711,7 @@ function AutoToolCalls({
             </>
           }
           loadingMessage="Adding chart..."
+          initialHide={!chatIsInitialized}
         />
       );
     case 'reportInsights': {
@@ -668,6 +746,7 @@ function AutoToolCalls({
             </span>
           }
           autoHide={false}
+          initialHide={!chatIsInitialized}
         />
       );
     }
@@ -685,6 +764,7 @@ function AutoToolCalls({
             </span>
           }
           loadingMessage={<span>Thinking analytically</span>}
+          initialHide={!chatIsInitialized}
         />
       );
     case 'handoverAnalysis':
@@ -702,6 +782,7 @@ function AutoToolCalls({
           }
           loadingMessage={<span>Deep Analysis</span>}
           autoHide={false}
+          initialHide={!chatIsInitialized}
         />
       );
     case 'planNotebookSteps':
@@ -720,6 +801,7 @@ function AutoToolCalls({
             }
             loadingMessage="Creating a plan..."
             autoHide={false}
+            initialHide={!chatIsInitialized}
           />
         )
       );
@@ -768,6 +850,7 @@ function AutoToolCalls({
             </>
           }
           loadingMessage={`Calling ${toolName}...`}
+          initialHide={!chatIsInitialized}
         />
       );
   }

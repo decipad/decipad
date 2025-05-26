@@ -62,7 +62,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
   return useCallback(
     async ({ toolCall }) => {
       console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
-      // const main = document.querySelector('main');
       if (!workspaceId) return 'Workspace ID is required';
 
       switch (toolCall.toolName) {
@@ -71,30 +70,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           const variables = getVariablesFromComputer(computer);
           const appliedQuery = applyToTemplate(query, variables);
-          // const glow = new Glowing(main!, glowingOptions);
-          // glow.show();
-          //
-          // let integration = getNotebookIntegrationStore(notebookId).getState();
-          // const onStartPromise = integration.onStart(
-          //   notebookId,
-          //   computer,
-          //   {
-          //     type: 'datalake',
-          //     query: format(toolCall.args.query, { language: 'bigquery' }),
-          //   },
-          //   createFormulaEditor(computer)
-          // );
-          //
-          // // get the updated type to "set"
-          // integration = getNotebookIntegrationStore(notebookId).getState();
-          // assert(integration.type === 'set', 'Integration is not set');
-          //
-          // const { varName, description } = toolCall.args as {
-          //   varName: string;
-          //   description: string;
-          // };
-          // integration.onSetName(varName);
-          // integration.onSetDescription(description);
 
           try {
             const result: Record<string, Array<any>> = await fetch(
@@ -109,7 +84,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
             )
               .then((res) => res.json())
               .then((res) => {
-                // debugger;
                 if (res.error) {
                   throw new Error(res.error);
                 }
@@ -120,8 +94,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
                 }
                 return res.result;
               });
-
-            // console.log('🚀 ~ res:', result);
 
             const preview = `
               Query executed successfully. Here's a preview of the first 3 columns and rows:
@@ -153,7 +125,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
             };
           } catch (error: any) {
             console.error('🚀 ~ error:', error);
-            return `Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax. Error is ${error.message}`;
+            return `Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax. Error is ${error?.message}`;
           }
         }
 

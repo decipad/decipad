@@ -421,6 +421,7 @@ const resolvers: Resolvers = {
       if (existingQuery == null) {
         await data.queries.put({
           id: queryId,
+          name: queryId, // TODO: add name
           workspace_id: workspace.id,
           query,
           name: queryId, // TODO: add name
