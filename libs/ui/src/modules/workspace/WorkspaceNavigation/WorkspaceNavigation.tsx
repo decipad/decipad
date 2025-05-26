@@ -193,7 +193,7 @@ export const WorkspaceNavigation = ({
             <Styled.IconWrapper>
               <Home />
             </Styled.IconWrapper>
-            <Styled.TextWrapper>Recent Chats</Styled.TextWrapper>
+            <Styled.TextWrapper>Recent</Styled.TextWrapper>
           </Styled.ItemWrapper>
         </NavigationItem>
 

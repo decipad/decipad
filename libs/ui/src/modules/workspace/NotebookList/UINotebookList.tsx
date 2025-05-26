@@ -42,8 +42,8 @@ export const UINotebookList: FC<UINotebookListProps> = ({
           <DashboardCTAWrapper>
             <DashboardDialogCTA
               icon={<ThumbnailNotebooks />}
-              primaryText="No documents to list"
-              secondaryText="When you create a document they will show up here"
+              primaryText="No chats"
+              secondaryText="When you start a chat, it will show up here"
             />
           </DashboardCTAWrapper>
         )}
