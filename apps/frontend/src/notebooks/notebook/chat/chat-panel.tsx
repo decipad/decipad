@@ -53,6 +53,7 @@ import { KPI } from './KPI';
 import { MultipleQuestionsUI } from './multiple-questions';
 import { GlobalFilters } from '@decipad/editor';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useNotebookTitleChange } from '../Editor.helpers';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from 'libs/graphql-client/src/hooks/useAuthenticationState';
 import { useGetScrollToBottomFunction } from 'libs/ui/hooks/use-scroll-to-bottom';
@@ -89,6 +90,8 @@ export function ChatPanel({
   const scrollToBottom = useGetScrollToBottomFunction();
 
   const handleToolCall = useToolCalls();
+
+  const { onNotebookTitleChange } = useNotebookTitleChange(notebookId);
 
   useEffect(() => {
     (async () => {
@@ -240,6 +243,17 @@ export function ChatPanel({
 
   const [, forceUpdate] = useState({});
   const forceUpdateState = useCallback(() => forceUpdate({}), []);
+
+  useEffect(() => {
+    if (messages.length === 2) {
+      const title =
+        messages[1].content.length > 90
+          ? `${messages[1].content.slice(0, 90)}...`
+          : messages[1].content;
+
+      onNotebookTitleChange(title);
+    }
+  }, [messages, onNotebookTitleChange]);
 
   useEffect(() => {
     // use isFinished to prevent saving the same messages multiple times on type
