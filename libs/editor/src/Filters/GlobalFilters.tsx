@@ -80,14 +80,6 @@ export const GlobalFilters = () => {
   const currentPath = window.location.pathname;
   const isDataMode = currentPath.includes('data-tab');
 
-  // const handleToggleSidebar = () => {
-  //   if (isSidebarClosed()) {
-  //     setSidebar({ type: 'default-sidebar' });
-  //   } else {
-  //     setSidebar({ type: 'closed' });
-  //   }
-  // };
-
   return (
     <FiltersContainer data-mode={isDataMode ? 'data-mode' : 'notebook'}>
       <div className="flex-1">
