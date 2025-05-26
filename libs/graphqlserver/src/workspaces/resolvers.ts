@@ -424,7 +424,6 @@ const resolvers: Resolvers = {
           name: queryId, // TODO: add name
           workspace_id: workspace.id,
           query,
-          name: queryId, // TODO: add name
         });
 
         return {
