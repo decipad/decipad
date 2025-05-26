@@ -3,7 +3,6 @@ import { useCallback } from 'react';
 
 import { cssVar } from '@decipad/ui';
 import { TimePeriod } from './TimePeriod';
-// import { useHasBlock } from '@decipad/editor-hooks';
 import { notebooks } from '@decipad/routing';
 import {
   DEFAULT_INTERVAL,
@@ -90,16 +89,6 @@ export const GlobalFilters = () => {
           onChange={handleOnChange}
         />
       </div>
-
-      {/* {!isDataMode && (
-        <Button
-          size="iconSm"
-          variant={isSidebarClosed() ? 'secondary' : 'outline'}
-          onClick={handleToggleSidebar}
-        >
-          <SidebarAnimated isOpen={!isSidebarClosed()} />
-        </Button>
-      )} */}
     </FiltersContainer>
   );
 };

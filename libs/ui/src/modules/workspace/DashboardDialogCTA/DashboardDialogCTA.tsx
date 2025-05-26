@@ -10,6 +10,7 @@ const dashboardDialogCTAStyles = css({
   flexDirection: 'column',
   gap: '10px',
   alignItems: 'center',
+  margin: '60px 0',
 });
 
 interface DashboardDialogCTAProps {

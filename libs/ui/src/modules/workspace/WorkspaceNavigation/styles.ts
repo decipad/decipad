@@ -26,7 +26,7 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     alignItems: 'center',
     gridTemplateColumns: '24px auto',
     padding: 6,
-    gap: 2,
+    gap: 4,
     color: props.isButton ? cssVar('textSubdued') : 'inherit',
   },
 ]);

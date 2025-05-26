@@ -1,22 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import capitalize from 'lodash/capitalize';
-import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { create } from 'zustand';
-import { ColorStatusCircle, InputField, MenuItem } from '../../atoms';
+import { InputField } from '../../atoms';
 
 import { tabletScreenQuery } from '../../../primitives';
-import { AvailableColorStatus, ColorStatusNames } from '../../../utils';
-import { FilterBubbles } from '../FilterBubbles/FilterBubbles';
-import { MenuList } from '../MenuList/MenuList';
-import {
-  CaretDown,
-  Close,
-  Globe,
-  Lock,
-  MagnifyingGlass,
-} from 'libs/ui/src/icons';
+import { MagnifyingGlass } from 'libs/ui/src/icons';
 
 type SearchBarProps = {
   compact?: boolean;
@@ -41,20 +30,13 @@ export const useSearchBarStore = create<{
 }));
 
 export const SearchBar: React.FC<SearchBarProps> = ({ compact }) => {
-  const { search, setSearch, status, setStatus, visibility, setVisibility } =
-    useSearchBarStore();
-  const [statusOpen, setStatusOpen] = useState(false);
-  const [visibilityOpen, setVisibilityOpen] = useState(false);
+  const { search, setSearch } = useSearchBarStore();
 
   const { '*': maybeWorkspaceFolder } = useParams();
   const isRouteAllowed =
     maybeWorkspaceFolder != null &&
     ROUTES_WHITELIST.includes(maybeWorkspaceFolder);
   const displaySearchBox = isRouteAllowed;
-  const noNulls = useMemo(
-    () => status.filter((x) => x !== null) as string[],
-    [status]
-  );
 
   if (!displaySearchBox) {
     return <div />;
@@ -77,7 +59,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ compact }) => {
           />
         </span>
       </div>
-      <div css={filtersStyles}>
+      {/* <div css={filtersStyles}>
         <MenuList
           root
           dropdown
@@ -188,7 +170,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ compact }) => {
             </MenuItem>
           ))}
         </MenuList>
-      </div>
+      </div> */}
     </div>
   );
 };
@@ -216,11 +198,6 @@ const compactSearchBarStyles = css({
   alignContent: 'flex-start',
   justifyContent: 'space-between',
   height: '24px',
-});
-
-const filtersStyles = css({
-  display: 'inline-flex',
-  gap: 8,
 });
 
 const inputStyles = css({

@@ -3,7 +3,7 @@ import { UserIconKey } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { notebooks } from '@decipad/routing';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, memo, useCallback, useEffect } from 'react';
+import { ComponentProps, FC, memo, useEffect } from 'react';
 import { XYCoord, useDrag as useCustomDrag, useDragLayer } from 'react-dnd';
 import * as userIcons from '../../../icons/user-icons';
 import { Ellipsis } from '../../../icons';
@@ -20,6 +20,7 @@ import {
 } from '../../../utils';
 import { NotebookOptions } from '../../topbar/NotebookOptions/NotebookOptions';
 import { getEmptyImage } from '@decipad/editor-utils';
+import { format } from 'date-fns';
 
 function CustomDragLayer() {
   const {
@@ -133,11 +134,8 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
     permissionType,
     id,
     name,
-    status,
     creationDate,
-    isPublic,
     isArchived,
-    section,
     workspaces,
     actions,
     icon = 'Deci',
@@ -171,14 +169,14 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
       });
     }, [preview]);
 
-    const changeStatus = useCallback<
-      ComponentProps<typeof NotebookStatus>['onChangeStatus']
-    >(
-      (s) => {
-        actions.onChangeStatus(id, s);
-      },
-      [actions, id]
-    );
+    // const changeStatus = useCallback<
+    //   ComponentProps<typeof NotebookStatus>['onChangeStatus']
+    // >(
+    //   (s) => {
+    //     actions.onChangeStatus(id, s);
+    //   },
+    //   [actions, id]
+    // );
 
     return (
       <>
@@ -195,14 +193,19 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
             <strong data-testid="list-notebook-title" css={nameStyles}>
               {name || 'My notebook'}
             </strong>
-            <NotebookStatus
+            {/* <NotebookStatus
               status={status}
               isPublic={Boolean(isPublic)}
               onChangeStatus={changeStatus}
               permissionType={permissionType}
               section={section}
               isArchived={isArchived}
-            />
+            /> */}
+            <div css={createdAtStyles} data-testid="list-notebook-created-at">
+              {creationDate && (
+                <span>Created: {format(creationDate, 'd MMM y')}</span>
+              )}
+            </div>
             <NotebookOptions
               permissionType={permissionType}
               trigger={
@@ -260,6 +263,14 @@ const nameStyles = css(p14Medium, {
   whiteSpace: 'normal',
   wordWrap: 'break-word',
   textOverflow: 'ellipsis',
+});
+
+const createdAtStyles = css({
+  gridArea: 'createdAt',
+  gridColumnEnd: 'tags',
+  alignSelf: 'center',
+  color: cssVar('textSubdued'),
+  fontSize: '13px',
 });
 
 const notebookIconGrabbingStyles = css({
