@@ -25,6 +25,7 @@ Based on the query, sample data, and the user request summary, generate javascri
 - On tooltips, labels, or annotations, round the values to 2 decimal places.
 - Always trim long labels to 24 characters.
 - Be creative and suggest different type of charts such as Heatmap, Treemap, Calendar, Step Line, etc. Use multiple layers of data to create a more complex chart as needed.
+- Use small text size (10-13px) for labels, annotations, and titles.
 
 # Available variables injected in the code you can use:
 ${availableColors}

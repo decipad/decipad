@@ -100,11 +100,11 @@ export const KPI = ({ result }: KPIProps) => {
   ) : (
     <Accordion type="single" collapsible>
       <AccordionItem value="data">
-        <AccordionTrigger className="flex items-center justify-start gap-2">
-          <TableIcon className="h-4 w-4 text-muted-foreground" />
-          <span>See data</span>
+        <AccordionTrigger className="relative z-10 flex items-center justify-start gap-2 text-xs py-2 px-3 rounded-md bg-gray-50 origin-top-left">
+          <TableIcon className="h-4 w-4 text-current" />
+          <span className="mr-auto">See data</span>
         </AccordionTrigger>
-        <AccordionContent>
+        <AccordionContent className="pt-2">
           <ConnectionTable
             type="static"
             tableResult={importedTable as Result.Result<'table'>}

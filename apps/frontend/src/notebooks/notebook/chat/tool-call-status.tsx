@@ -40,7 +40,7 @@ export function ToolCallStatus({
     let timeout: NodeJS.Timeout;
 
     if (autoHide) {
-      timeout = setTimeout(() => setIsHidden(true), 1500);
+      timeout = setTimeout(() => setIsHidden(true), 2000);
     }
 
     return () => clearTimeout(timeout);
@@ -58,7 +58,7 @@ export function ToolCallStatus({
                   y: 0,
                   opacity: 1,
                   scale: 1,
-                  marginTop: -20,
+                  // marginTop: -20,
                 }
           }
           exit={{ y: -16, opacity: 0 }}
