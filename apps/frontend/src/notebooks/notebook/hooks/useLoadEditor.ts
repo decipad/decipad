@@ -17,10 +17,7 @@ export const useLoadEditor = () => {
   });
   const { data: session } = useSession();
 
-  const { onNotebookTitleChange } = useNotebookTitleChange(
-    notebookId,
-    notebookMetaData?.getPadById?.name
-  );
+  const onNotebookTitleChange = useNotebookTitleChange(notebookId);
 
   const isReadOnly = useIsReadOnlyPermission();
 

@@ -58,6 +58,8 @@ import { useSession } from 'next-auth/react';
 import { CustomUser } from 'libs/graphql-client/src/hooks/useAuthenticationState';
 import { useGetScrollToBottomFunction } from 'libs/ui/hooks/use-scroll-to-bottom';
 
+let bruh;
+
 export function ChatPanel({
   className: _className,
   ...props
@@ -91,7 +93,7 @@ export function ChatPanel({
 
   const handleToolCall = useToolCalls();
 
-  const { onNotebookTitleChange } = useNotebookTitleChange(notebookId);
+  const onNotebookTitleChange = useNotebookTitleChange(notebookId);
 
   useEffect(() => {
     (async () => {
