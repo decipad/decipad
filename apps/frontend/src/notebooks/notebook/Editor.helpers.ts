@@ -4,6 +4,7 @@ import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { isServerSideRendering } from '@decipad/support';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useTabNavigate } from './hooks';
+import { useNotebookRoute } from '@decipad/routing';
 
 export function useSetWorkspaceQuota(
   workspace: EditorNotebookFragment['workspace']
@@ -23,21 +24,14 @@ export function useSetWorkspaceQuota(
   }, [workspace, setCurrentWorkspaceInfo]);
 }
 
-export function useNotebookTitleChange(
-  notebookId: string,
-  notebookTitle?: string
-) {
+export function useNotebookTitleChange(notebookId: string) {
   const [, renameNotebook] = useRenameNotebookMutation();
   const { changeNotebookTitle } = useTabNavigate(false);
 
-  const onNotebookTitleChange = useCallback(
+  return useCallback(
     (newName?: string) => {
       if (newName != null && !isServerSideRendering()) {
         const nameTrimmed = newName.trim();
-
-        if (notebookTitle?.trim() === nameTrimmed) {
-          return;
-        }
 
         renameNotebook({
           id: notebookId,
@@ -47,13 +41,7 @@ export function useNotebookTitleChange(
         changeNotebookTitle(nameTrimmed);
       }
     },
-    [changeNotebookTitle, notebookId, notebookTitle, renameNotebook]
-  );
-
-  return useMemo(
-    () => ({
-      onNotebookTitleChange,
-    }),
-    [onNotebookTitleChange]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [notebookId, renameNotebook]
   );
 }
