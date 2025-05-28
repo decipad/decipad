@@ -228,7 +228,7 @@ For extracting insights from the data. It will return a list of insights. AKA "D
       request: z
         .string()
         .describe(
-          'The summary of the user request with all the relevant context',
+          'The summary of the user request with all the relevant context'
         ),
     }),
   }),
@@ -242,23 +242,23 @@ For extracting insights from the data. It will return a list of insights. AKA "D
           question: z
             .string()
             .describe(
-              "The question to ask the user without options. Use **bold** to highlight important parts of the questions. Don't propose options here! Just the question.",
+              "The question to ask the user without options. Use **bold** to highlight important parts of the questions. Don't propose options here! Just the question."
             ),
           options: z.array(
             z
               .string()
               .describe(
-                'An option that answers the question directly. Never include "other", "something else", "none of the above", etc.',
-              ),
+                'An option that answers the question directly. Never include "other", "something else", "none of the above", etc.'
+              )
           ),
           allowMultiple: z
             .boolean()
             .describe(
-              'Whether multiple options can be selected. Default is true.',
+              'Whether multiple options can be selected. Default is true.'
             )
             .default(true)
             .optional(),
-        }),
+        })
       ),
     }),
   }),
@@ -281,7 +281,7 @@ export const toolsRequiringConfirmation = {
       name: z
         .string()
         .describe(
-          'The name of the metric or table using Pascal_Snake_Case, e.g. In case of a metric postfix it with "*_Metric". If you wish to update the query, provide the name of the query.',
+          'The name of the metric or table using Pascal_Snake_Case, e.g. In case of a metric postfix it with "*_Metric". If you wish to update the query, provide the name of the query.'
         ),
     }),
   }),
