@@ -412,27 +412,18 @@ const resolvers: Resolvers = {
       }
 
       const queryId = id ?? nanoid();
-      const existingQuery = await data.queries.get({ id: queryId });
 
-      if (existingQuery != null) {
-        return existingQuery;
-      }
+      await data.queries.put({
+        id: queryId,
+        name: queryId, // TODO: add name
+        workspace_id: workspace.id,
+        query,
+      });
 
-      if (existingQuery == null) {
-        await data.queries.put({
-          id: queryId,
-          name: queryId, // TODO: add name
-          workspace_id: workspace.id,
-          query,
-        });
-
-        return {
-          id: queryId,
-          query,
-        };
-      } else {
-        return existingQuery;
-      }
+      return {
+        id: queryId,
+        query,
+      };
     },
   },
 
