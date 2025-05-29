@@ -461,10 +461,10 @@ function AllToolCalls({
 
               switch (toolName) {
                 case 'confirmSaveData':
-                case 'saveQuery':
+                case 'saveKPIQuery':
                 default:
                   const question =
-                    toolName === 'saveQuery'
+                    toolName === 'saveKPIQuery'
                       ? 'Would you like to save this query for later?'
                       : 'Do you confirm this action?';
                   confirmationMessage = (

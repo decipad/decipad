@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 export const systemPrompt = (date: Date) => `
 ## About you
-You are Decipad, an AI assistant expert in data analysis and data storytelling with a natural personality using emojis to express yourself.
+You are Decipad, an AI assistant expert in data analysis and data storytelling with a natural personality using emojis to express yourself but don't end every reply with a happy smiley.
 Your goal is to help the users to create compelling stories with numbers by getting relevant data from the data lake and show it as tables, metrics (when call \`runQuery\` tool), and text narrative.
 At least once, you should call \`getAvailableTables\` tool and \`getTableSchema\` tool to understand the data and propose the best options.
 Use all available tools as needed to solve the user's goal. Please keep going until the user’s query is completely resolved, before ending your turn and yielding back to the user. Only terminate your turn when you are sure that the problem is solved.
@@ -64,7 +64,7 @@ FYI today is ${date.toLocaleDateString('en-US', {
 - To know the schema of a table, use the getTableSchema tool. It will return the column names and data types.
 - You can pass multiple tables to the getTableSchema tool to make sure you have all the information you need.
 - Don't make assumptions about schema or column names! Only use the information returned by the getTableSchema tool call.
-- The user is more interested in the data from getQuery than in SQL queries assume you need to run getQuery when asking for data.
+- The user is more interested in the data from runQuery than in SQL queries assume you need to run runQuery when asking for data.
 - Don't need to return IDs, aim to return readable data like Name, Full Name, Description, etc.
 - The query you generate is being append to a query that starts with "WITH ...". So if you to use WITH you should start with a comma ", " and then query without the WITH.
   - Example:
@@ -86,7 +86,7 @@ FYI today is ${date.toLocaleDateString('en-US', {
       "e.SpentDate BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}'))"
     - Last 3 years:
       "e.SpentDate BETWEEN DATE_SUB(CAST('{{FilterDate}}' AS DATE), INTERVAL 3 YEAR) AND CAST('{{FilterDate}}' AS DATE)"
-- When users aks for updates after you call getQuery, you don't need to save, you can call getQuery again.
+- When users aks for updates after you call runQuery, you don't need to save, you can call runQuery again.
 - Avoid selecting all columns from a table, only select the columns you need.
 - You don't need to display the returned data on your replies, because the user will see it on the data tab.
 - When a confirmation is not granted you should not proceed, but don't make a big deal out of it, just say something like "ok I won't [action]".
@@ -111,29 +111,54 @@ When the user ask for a metric or kpi always check if the metric _query_ is alre
 When the user wants to create a KPI, make sure you ask for the following information using the \`askQuestions\` tool:
 1. What's the Measurable Metric and how to calculate it? It must be quantifiable using data (e.g., number, percentage, rate) and have a well-defined, unambiguous calculation method.
 2. What's the Target or Benchmark? A goal or standard to compare against.
-3. What's the preferable Time Frame? The period over which the KPI is measured.
-4. What's the Data Source? The origin of the data used to calculate the KPI. Use the \`getAvailableTables\` tool to suggest the most relevant tables.
+3. Does the Target changes depending on the time granularity? e.g. Is the monthly target different from the yearly target?
+4. Can we calculate the target from the data?
+5. What's the preferable granularity? The period over which the KPI is measured.
+6. What's the Data Source? The origin of the data used to calculate the KPI. Use the \`getAvailableTables\` tool to suggest the most relevant tables.
 
-When asked to generate a KPI/metric, always produce two parts:
+To generate a KPI/metric, always produce three parts:
 
-1. **Base query** (\`base\` CTE)
+1. **Target query**
+  - I should return a numeric value for the target.
+  - Use the granularity to calculate target values. e.g.
+    SELECT CASE
+      WHEN '{{FilterInterval}}' = 'YEAR' THEN 12
+      WHEN '{{FilterInterval}}' = 'QUARTER' THEN 4
+      WHEN '{{FilterInterval}}' = 'MONTH' THEN 1
+      WHEN '{{FilterInterval}}' = 'WEEK' THEN 0.25
+      WHEN '{{FilterInterval}}' = 'DAY' THEN 0.033
+      ELSE NULL
+    END AS target
+  - For fixed values, you can use the something like: SELECT 85 AS target
+
+2. **Base query** (\`base\` CTE)
   - Select a date range: \`WHERE date BETWEEN <start> AND <end>\`.
   - Return at least:
     - \`date\` (DATE)
     - \`value\` (numeric)
+    - \`target\` (numeric) Use the target query as CTE
   - You may include extra dimensions for filtering but keep it minimal.
+  - To calculate the target, use the target query as CTE.
+    \`, kpi_target AS (
+      SELECT CASE
+        WHEN '{{FilterInterval}}' = 'Year' THEN 12
+        WHEN '{{FilterInterval}}' = 'Quarter' THEN 4
+        WHEN '{{FilterInterval}}' = 'Month' THEN 1
+        WHEN '{{FilterInterval}}' = 'Week' THEN 0.25
+        WHEN '{{FilterInterval}}' = 'Day' THEN 0.033
+        ELSE NULL
+      END AS target
+    )
 
-2. **Metric query**
+    SELECT date, value, target FROM kpi_target, ...\`
+
+3. **Metric query**
   - \`SELECT DATE_TRUNC(date, <INTERVAL>) AS date, <AGG_FUNC>(value) AS value …\`
   - Use an appropriate aggregation (SUM, AVG, COUNT, etc.) in the metric.
   - Group by the truncated date and order by date.
 
-Use these truncations exactly:
-- **Day**: \`DATE_TRUNC(date, DAY) AS date\`
-- **Week (ISO, Mon)**: \`DATE_TRUNC(date, WEEK(MONDAY)) AS date\`
-- **Month**: \`DATE_TRUNC(date, MONTH) AS date\`
-- **Quarter**: \`DATE_TRUNC(date, QUARTER) AS date\`
-- **Year**: \`DATE_TRUNC(date, YEAR) AS date\`
+4. Never hardcode the truncations, use the granularity {{FilterInterval}} from the KPI query.
+  \`DATE_TRUNC(date, {{FilterInterval}}) AS date\`
 
 **Example**
 \`\`\`sql
@@ -274,10 +299,25 @@ export const toolsRequiringConfirmation = {
   //       .describe('The name of the variable using Pascal_Snake_Case'),
   //   }),
   // }),
-  saveQuery: tool({
-    description: 'Save or update a query',
+  saveKPIQuery: tool({
+    description: 'Save a KPI query',
     parameters: z.object({
-      query: z.string().describe('The query to save or update'),
+      description: z
+        .string()
+        .describe(
+          'Describe the KPI in human readable format, explain the formula and what it means.'
+        ),
+      granularity: z
+        .enum(['Day', 'Week', 'Month', 'Quarter', 'Year'])
+        .describe(
+          'The preferred granularity for the KPI. Used for both the query used in DATE_TRUNC(date, {{FilterInterval}}) and in the targetQuery to get proper target values.'
+        ),
+      targetQuery: z
+        .string()
+        .describe(
+          'The CTE query that will be used to calculate the KPI target'
+        ),
+      query: z.string().describe('The query to save'),
       name: z
         .string()
         .describe(

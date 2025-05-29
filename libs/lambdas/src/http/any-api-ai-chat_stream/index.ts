@@ -242,14 +242,20 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               // Tools that require confirmation
               // confirmSaveData: async ({ varName }) =>
               //   `You may now safely call saveData with varName=${varName}`,
-              saveQuery: async ({
+              saveKPIQuery: async ({
                 query,
                 name,
+                targetQuery,
+                granularity,
+                description,
               }: {
                 query: string;
                 name: string;
+                targetQuery: string;
+                granularity: string;
+                description: string;
               }) => {
-                console.log('🚀 ~ execute: ~ saveQuery:', query);
+                console.log('🚀 ~ execute: ~ saveKPIQuery:', query);
                 const data = await tables();
 
                 if (!body.workspaceId) {
@@ -275,11 +281,15 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   name,
                   workspace_id: body.workspaceId,
                   query,
+                  description,
+                  granularity,
+                  targetQuery,
                 };
 
                 if (existingQuery == null) {
                   upsertedQuery.createdAt = +new Date();
                 }
+                console.log('🚀 ~ execute: ~ upsertedQuery:', upsertedQuery);
 
                 // Save the query to the tables
                 await data.queries.put(upsertedQuery);

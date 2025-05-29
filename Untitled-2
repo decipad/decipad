@@ -1,0 +1,72 @@
+WITH
+  base AS (
+    SELECT
+      u.id AS contractor_id,
+      DATE_TRUNC (e.spent_date, MONTH) AS month,
+      SUM(
+        CASE
+          WHEN e.billable THEN CAST(e.hours AS FLOAT64)
+          ELSE 0
+        END
+      ) AS total_billable_hours,
+      SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours
+    FROM
+      `timetracking_harvest_time_entries` e
+      JOIN `workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users` u ON CAST(JSON_EXTRACT_SCALAR (e.user, '$.id') AS INT64) = u.id
+    WHERE
+      u.is_contractor = TRUE
+      AND e.spent_date BETWEEN DATE (
+        PARSE_DATETIME ('%Y-%m-%d %H:%M', '2025-05-01 00:00')
+      ) AND DATE  (
+        PARSE_DATETIME ('%Y-%m-%d %H:%M', '2025-05-31 23:59')
+      )
+    GROUP BY
+      contractor_id,
+      month
+  ),
+  utilization AS (
+    SELECT
+      contractor_id,
+      month,
+      CASE
+        WHEN total_reported_hours = 0 THEN 0
+        ELSE total_billable_hours / total_reported_hours
+      END AS utilization_rate
+    FROM
+      base
+  ),
+  underperformers AS (
+    SELECT
+      month,
+      COUNT(contractor_id) AS underperforming_count
+    FROM
+      utilization
+    WHERE
+      utilization_rate < 0.9
+    GROUP BY
+      month
+  ),
+  avg_contractors AS (
+    SELECT
+      month,
+      COUNT(DISTINCT contractor_id) AS contractor_count
+    FROM
+      base
+    GROUP BY
+      month
+  ),
+  kpi_target AS (
+    SELECT
+      0.05 * AVG(contractor_count) AS target
+    FROM
+      avg_contractors
+  )
+SELECT
+  u.month AS date,
+  u.underperforming_count AS value,
+  kpi_target.target
+FROM
+  underperformers u
+  CROSS JOIN kpi_target
+ORDER BY
+  date
