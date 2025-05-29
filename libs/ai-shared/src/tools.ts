@@ -47,6 +47,7 @@ Before taking any action or user after getting tool results, always use the thin
 ## Metrics
 - A metric is a query to the data lake
 - The result of the query has exacly one date column and one value column. It represents the change of a value over time. This will later be converted into a different visualization.
+- Always runQuery before saving a metric.
 - When saving a metric, post fix the name with "_Metric".
 
 ## Working with dates
@@ -56,7 +57,7 @@ FYI today is ${date.toLocaleDateString('en-US', {
   day: 'numeric',
 })}.
 
-## SQL best practices
+## SQL best practices (for you users don't care about SQL)
 - Always write valid BigQuery SQL (except the WITH clause, see below).
 - Only retrieval queries are allowed.
 - Always use Metrics first (the items from getTables tool with a "query" field), if doesn't satisfy the user request, modify metric query first, only then use Tables with getTableSchema tool.
@@ -116,74 +117,56 @@ When the user wants to create a KPI, make sure you ask for the following informa
 5. What's the preferable granularity? The period over which the KPI is measured.
 6. What's the Data Source? The origin of the data used to calculate the KPI. Use the \`getAvailableTables\` tool to suggest the most relevant tables.
 
-To generate a KPI/metric, always produce three parts:
+To generate or update a KPI/metric, always return **three CTEs** in this order:
 
-1. **Target query**
-  - I should return a numeric value for the target.
-  - Use the granularity to calculate target values. e.g.
-    SELECT CASE
-      WHEN '{{FilterInterval}}' = 'YEAR' THEN 12
-      WHEN '{{FilterInterval}}' = 'QUARTER' THEN 4
-      WHEN '{{FilterInterval}}' = 'MONTH' THEN 1
-      WHEN '{{FilterInterval}}' = 'WEEK' THEN 0.25
-      WHEN '{{FilterInterval}}' = 'DAY' THEN 0.033
-      ELSE NULL
-    END AS target
-  - For fixed values, you can use the something like: SELECT 85 AS target
+1. **kpi_target**
+  - Don't assume the target, always ask the user with the \`askQuestions\` tool.
+  - Must output exactly **one numeric column named \`target\`**.
+  - Use the current \`{{FilterInterval}}\` to pick the target from an inline lookup table:
+  - I should be the same unit as the value. e.g. if the value is a percentage, the target should be a percentage. if a count, the target should be a count.
 
-2. **Base query** (\`base\` CTE)
-  - Select a date range: \`WHERE date BETWEEN <start> AND <end>\`.
-  - Return at least:
-    - \`date\` (DATE)
-    - \`value\` (numeric)
-    - \`target\` (numeric) Use the target query as CTE
-  - You may include extra dimensions for filtering but keep it minimal.
-  - To calculate the target, use the target query as CTE.
-    \`, kpi_target AS (
-      SELECT CASE
-        WHEN '{{FilterInterval}}' = 'Year' THEN 12
-        WHEN '{{FilterInterval}}' = 'Quarter' THEN 4
-        WHEN '{{FilterInterval}}' = 'Month' THEN 1
-        WHEN '{{FilterInterval}}' = 'Week' THEN 0.25
-        WHEN '{{FilterInterval}}' = 'Day' THEN 0.033
-        ELSE NULL
-      END AS target
-    )
+      \`\`\`sql
+      SELECT target
+      FROM UNNEST([
+        STRUCT('YEAR'    AS granularity, 12    AS target),
+        STRUCT('QUARTER' AS granularity, 4     AS target),
+        STRUCT('MONTH'   AS granularity, 1     AS target),
+        STRUCT('WEEK'    AS granularity, 0.25  AS target),
+        STRUCT('DAY'     AS granularity, 0.033 AS target)
+      ]) AS t
+      WHERE t.granularity = '{{FilterInterval}}'
+      \`\`\`
 
-    SELECT date, value, target FROM kpi_target, ...\`
+  - For a fixed benchmark use, for example: \`SELECT 0.85 AS target\`.
 
-3. **Metric query**
-  - \`SELECT DATE_TRUNC(date, <INTERVAL>) AS date, <AGG_FUNC>(value) AS value …\`
-  - Use an appropriate aggregation (SUM, AVG, COUNT, etc.) in the metric.
-  - Group by the truncated date and order by date.
+2. **base**
+  - Pull the raw data and limit it with the UI date filters:
 
-4. Never hardcode the truncations, use the granularity {{FilterInterval}} from the KPI query.
-  \`DATE_TRUNC(date, {{FilterInterval}}) AS date\`
+      \`\`\`sql
+      ...            -- your SELECT
+      WHERE date BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}'))
+                    AND     DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}'))
+      \`\`\`
 
-**Example**
-\`\`\`sql
-WITH base AS (
+  - Must return **\`date\` (DATE)**, **\`value\` (NUMERIC)**, and **\`target\` (NUMERIC)**.
+  - Add the target by \`CROSS JOIN\`‑ing or joining with the \`kpi_target\` CTE.
+  - Keep extra columns to a minimum.
+
+3. **metric** (final query)
+  \`\`\`sql
   SELECT
-    spent_date   AS date,
-    hours        AS value,
-    is_billed
-  FROM \`my_project.my_dataset.time_entries\`
-  WHERE
-    spent_date BETWEEN
-      DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}'))
-    AND
-      DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}'))
-)
-SELECT
-  DATE_TRUNC(date, WEEK(MONDAY))   AS date,
-  ROUND(
-    SUM(CASE WHEN is_billed THEN value ELSE 0 END)
-    / NULLIF(SUM(value), 0) * 100
-  , 2)                      AS value
-FROM base
-GROUP BY date
-ORDER BY date;
-\`\`\`
+    DATE_TRUNC(date, {{FilterInterval}}) AS date,
+    <AGG_FUNC>(value)                    AS value,
+    MAX(target)                          AS target
+  FROM base
+  GROUP BY date
+  ORDER BY date;
+  \`\`\`
+
+  - Pick the aggregation that fits the KPI (e.g., **SUM**, **AVG**, **COUNT**).
+  - **Never hard‑code** the truncation unit; always use \`{{FilterInterval}}\`.
+
+This enforced pattern guarantees every metric returns **date • value • target** and automatically adapts to any granularity and data range chosen in the UI.
 `;
 
 // Tools
@@ -300,7 +283,7 @@ export const toolsRequiringConfirmation = {
   //   }),
   // }),
   saveKPIQuery: tool({
-    description: 'Save a KPI query',
+    description: 'Save or update a KPI query',
     parameters: z.object({
       description: z
         .string()
