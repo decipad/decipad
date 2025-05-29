@@ -34,9 +34,12 @@ import type {
   UserAccess,
   Workspace,
   WorkspaceAccess,
+  WorkspaceQuery,
+  WorkspaceQueryInput,
 } from '@decipad/graphqlserver-types';
 import type {
   PermissionRecord,
+  QueryRecord,
   WorkspaceNumberRecord,
   WorkspaceRecord,
 } from '@decipad/backendtypes';
@@ -52,6 +55,10 @@ import { getBoolean } from '@decipad/backend-utils';
 import { nanoid } from 'nanoid';
 
 const workspaces = resource('workspace');
+
+type NonNullableProperties<T> = {
+  [P in keyof T]-?: NonNullable<T[P]>;
+};
 
 async function getUsersFromRole(
   userRolePermissions: Array<PermissionRecord>
@@ -403,7 +410,7 @@ const resolvers: Resolvers = {
     },
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    async upsertWorkspaceQuery(_, { id, workspaceId, query }, __) {
+    async upsertWorkspaceQuery(_, { id, workspaceId, queryInput }, __) {
       const data = await tables();
 
       const workspace = await data.workspaces.get({ id: workspaceId });
@@ -413,17 +420,47 @@ const resolvers: Resolvers = {
 
       const queryId = id ?? nanoid();
 
-      await data.queries.put({
-        id: queryId,
-        name: queryId, // TODO: add name
-        workspace_id: workspace.id,
-        query,
-      });
+      if (id == null) {
+        if (
+          queryInput.name == null ||
+          queryInput.query == null ||
+          queryInput.granularity == null ||
+          queryInput.description == null ||
+          queryInput.targetQuery == null
+        ) {
+          throw Boom.badRequest(
+            'When creating a query, none of the queryInput fields can be empty'
+          );
+        }
 
-      return {
-        id: queryId,
-        query,
+        const record: QueryRecord = {
+          id: queryId,
+          workspace_id: workspaceId,
+          ...(queryInput as NonNullableProperties<WorkspaceQueryInput>),
+        };
+
+        await data.queries.put(record);
+        return record as WorkspaceQuery;
+      }
+
+      for (const [k, v] of Object.entries(queryInput)) {
+        if (v == null) {
+          delete queryInput[k as keyof WorkspaceQueryInput];
+        }
+      }
+
+      const existingRecord = await data.queries.get({ id: queryId });
+      if (existingRecord == null) {
+        throw Boom.badRequest('No existing record could be found.');
+      }
+
+      const record: QueryRecord = {
+        ...existingRecord,
+        ...queryInput,
       };
+
+      await data.queries.put(record);
+      return record as WorkspaceQuery;
     },
   },
 

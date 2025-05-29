@@ -26,9 +26,33 @@ type WorkspaceNumber {
   origin: String!
 }
 
+enum Granularity {
+  YEAR
+  QUARTER
+  MONTH
+  WEEK
+  DAY
+}
+
 type WorkspaceQuery {
   id: ID!
+  name: String!
+
+  description: String!
+  granularity: Granularity!
+
   query: String!
+  targetQuery: String!
+}
+
+input WorkspaceQueryInput {
+  name: String
+
+  description: String
+  granularity: Granularity
+
+  query: String
+  targetQuery: String
 }
 
 type Workspace {
@@ -81,7 +105,7 @@ extend type Mutation {
   upsertWorkspaceQuery(
     workspaceId: ID!
     id: ID
-    query: String!
+    queryInput: WorkspaceQueryInput!
   ): WorkspaceQuery!
 }
 

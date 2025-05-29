@@ -700,9 +700,15 @@ export interface LogRecord extends TableRecordBase {
 }
 
 export interface QueryRecord extends TableRecordBase {
-  query: string;
-  workspace_id: string;
   name: string;
+  description: string;
+
+  workspace_id: string;
+
+  granularity: string;
+
+  query: string;
+  targetQuery: string;
 }
 
 export interface DataLakeDataConnectionBase {
