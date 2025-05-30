@@ -380,7 +380,15 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   return `Could not find a KPI with this name ${name}`;
                 }
 
-                return queryKpi(existingQuery, startDate, endDate);
+                const kpiResult = await queryKpi(
+                  existingQuery,
+                  startDate,
+                  endDate,
+                );
+
+                return `Result preview (10 rows): ${Object.entries(kpiResult)
+                  .map(([k, v]) => `${k}: ${JSON.stringify(v.slice(0, 10))}`)
+                  .join('\n')}`;
               },
               // getQueries: async () => {
               //   console.log('🚀 ~ execute: ~ getQueries:');
