@@ -192,6 +192,15 @@ export const tools: Record<string, Tool> = {
     }),
   }),
 
+  runKPI: tool({
+    description: 'Run a KPI',
+    parameters: z.object({
+      name: z.string().describe('The name of the KPI'),
+      startDate: z.string().datetime(),
+      endDate: z.string().datetime(),
+    }),
+  }),
+
   //   planNotebookSteps: tool({
   //     description: `To create a plan of the steps necessary to accomplish the user request. From data needed to best text narrative, charts and metrics.
   // Before calling this tool, ask the user for more information using \`askQuestions\` to make sure you understand the request.
@@ -236,7 +245,7 @@ For extracting insights from the data. It will return a list of insights. AKA "D
       request: z
         .string()
         .describe(
-          'The summary of the user request with all the relevant context'
+          'The summary of the user request with all the relevant context',
         ),
     }),
   }),
@@ -250,23 +259,23 @@ For extracting insights from the data. It will return a list of insights. AKA "D
           question: z
             .string()
             .describe(
-              "The question to ask the user without options. Use **bold** to highlight important parts of the questions. Don't propose options here! Just the question."
+              "The question to ask the user without options. Use **bold** to highlight important parts of the questions. Don't propose options here! Just the question.",
             ),
           options: z.array(
             z
               .string()
               .describe(
-                'An option that answers the question directly. Never include "other", "something else", "none of the above", etc.'
-              )
+                'An option that answers the question directly. Never include "other", "something else", "none of the above", etc.',
+              ),
           ),
           allowMultiple: z
             .boolean()
             .describe(
-              'Whether multiple options can be selected. Default is true.'
+              'Whether multiple options can be selected. Default is true.',
             )
             .default(true)
             .optional(),
-        })
+        }),
       ),
     }),
   }),
@@ -288,23 +297,23 @@ export const toolsRequiringConfirmation = {
       description: z
         .string()
         .describe(
-          'Describe the KPI in human readable format, explain the formula and what it means.'
+          'Describe the KPI in human readable format, explain the formula and what it means.',
         ),
       granularity: z
         .enum(['Day', 'Week', 'Month', 'Quarter', 'Year'])
         .describe(
-          'The preferred granularity for the KPI. Used for both the query used in DATE_TRUNC(date, {{FilterInterval}}) and in the targetQuery to get proper target values.'
+          'The preferred granularity for the KPI. Used for both the query used in DATE_TRUNC(date, {{FilterInterval}}) and in the targetQuery to get proper target values.',
         ),
       targetQuery: z
         .string()
         .describe(
-          'The CTE query that will be used to calculate the KPI target'
+          'The CTE query that will be used to calculate the KPI target',
         ),
       query: z.string().describe('The query to save'),
       name: z
         .string()
         .describe(
-          'The name of the metric or table using Pascal_Snake_Case, e.g. In case of a metric postfix it with "*_Metric". If you wish to update the query, provide the name of the query.'
+          'The name of the metric or table using Pascal_Snake_Case, e.g. In case of a metric postfix it with "*_Metric". If you wish to update the query, provide the name of the query.',
         ),
     }),
   }),
