@@ -1,0 +1,72 @@
+import { parseBody } from '@decipad/backend-utils';
+import handle from '../handle';
+import { z } from 'zod';
+import { queryWorkspace } from 'libs/backend-data-lake/src/services/queryWorkspace';
+import { resource } from '@decipad/backend-resources';
+import { QueryRecord } from '@decipad/backendtypes';
+import Mustache from 'mustache';
+import tables from '@decipad/tables';
+import Boom from '@hapi/boom';
+
+const bodyValidate = z.object({
+  kpiId: z.string(),
+  startDate: z.string(),
+  endDate: z.string(),
+  granularity: z.string().optional(),
+});
+
+export const queryKpi = (
+  kpi: QueryRecord,
+  startDate: string,
+  endDate: string,
+  granularity?: string,
+) => {
+  const queryWithVariables = Mustache.render(kpi.query, {
+    FilterBeginStartDate: startDate,
+    FilterEndDate: endDate,
+    FilterInterval: granularity ?? kpi.granularity,
+  });
+
+  return queryWorkspace(kpi.workspace_id, {
+    query: queryWithVariables,
+    time: +new Date(),
+  });
+};
+
+const workspaces = resource('workspace');
+
+export const handler = handle(async (event, user) => {
+  const body = await parseBody(event);
+
+  const { kpiId, startDate, endDate, granularity } = bodyValidate.parse(body);
+
+  const data = await tables();
+
+  const kpiRecord = await data.queries.get({ id: kpiId });
+  if (kpiRecord == null) {
+    throw Boom.notFound('Could not find KPI');
+  }
+
+  await workspaces.expectAuthorized({
+    recordId: kpiRecord.workspace_id,
+    minimumPermissionType: 'READ',
+    user,
+  });
+
+  try {
+    const result = await queryKpi(kpiRecord, startDate, endDate, granularity);
+
+    return {
+      statusCode: 200,
+      body: JSON.stringify({
+        result,
+      }),
+    };
+  } catch (error) {
+    console.error('🚀 ~ error in lambda:', error);
+    return {
+      statusCode: 500,
+      body: JSON.stringify({ error: (error as Error).message }),
+    };
+  }
+});
