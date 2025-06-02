@@ -201,6 +201,15 @@ export const tools: Record<string, Tool> = {
     }),
   }),
 
+  showKPI: tool({
+    description: 'Shows the result of a KPI',
+    parameters: z.object({
+      name: z.string().describe('The name of the KPI'),
+      startDate: z.string().datetime(),
+      endDate: z.string().datetime(),
+    }),
+  }),
+
   //   planNotebookSteps: tool({
   //     description: `To create a plan of the steps necessary to accomplish the user request. From data needed to best text narrative, charts and metrics.
   // Before calling this tool, ask the user for more information using \`askQuestions\` to make sure you understand the request.
