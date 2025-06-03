@@ -343,6 +343,7 @@ datalakes
 queries
   id *String
   workspace_id String
+  name String
 
 @tables-indexes
 workspacesubscriptions
@@ -541,6 +542,10 @@ resourceusagehistory
 queries
   workspace_id *String
   name byWorkspace
+
+queries
+  name *String
+  id byName
 
 @queues
 sendemail

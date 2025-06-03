@@ -13,6 +13,7 @@ const bodyValidate = z.object({
   startDate: z.string(),
   endDate: z.string(),
   granularity: z.string().optional(),
+  workspaceId: z.string(),
 });
 
 export const queryKpi = (
@@ -39,11 +40,26 @@ export const handler = handle(async (event, user) => {
   const body = await parseBody(event);
   console.log('🚀 ~ handler ~ body:', body);
 
-  const { name, startDate, endDate, granularity } = bodyValidate.parse(body);
+  const { name, startDate, endDate, granularity, workspaceId } = body;
 
   const data = await tables();
+  console.log('🚀 ~ handler ~ data:', data);
 
-  const kpiRecord = await data.queries.get({ name });
+  const { Items } = await data.queries.query({
+    IndexName: 'byWorkspace',
+    KeyConditionExpression: 'workspace_id = :workspace_id',
+    FilterExpression: '#name = :name',
+    ExpressionAttributeValues: {
+      ':workspace_id': workspaceId,
+      ':name': name,
+    },
+    ExpressionAttributeNames: {
+      '#name': 'name',
+    },
+  });
+
+  const kpiRecord = Items[0];
+
   if (kpiRecord == null) {
     throw Boom.notFound('Could not find KPI');
   }

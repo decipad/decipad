@@ -1,6 +1,8 @@
 import { ToolInvocation } from '@ai-sdk/ui-utils';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useNotebookRoute } from '@decipad/routing';
+import { useGetNotebookMetaQuery } from 'libs/graphql-client/src/generated';
+import { KPI } from '../KPI';
 
 export const ShowKPITool = ({
   toolInvocation,
@@ -8,10 +10,13 @@ export const ShowKPITool = ({
   toolInvocation: ToolInvocation;
 }) => {
   const { toolCallId, args } = toolInvocation;
+  const { notebookId } = useNotebookRoute();
+  const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
 
-  useEffect(() => {
-    console.log(args);
-  }, [args]);
+  // get workspace id
+  const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
 
   const { data } = useQuery({
     queryKey: [
@@ -21,6 +26,7 @@ export const ShowKPITool = ({
       args.startDate,
       args.endDate,
       args.granularity,
+      workspaceId,
     ],
     queryFn: () =>
       fetch('/api/ai/kpi/', {
@@ -31,6 +37,7 @@ export const ShowKPITool = ({
           startDate: args.startDate,
           endDate: args.endDate,
           granularity: args.granularity,
+          workspaceId,
         }),
       }).then((res) => res.json()),
   });
@@ -43,9 +50,5 @@ export const ShowKPITool = ({
     return <div>Error: {JSON.stringify(data, null, 2)}</div>;
   }
 
-  return (
-    <pre className="text-sm whitespace-pre-wrap bg-gray-100 p-2 rounded-md">
-      {JSON.stringify(data, null, 2)}
-    </pre>
-  );
+  return <KPI result={data.result} />;
 };
