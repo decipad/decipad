@@ -61,12 +61,12 @@ import { CustomUser } from 'libs/graphql-client/src/hooks/useAuthenticationState
 import { useGetScrollToBottomFunction } from 'libs/ui/hooks/use-scroll-to-bottom';
 import { ChatProvider } from './useChatContext';
 import { ShowKPITool } from './widgets/show-kpi-tool';
+import { getFiltersFromSearchParams } from 'libs/notebook-tabs/src/params/getPeriodComparison';
 
 export function ChatPanel({
   className: _className,
   ...props
 }: ComponentPropsWithoutRef<'div'>) {
-  const [isFinished, setIsFinished] = useState(false);
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
   const { values: messageValues, reset: resetMessageValues } =
@@ -109,233 +109,7 @@ export function ChatPanel({
 
   const localStorageKey = `notebook-${notebookId}-user-${userId}-messages`;
 
-  const fallbackMessages = [
-    {
-      content:
-        'create a utilization rate kpi for all employees based on timetracking_time_entries not timetracking_harvest_time_entries.  ',
-      role: 'user',
-      id: 'hfkIR5wZOkNSiYP2',
-      createdAt: '2025-06-03T09:18:23.544Z',
-      parts: [
-        {
-          type: 'text',
-          text: 'create a utilization rate kpi for all employees based on timetracking_time_entries not timetracking_harvest_time_entries.  ',
-        },
-      ],
-    },
-    {
-      id: 'msg-igGYniD43gY3KPBJULhL8L3Z',
-      createdAt: '2025-06-03T09:18:25.710Z',
-      role: 'assistant',
-      content:
-        'I created a utilization rate KPI for all employees based on the timetracking_time_entries table. \n\n- It calculates the monthly utilization rate as the **sum of billable hours divided by total hours**.\n- The target utilization rate is set to **85%**.\n- The date range filters from the UI are applied on the SpentDate field.\n- The granularity is monthly, but you can change it in the UI.\n\nYou can now monitor employee utilization with this KPI! Would you like me to show you the recent data for this KPI or help with anything else?',
-      parts: [
-        {
-          type: 'step-start',
-        },
-        {
-          type: 'tool-invocation',
-          toolInvocation: {
-            state: 'result',
-            step: 0,
-            toolCallId: 'call_Sd93uPVxvjJwBO6DJYgjjCtU',
-            toolName: 'getTables',
-            args: {},
-            result:
-              "ContractUtilizationRateMetric, query: , base AS ( SELECT e.spent_date AS date, SUM( CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END ) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM `timetracking_harvest_time_entries` e JOIN `workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}') ) AND DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}') ) GROUP BY e.spent_date ) SELECT date, CASE WHEN total_reported_hours = 0 THEN 0 ELSE total_billable_hours / total_reported_hours END AS utilization_percentage FROM base ORDER BY date\nGlobalUtilizationMetric, query: , base AS ( SELECT e.spent_date AS date, SUM(CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM `timetracking_harvest_time_entries` e JOIN `workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}')) GROUP BY e.spent_date ) SELECT DATE_TRUNC(date, MONTH) AS date, CASE WHEN SUM(total_reported_hours) = 0 THEN 0 ELSE SUM(total_billable_hours) / SUM(total_reported_hours) END AS value FROM base GROUP BY date ORDER BY date\naccounting_bank_transactions (1 rows)\naccounting_bank_transfers (1 rows)\naccounting_contacts (7239 rows)\naccounting_invoices (1836 rows)\naccounting_payments (1 rows)\naccounting_users (1 rows)\ncrm_campaigns (1 rows)\ncrm_companies (1 rows)\ncrm_contacts (1 rows)\ncrm_deals (1 rows)\ncrm_users (1 rows)\nempty_table (0 rows)\ntimetracking_clients (99 rows)\ntimetracking_estimate_line_items (0 rows)\ntimetracking_estimates (0 rows)\ntimetracking_expense_categories (0 rows)\ntimetracking_expenses (0 rows)\ntimetracking_harvest_billable_rates (0 rows)\ntimetracking_harvest_clients (0 rows)\ntimetracking_harvest_company (1 rows)\ntimetracking_harvest_company_airbyte_tmp (0 rows)\ntimetracking_harvest_contacts (0 rows)\ntimetracking_harvest_cost_rates (0 rows)\ntimetracking_harvest_estimate_item_categories (0 rows)\ntimetracking_harvest_estimate_messages (0 rows)\ntimetracking_harvest_estimates (0 rows)\ntimetracking_harvest_expense_categories (0 rows)\ntimetracking_harvest_expenses (0 rows)\ntimetracking_harvest_expenses_categories (0 rows)\ntimetracking_harvest_expenses_clients (0 rows)\ntimetracking_harvest_expenses_projects (0 rows)\ntimetracking_harvest_expenses_team (0 rows)\ntimetracking_harvest_invoice_item_categories (0 rows)\ntimetracking_harvest_invoice_messages (0 rows)\ntimetracking_harvest_invoice_payments (0 rows)\ntimetracking_harvest_invoices (0 rows)\ntimetracking_harvest_project_assignments (0 rows)\ntimetracking_harvest_project_budget (136 rows)\ntimetracking_harvest_project_budget_airbyte_tmp (0 rows)\ntimetracking_harvest_projects (0 rows)\ntimetracking_harvest_roles (0 rows)\ntimetracking_harvest_task_assignments (0 rows)\ntimetracking_harvest_tasks (0 rows)\ntimetracking_harvest_time_clients (1 rows)\ntimetracking_harvest_time_clients_airbyte_tmp (0 rows)\ntimetracking_harvest_time_entries (0 rows)\ntimetracking_harvest_time_projects (1 rows)\ntimetracking_harvest_time_projects_airbyte_tmp (0 rows)\ntimetracking_harvest_time_tasks (1 rows)\ntimetracking_harvest_time_tasks_airbyte_tmp (0 rows)\ntimetracking_harvest_time_team (3 rows)\ntimetracking_harvest_time_team_airbyte_tmp (0 rows)\ntimetracking_harvest_uninvoiced (42 rows)\ntimetracking_harvest_uninvoiced_airbyte_tmp (0 rows)\ntimetracking_harvest_user_assignments (0 rows)\ntimetracking_harvest_users (0 rows)\ntimetracking_invoice_line_items (0 rows)\ntimetracking_invoices (0 rows)\ntimetracking_projects (260 rows)\ntimetracking_tasks (0 rows)\ntimetracking_time_entries (80000 rows)\ntimetracking_user_project_assignments (0 rows)\ntimetracking_users (678 rows)",
-          },
-        },
-        {
-          type: 'tool-invocation',
-          toolInvocation: {
-            state: 'result',
-            step: 0,
-            toolCallId: 'call_yevT5bLmy9xO3EJlTCdfZoeF',
-            toolName: 'getTableSchema',
-            args: {
-              tableNames: ['timetracking_time_entries'],
-            },
-            result:
-              '{"column_name":["BillableRate","ClientId","CostRate","Hours","Id","IsBillable","IsBilled","ProjectId","SpentDate","TaskId","UserId"],"data_type":["FLOAT64","STRING","FLOAT64","INT64","INT64","BOOL","BOOL","STRING","DATE","STRING","STRING"]}',
-          },
-        },
-        {
-          type: 'step-start',
-        },
-        {
-          type: 'tool-invocation',
-          toolInvocation: {
-            state: 'result',
-            step: 1,
-            toolCallId: 'call_2shHrUSjngn89h6EsmmF0Ewp',
-            toolName: 'askQuestions',
-            args: {
-              questions: [
-                {
-                  id: 'metric_target',
-                  question:
-                    'What is the **target utilization rate** for this KPI? (e.g., 0.8 for 80%)',
-                  options: ['0.7', '0.75', '0.8', '0.85', '0.9'],
-                  allowMultiple: false,
-                },
-                {
-                  id: 'granularity',
-                  question:
-                    'What is the preferred **granularity** for the utilization rate KPI?',
-                  options: ['Day', 'Week', 'Month', 'Quarter', 'Year'],
-                  allowMultiple: false,
-                },
-              ],
-            },
-            result: [
-              {
-                id: 'metric_target',
-                selectedOptions: ['0.85'],
-                customAnswer: '',
-              },
-              {
-                id: 'granularity',
-                selectedOptions: ['Month'],
-                customAnswer: '',
-              },
-            ],
-          },
-        },
-        {
-          type: 'step-start',
-        },
-        {
-          type: 'tool-invocation',
-          toolInvocation: {
-            state: 'result',
-            step: 2,
-            toolCallId: 'call_Rd3hGpryEizWAxs90SzRP8cr',
-            toolName: 'think',
-            args: {
-              thought:
-                'User wants the utilization rate KPI for all employees using the table timetracking_time_entries.\n\nTarget utilization rate is 0.85 (85%).\nPreferred granularity is Month.\n\nSchema of timetracking_time_entries:\n- Hours (INT64)\n- IsBillable (BOOL)\n- SpentDate (DATE)\n- UserId (STRING)\n\nPlan:\n- Calculate utilization rate as sum of billable hours / sum of total hours.\n- Filter data by date range using SpentDate.\n- Aggregate by the user selected granularity (Month).\n- Create the KPI with appropriate SQL CTEs (kpi_target, base, metric).\n- Use 0.85 as the fixed target.\n\nNext step: write the KPI query.',
-            },
-            result: 'done',
-          },
-        },
-        {
-          type: 'step-start',
-        },
-        {
-          type: 'tool-invocation',
-          toolInvocation: {
-            state: 'result',
-            step: 3,
-            toolCallId: 'call_pHodJ3l9ainKoEzDYrrwT7iZ',
-            toolName: 'saveKPIQuery',
-            args: {
-              description:
-                'KPI for utilization rate of all employees based on timetracking_time_entries. Calculated as the sum of billable hours divided by the sum of total hours per month. Target utilization rate is set as 85%.',
-              granularity: 'Month',
-              targetQuery: 'SELECT 0.85 AS target',
-              query:
-                ", base AS ( SELECT SpentDate AS date, SUM(CAST(CASE WHEN IsBillable THEN Hours ELSE 0 END AS FLOAT64)) AS total_billable_hours, SUM(CAST(Hours AS FLOAT64)) AS total_hours FROM timetracking_time_entries WHERE SpentDate BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}')) GROUP BY SpentDate ) SELECT DATE_TRUNC(date, {{FilterInterval}}) AS date, CASE WHEN SUM(total_hours) = 0 THEN 0 ELSE SUM(total_billable_hours) / SUM(total_hours) END AS value, MAX(target) AS target FROM base CROSS JOIN (SELECT target FROM kpi_target) GROUP BY DATE_TRUNC(date, {{FilterInterval}}) ORDER BY date;",
-              name: 'EmployeeUtilizationRate_Metric',
-            },
-            result: 'done',
-          },
-        },
-        {
-          type: 'step-start',
-        },
-        {
-          type: 'text',
-          text: 'I created a utilization rate KPI for all employees based on the timetracking_time_entries table. \n\n- It calculates the monthly utilization rate as the **sum of billable hours divided by total hours**.\n- The target utilization rate is set to **85%**.\n- The date range filters from the UI are applied on the SpentDate field.\n- The granularity is monthly, but you can change it in the UI.\n\nYou can now monitor employee utilization with this KPI! Would you like me to show you the recent data for this KPI or help with anything else?',
-        },
-      ],
-      toolInvocations: [
-        {
-          state: 'result',
-          step: 0,
-          toolCallId: 'call_Sd93uPVxvjJwBO6DJYgjjCtU',
-          toolName: 'getTables',
-          args: {},
-          result:
-            "ContractUtilizationRateMetric, query: , base AS ( SELECT e.spent_date AS date, SUM( CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END ) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM `timetracking_harvest_time_entries` e JOIN `workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}') ) AND DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}') ) GROUP BY e.spent_date ) SELECT date, CASE WHEN total_reported_hours = 0 THEN 0 ELSE total_billable_hours / total_reported_hours END AS utilization_percentage FROM base ORDER BY date\nGlobalUtilizationMetric, query: , base AS ( SELECT e.spent_date AS date, SUM(CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM `timetracking_harvest_time_entries` e JOIN `workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}')) GROUP BY e.spent_date ) SELECT DATE_TRUNC(date, MONTH) AS date, CASE WHEN SUM(total_reported_hours) = 0 THEN 0 ELSE SUM(total_billable_hours) / SUM(total_reported_hours) END AS value FROM base GROUP BY date ORDER BY date\naccounting_bank_transactions (1 rows)\naccounting_bank_transfers (1 rows)\naccounting_contacts (7239 rows)\naccounting_invoices (1836 rows)\naccounting_payments (1 rows)\naccounting_users (1 rows)\ncrm_campaigns (1 rows)\ncrm_companies (1 rows)\ncrm_contacts (1 rows)\ncrm_deals (1 rows)\ncrm_users (1 rows)\nempty_table (0 rows)\ntimetracking_clients (99 rows)\ntimetracking_estimate_line_items (0 rows)\ntimetracking_estimates (0 rows)\ntimetracking_expense_categories (0 rows)\ntimetracking_expenses (0 rows)\ntimetracking_harvest_billable_rates (0 rows)\ntimetracking_harvest_clients (0 rows)\ntimetracking_harvest_company (1 rows)\ntimetracking_harvest_company_airbyte_tmp (0 rows)\ntimetracking_harvest_contacts (0 rows)\ntimetracking_harvest_cost_rates (0 rows)\ntimetracking_harvest_estimate_item_categories (0 rows)\ntimetracking_harvest_estimate_messages (0 rows)\ntimetracking_harvest_estimates (0 rows)\ntimetracking_harvest_expense_categories (0 rows)\ntimetracking_harvest_expenses (0 rows)\ntimetracking_harvest_expenses_categories (0 rows)\ntimetracking_harvest_expenses_clients (0 rows)\ntimetracking_harvest_expenses_projects (0 rows)\ntimetracking_harvest_expenses_team (0 rows)\ntimetracking_harvest_invoice_item_categories (0 rows)\ntimetracking_harvest_invoice_messages (0 rows)\ntimetracking_harvest_invoice_payments (0 rows)\ntimetracking_harvest_invoices (0 rows)\ntimetracking_harvest_project_assignments (0 rows)\ntimetracking_harvest_project_budget (136 rows)\ntimetracking_harvest_project_budget_airbyte_tmp (0 rows)\ntimetracking_harvest_projects (0 rows)\ntimetracking_harvest_roles (0 rows)\ntimetracking_harvest_task_assignments (0 rows)\ntimetracking_harvest_tasks (0 rows)\ntimetracking_harvest_time_clients (1 rows)\ntimetracking_harvest_time_clients_airbyte_tmp (0 rows)\ntimetracking_harvest_time_entries (0 rows)\ntimetracking_harvest_time_projects (1 rows)\ntimetracking_harvest_time_projects_airbyte_tmp (0 rows)\ntimetracking_harvest_time_tasks (1 rows)\ntimetracking_harvest_time_tasks_airbyte_tmp (0 rows)\ntimetracking_harvest_time_team (3 rows)\ntimetracking_harvest_time_team_airbyte_tmp (0 rows)\ntimetracking_harvest_uninvoiced (42 rows)\ntimetracking_harvest_uninvoiced_airbyte_tmp (0 rows)\ntimetracking_harvest_user_assignments (0 rows)\ntimetracking_harvest_users (0 rows)\ntimetracking_invoice_line_items (0 rows)\ntimetracking_invoices (0 rows)\ntimetracking_projects (260 rows)\ntimetracking_tasks (0 rows)\ntimetracking_time_entries (80000 rows)\ntimetracking_user_project_assignments (0 rows)\ntimetracking_users (678 rows)",
-        },
-        {
-          state: 'result',
-          step: 0,
-          toolCallId: 'call_yevT5bLmy9xO3EJlTCdfZoeF',
-          toolName: 'getTableSchema',
-          args: {
-            tableNames: ['timetracking_time_entries'],
-          },
-          result:
-            '{"column_name":["BillableRate","ClientId","CostRate","Hours","Id","IsBillable","IsBilled","ProjectId","SpentDate","TaskId","UserId"],"data_type":["FLOAT64","STRING","FLOAT64","INT64","INT64","BOOL","BOOL","STRING","DATE","STRING","STRING"]}',
-        },
-        {
-          state: 'result',
-          step: 1,
-          toolCallId: 'call_2shHrUSjngn89h6EsmmF0Ewp',
-          toolName: 'askQuestions',
-          args: {
-            questions: [
-              {
-                id: 'metric_target',
-                question:
-                  'What is the **target utilization rate** for this KPI? (e.g., 0.8 for 80%)',
-                options: ['0.7', '0.75', '0.8', '0.85', '0.9'],
-                allowMultiple: false,
-              },
-              {
-                id: 'granularity',
-                question:
-                  'What is the preferred **granularity** for the utilization rate KPI?',
-                options: ['Day', 'Week', 'Month', 'Quarter', 'Year'],
-                allowMultiple: false,
-              },
-            ],
-          },
-          result: [
-            {
-              id: 'metric_target',
-              selectedOptions: ['0.85'],
-              customAnswer: '',
-            },
-            {
-              id: 'granularity',
-              selectedOptions: ['Month'],
-              customAnswer: '',
-            },
-          ],
-        },
-        {
-          state: 'result',
-          step: 2,
-          toolCallId: 'call_Rd3hGpryEizWAxs90SzRP8cr',
-          toolName: 'think',
-          args: {
-            thought:
-              'User wants the utilization rate KPI for all employees using the table timetracking_time_entries.\n\nTarget utilization rate is 0.85 (85%).\nPreferred granularity is Month.\n\nSchema of timetracking_time_entries:\n- Hours (INT64)\n- IsBillable (BOOL)\n- SpentDate (DATE)\n- UserId (STRING)\n\nPlan:\n- Calculate utilization rate as sum of billable hours / sum of total hours.\n- Filter data by date range using SpentDate.\n- Aggregate by the user selected granularity (Month).\n- Create the KPI with appropriate SQL CTEs (kpi_target, base, metric).\n- Use 0.85 as the fixed target.\n\nNext step: write the KPI query.',
-          },
-          result: 'done',
-        },
-        {
-          state: 'result',
-          step: 3,
-          toolCallId: 'call_pHodJ3l9ainKoEzDYrrwT7iZ',
-          toolName: 'saveKPIQuery',
-          args: {
-            description:
-              'KPI for utilization rate of all employees based on timetracking_time_entries. Calculated as the sum of billable hours divided by the sum of total hours per month. Target utilization rate is set as 85%.',
-            granularity: 'Month',
-            targetQuery: 'SELECT 0.85 AS target',
-            query:
-              ", base AS ( SELECT SpentDate AS date, SUM(CAST(CASE WHEN IsBillable THEN Hours ELSE 0 END AS FLOAT64)) AS total_billable_hours, SUM(CAST(Hours AS FLOAT64)) AS total_hours FROM timetracking_time_entries WHERE SpentDate BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}')) GROUP BY SpentDate ) SELECT DATE_TRUNC(date, {{FilterInterval}}) AS date, CASE WHEN SUM(total_hours) = 0 THEN 0 ELSE SUM(total_billable_hours) / SUM(total_hours) END AS value, MAX(target) AS target FROM base CROSS JOIN (SELECT target FROM kpi_target) GROUP BY DATE_TRUNC(date, {{FilterInterval}}) ORDER BY date;",
-            name: 'EmployeeUtilizationRate_Metric',
-          },
-          result: 'done',
-        },
-      ],
-      revisionId: 'r8MSBSYQW6OQcArB',
-    },
-  ];
+  const fallbackMessages = [];
 
   const getInitialMessages = () => {
     try {
@@ -354,6 +128,8 @@ export function ChatPanel({
   };
 
   const [isChatInitialized, setIsInitialized] = useState(false);
+
+  const filters = getFiltersFromSearchParams();
 
   const {
     messages,
@@ -381,13 +157,13 @@ export function ChatPanel({
         },
       });
     },
-    body: { notebookId, workspaceId },
+    body: { notebookId, workspaceId, filters },
     initialMessages: getInitialMessages(),
     maxSteps: 50,
     onFinish: (message) => {
       console.info('💬 ~ onFinish ~ messages:', messages);
       console.info('💬 ~ onFinish ~ last message:', message);
-      setIsFinished(true);
+      global.localStorage.setItem(localStorageKey, JSON.stringify(messages));
     },
     // TODO: fix this type
     onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
@@ -449,8 +225,8 @@ export function ChatPanel({
     });
 
     const data = {
-      context: stringifyContext(),
-      mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
+      // context: stringifyContext(),
+      // mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
       workspaceId: workspaceId || '',
       messageFormValues: {
         answers: messageValues,
@@ -486,15 +262,6 @@ export function ChatPanel({
       onNotebookTitleChange(title);
     }
   }, [messages, onNotebookTitleChange]);
-
-  useEffect(() => {
-    // use isFinished to prevent saving the same messages multiple times on type
-    if (isFinished) {
-      global.localStorage.setItem(localStorageKey, JSON.stringify(messages));
-      console.info('💬 ~ useEffect ~ save chat history to local storage:');
-      setIsFinished(false);
-    }
-  }, [localStorageKey, messages, isFinished]);
 
   useEffect(() => {
     if (messages.length > 0 && !isChatInitialized) {
@@ -845,7 +612,7 @@ function AutoToolCalls({
       ) {
         const { result } = toolInvocation.result;
 
-        return <KPI result={result} />;
+        return <KPI title={args.name} result={result} />;
       }
       break;
 

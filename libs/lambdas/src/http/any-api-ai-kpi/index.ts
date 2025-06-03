@@ -23,10 +23,11 @@ export const queryKpi = (
   granularity?: string
 ) => {
   const queryWithVariables = Mustache.render(kpi.query, {
-    FilterBeginStartDate: startDate,
+    FilterStartDate: startDate,
     FilterEndDate: endDate,
     FilterInterval: granularity ?? kpi.granularity,
   });
+  console.log('🚀 ~ queryWithVariables:', queryWithVariables);
 
   return queryWorkspace(kpi.workspace_id, {
     query: queryWithVariables,
@@ -40,7 +41,8 @@ export const handler = handle(async (event, user) => {
   const body = await parseBody(event);
   console.log('🚀 ~ handler ~ body:', body);
 
-  const { name, startDate, endDate, granularity, workspaceId } = body;
+  const { name, startDate, endDate, granularity, workspaceId } =
+    bodyValidate.parse(body);
 
   const data = await tables();
   console.log('🚀 ~ handler ~ data:', data);

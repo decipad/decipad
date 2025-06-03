@@ -97,6 +97,9 @@ type RequestBody = {
       unsubmittedResults: Record<string, string>;
     };
   };
+  filters?: {
+    [key: string]: string;
+  };
 };
 
 const replyWithError = (responseStream: ResponseStream, _error: Error) => {
@@ -161,6 +164,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       messages: [],
       notebookId: '',
       workspaceId: '',
+      filters: {},
       data: {
         context: '',
         mode: 'notebook',
@@ -179,7 +183,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       }
     }
 
-    if (body.data?.context?.length) {
+    if (body?.data?.context?.length) {
       const messagesWithContext: Array<Message> = [
         ...messages.slice(0, -1),
         {
@@ -187,6 +191,17 @@ export const handler = streamifyResponse(async (event, responseStream) => {
           content: body.data.context,
           id: 'context-system-message',
         },
+        ...messages.slice(-1),
+      ];
+      messages = messagesWithContext;
+    }
+
+    if (
+      body?.data?.messageFormValues &&
+      Object.keys(body.data.messageFormValues).length > 0
+    ) {
+      const messagesWithSelections: Array<Message> = [
+        ...messages.slice(0, -1),
         {
           role: 'user',
           content: `User selections: ${JSON.stringify(
@@ -196,9 +211,25 @@ export const handler = streamifyResponse(async (event, responseStream) => {
         },
         ...messages.slice(-1),
       ];
-
-      messages = messagesWithContext;
+      messages = messagesWithSelections;
     }
+
+    // for filters
+    if (body?.filters && Object.keys(body.filters).length > 0) {
+      const messagesWithFilters: Array<Message> = [
+        ...messages.slice(0, -1),
+        {
+          role: 'user',
+          content: `Active UI global filters: ${JSON.stringify(body.filters)}`,
+          id: 'filter-system-message',
+        },
+        ...messages.slice(-1),
+      ];
+      messages = messagesWithFilters;
+    }
+
+    console.log('🚀 ~ handler ~ body.filters:', body?.filters);
+    console.log('🚀 ~ handler ~ messages:', messages);
 
     const provider = providerConstructor();
 
@@ -319,8 +350,8 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   });
 
                   const availableData: string[] = [
-                    `ContractUtilizationRateMetric, query: , base AS ( SELECT e.spent_date AS date, SUM( CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END ) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM \`timetracking_harvest_time_entries\` e JOIN \`workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users\` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}') ) AND DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}') ) GROUP BY e.spent_date ) SELECT date, CASE WHEN total_reported_hours = 0 THEN 0 ELSE total_billable_hours / total_reported_hours END AS utilization_percentage FROM base ORDER BY date`,
-                    `GlobalUtilizationMetric, query: , base AS ( SELECT e.spent_date AS date, SUM(CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM \`timetracking_harvest_time_entries\` e JOIN \`workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users\` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}')) GROUP BY e.spent_date ) SELECT DATE_TRUNC(date, MONTH) AS date, CASE WHEN SUM(total_reported_hours) = 0 THEN 0 ELSE SUM(total_billable_hours) / SUM(total_reported_hours) END AS value FROM base GROUP BY date ORDER BY date`,
+                    // `ContractUtilizationRateMetric, query: , base AS ( SELECT e.spent_date AS date, SUM( CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END ) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM \`timetracking_harvest_time_entries\` e JOIN \`workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users\` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterStartDate}}') ) AND DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}') ) GROUP BY e.spent_date ) SELECT date, CASE WHEN total_reported_hours = 0 THEN 0 ELSE total_billable_hours / total_reported_hours END AS utilization_percentage FROM base ORDER BY date`,
+                    // `GlobalUtilizationMetric, query: , base AS ( SELECT e.spent_date AS date, SUM(CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM \`timetracking_harvest_time_entries\` e JOIN \`workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users\` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}')) GROUP BY e.spent_date ) SELECT DATE_TRUNC(date, MONTH) AS date, CASE WHEN SUM(total_reported_hours) = 0 THEN 0 ELSE SUM(total_billable_hours) / SUM(total_reported_hours) END AS value FROM base GROUP BY date ORDER BY date`,
                     ...workspaceQueries.map(
                       (q) => `${q.name}, query: ${q.query.replaceAll('\n', '')}`
                     ),

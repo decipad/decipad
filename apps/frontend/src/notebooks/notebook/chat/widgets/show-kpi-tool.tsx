@@ -3,12 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from 'libs/graphql-client/src/generated';
 import { KPI } from '../KPI';
+import { useChatContext } from '../useChatContext';
 
 export const ShowKPITool = ({
   toolInvocation,
 }: {
   toolInvocation: ToolInvocation;
 }) => {
+  const { addToolResult } = useChatContext();
+
   const { toolCallId, args } = toolInvocation;
   const { notebookId } = useNotebookRoute();
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
@@ -28,6 +31,14 @@ export const ShowKPITool = ({
       args.granularity,
       workspaceId,
     ],
+    throwOnError(error, query) {
+      console.error('🚀 ~ error:', error);
+      addToolResult({
+        toolCallId,
+        result: `${error.message}\n${query}`,
+      });
+      return false;
+    },
     queryFn: () =>
       fetch('/api/ai/kpi/', {
         method: 'POST',
@@ -50,5 +61,5 @@ export const ShowKPITool = ({
     return <div>Error: {JSON.stringify(data, null, 2)}</div>;
   }
 
-  return <KPI result={data.result} />;
+  return <KPI title={args.name} result={data.result} />;
 };

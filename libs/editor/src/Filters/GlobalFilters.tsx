@@ -35,12 +35,12 @@ export const GlobalFilters = () => {
       const formattedDate = startDate.toISOString().split('T')[0];
 
       if (
-        query.FilterStartDate !== formattedDate ||
+        query.FilterDate !== formattedDate ||
         query.FilterInterval !== interval ||
         query.FilterLastPeriod !== lastPeriod
       ) {
         const searchParams = new URLSearchParams();
-        searchParams.set('FilterStartDate', formattedDate);
+        searchParams.set('FilterDate', formattedDate);
         searchParams.set('FilterInterval', interval);
         searchParams.set('FilterLastPeriod', lastPeriod);
 
@@ -58,8 +58,8 @@ export const GlobalFilters = () => {
 
   // Validate start date. If not found or invalid, use today's date.
   const startDate = (
-    query.FilterStartDate && isValid(new Date(query.FilterStartDate))
-      ? new Date(query.FilterStartDate)
+    query.FilterDate && isValid(new Date(query.FilterDate))
+      ? new Date(query.FilterDate)
       : new Date()
   )
     .toISOString()

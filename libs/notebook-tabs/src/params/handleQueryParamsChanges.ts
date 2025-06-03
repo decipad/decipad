@@ -36,7 +36,7 @@ export const handleQueryParamsChanges = (
     const searchParams = new URLSearchParams(
       customEvent?.detail?.url?.split('?')[1] || window.location.search
     );
-    const startDate = searchParams.get('FilterStartDate');
+    const startDate = searchParams.get('FilterDate');
     const interval = searchParams.get('FilterInterval');
     const lastPeriod = searchParams.get('FilterLastPeriod');
 
@@ -106,8 +106,8 @@ function createQueryBlocks(
 
   const blocks: IdentifiedBlock[] = Object.entries({
     // Date range
-    FilterStartDate: () => `round(date(${startDate}), ${intervalEnum})`,
-    FilterBeginStartDate: beginStartDate,
+    FilterDate: () => `round(date(${startDate}), ${intervalEnum})`,
+    FilterStartDate: beginStartDate,
     FilterEndDate: endDate,
     FilterCompareStartDate: compareStartDate,
     FilterCompareEndDate: compareEndDate,
@@ -120,7 +120,7 @@ function createQueryBlocks(
 
     if (value instanceof Date) {
       block = parseBlockOrThrow(
-        `${key} = date(${format(value, 'yyyy-MM-dd HH:mm')})`
+        `${key} = date(${format(value, "yyyy-MM-dd'T'HH:mm:ss")})`
       );
     } else if (typeof value === 'string') {
       block = parseBlockOrThrow(`${key} = "${value}"`);

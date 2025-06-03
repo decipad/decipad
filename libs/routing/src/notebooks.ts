@@ -33,7 +33,7 @@ export const dataTabIntegration = route(
 const dataTab = route('/data-tab', {}, { dataTabIntegration });
 
 const notebook = route(
-  `/:notebook/:tab?&:${SECRET_URL_PARAM}?&:embed?&:scenario?&:alias?&:FilterStartDate?&:FilterInterval?&:FilterLastPeriod?`,
+  `/:notebook/:tab?&:${SECRET_URL_PARAM}?&:embed?&:scenario?&:alias?&:FilterDate?&:FilterInterval?&:FilterLastPeriod?`,
   {
     notebook: descriptiveIdParser,
     tab: stringParser,
@@ -41,7 +41,7 @@ const notebook = route(
     alias: stringParser,
     [SECRET_URL_PARAM]: stringParser,
     embed: booleanParser,
-    FilterStartDate: stringParser,
+    FilterDate: stringParser,
     FilterInterval: stringParser,
     FilterLastPeriod: stringParser,
   },
