@@ -205,7 +205,7 @@ export function MultipleQuestionsUI({
             (acc, opt) => acc + opt.length,
             0
           );
-          const useHorizontal = optionCount > 0 && totalOptionChars <= 32;
+          const useHorizontal = optionCount > 0 && totalOptionChars <= 26;
 
           const { allowMultiple } = question;
 

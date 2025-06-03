@@ -74,5 +74,12 @@ export function getPeriodComparison(
         break;
     }
   }
+  console.log(
+    '🚀 ~ beginStartDate, endDate, compareStartDate, compareEndDate:',
+    beginStartDate,
+    endDate,
+    compareStartDate,
+    compareEndDate
+  );
   return { beginStartDate, endDate, compareStartDate, compareEndDate };
 }

@@ -29,6 +29,7 @@ get /api/auth/token
 post /api/auth/signout
 any /api/auth/*
 any /api/ai/tools
+any /api/ai/kpi
 
 get /api/invites/:inviteid/accept
 get /api/userkeyvalidations/:userkeyvalidationid/validate

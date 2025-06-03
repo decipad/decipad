@@ -9,7 +9,7 @@ import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 
 const bodyValidate = z.object({
-  kpiId: z.string(),
+  name: z.string(),
   startDate: z.string(),
   endDate: z.string(),
   granularity: z.string().optional(),
@@ -19,7 +19,7 @@ export const queryKpi = (
   kpi: QueryRecord,
   startDate: string,
   endDate: string,
-  granularity?: string,
+  granularity?: string
 ) => {
   const queryWithVariables = Mustache.render(kpi.query, {
     FilterBeginStartDate: startDate,
@@ -37,12 +37,13 @@ const workspaces = resource('workspace');
 
 export const handler = handle(async (event, user) => {
   const body = await parseBody(event);
+  console.log('🚀 ~ handler ~ body:', body);
 
-  const { kpiId, startDate, endDate, granularity } = bodyValidate.parse(body);
+  const { name, startDate, endDate, granularity } = bodyValidate.parse(body);
 
   const data = await tables();
 
-  const kpiRecord = await data.queries.get({ id: kpiId });
+  const kpiRecord = await data.queries.get({ name });
   if (kpiRecord == null) {
     throw Boom.notFound('Could not find KPI');
   }
