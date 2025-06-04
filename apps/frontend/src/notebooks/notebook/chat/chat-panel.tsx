@@ -103,8 +103,8 @@ export function ChatPanel({
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
 
   useEffect(() => {
-    console.log('workspaceId', workspaceId);
-  }, [workspaceId]);
+    console.log('notebookMetaData', notebookMetaData?.getPadById?.workspace);
+  }, [notebookMetaData]);
 
   const [{ data: workspaceQueriesData }] = useGetWorkspaceQueriesQuery({
     variables: { workspaceId: workspaceId! },

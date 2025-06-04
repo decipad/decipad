@@ -71,6 +71,10 @@ fragment NotebookMetaData on Pad {
     workspaceSubscription {
       ...WorkspaceSubscriptionWithData
     }
+    queries {
+      id
+      name
+    }
   }
   snapshots {
     snapshotName

@@ -641,6 +641,8 @@ const resolvers: Resolvers = {
         },
       });
 
+      console.log('workspaceQueries', workspaceQueries);
+
       return workspaceQueries.map((query) => ({
         ...query,
         granularity: query.granularity as any,
