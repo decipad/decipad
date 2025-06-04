@@ -13,17 +13,17 @@ import { applyToTemplate } from '@decipad/notebook-tabs';
 export type UseToolCallsReturn = (args: {
   // TODO: this should be consolidated big time.
   toolCall:
-  | ToolCall<'runQuery', { query: string }>
-  | ToolCall<
-    'saveKPIQuery',
-    {
-      query: string;
-      name: string;
-      targetQuery: string;
-      granularity: string;
-      description: string;
-    }
-  >;
+    | ToolCall<'runQuery', { query: string }>
+    | ToolCall<
+        'saveKPIQuery',
+        {
+          query: string;
+          name: string;
+          targetQuery: string;
+          granularity: string;
+          description: string;
+        }
+      >;
   // | ToolCall<
   //     'getData',
   //     { varName: string; query: string; description: string }
@@ -130,7 +130,8 @@ export const useToolCalls = (): UseToolCallsReturn => {
                 )
                 .join('\n')}
 
-              The full result is available for further analysis. The query returned ${Object.values(result).length
+              The full result is available for further analysis. The query returned ${
+                Object.values(result).length
               } rows with ${Object.keys(result).length} columns.
             `;
 
@@ -149,7 +150,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
             queryInput: {
               query: toolCall.args.query,
               description: toolCall.args.description,
-              granularity: toolCall.args.granularity as any,
+              granularity: toolCall.args.granularity.toUpperCase() as any,
               name: toolCall.args.name,
               targetQuery: toolCall.args.targetQuery,
             },
