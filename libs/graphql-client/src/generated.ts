@@ -1810,7 +1810,7 @@ export type UpsertWorkspaceQueryMutationVariables = Exact<{
 }>;
 
 
-export type UpsertWorkspaceQueryMutation = { __typename?: 'Mutation', upsertWorkspaceQuery: { __typename?: 'WorkspaceQuery', id: string, query: string } };
+export type UpsertWorkspaceQueryMutation = { __typename?: 'Mutation', upsertWorkspaceQuery: { __typename?: 'WorkspaceQuery', id: string, query: string, name: string, targetQuery: string, description: string, granularity: Granularity } };
 
 export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3070,6 +3070,10 @@ export const UpsertWorkspaceQueryDocument = gql`
   ) {
     id
     query
+    name
+    targetQuery
+    description
+    granularity
   }
 }
     `;

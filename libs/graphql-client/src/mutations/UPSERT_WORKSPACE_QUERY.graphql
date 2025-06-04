@@ -10,5 +10,9 @@ mutation UpsertWorkspaceQuery(
   ) {
     id
     query
+    name
+    targetQuery
+    description
+    granularity
   }
 }
