@@ -34,10 +34,8 @@ import {
   Table,
   Text,
   Atom,
-  Clock,
-  Watch,
 } from 'lucide-react';
-import { cn, Loading, VoidBlock, useMarkdownForm, Select } from '@decipad/ui';
+import { cn, Loading, VoidBlock, useMarkdownForm } from '@decipad/ui';
 import { ToolCallStatus } from './tool-call-status';
 import { Number as NumberIcon } from 'libs/ui/src/icons';
 import {
@@ -65,11 +63,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from 'libs/ui/src/ui/dropdown-menu';
-import DatePicker from 'react-datepicker';
-import { Input } from 'libs/ui/src/ui/input';
-import { offset } from '@udecode/plate-floating';
 import ChatAIDatePicker from './chat-ai-datePicker';
 
 export function ChatPanel({
@@ -79,6 +76,7 @@ export function ChatPanel({
   const [isFinished, setIsFinished] = useState(false);
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
+  const [workspaceQueries, setWorkspaceQueries] = useState<any[]>([]);
   const { values: messageValues, reset: resetMessageValues } =
     useMarkdownForm();
 
@@ -103,7 +101,9 @@ export function ChatPanel({
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
 
   useEffect(() => {
-    console.log('notebookMetaData', notebookMetaData?.getPadById?.workspace);
+    if (notebookMetaData?.getPadById?.workspace?.queries) {
+      setWorkspaceQueries(notebookMetaData?.getPadById?.workspace?.queries);
+    }
   }, [notebookMetaData]);
 
   const [{ data: workspaceQueriesData }] = useGetWorkspaceQueriesQuery({
@@ -273,6 +273,7 @@ export function ChatPanel({
   const [, forceUpdate] = useState({});
   const [isDeepResearch, setIsDeepResearch] = useState(false);
   const forceUpdateState = useCallback(() => forceUpdate({}), []);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const getWorkspaceQueries = async () => {
     // const data = await tables();
@@ -284,6 +285,14 @@ export function ChatPanel({
     //   },
     // });
     console.info('💬 ~ getWorkspaceQueries ~ workspaceQueries:');
+  };
+
+  const handleUseQuery = (query: any) => {
+    console.info('💬 ~ handleUseQuery ~ query:', query);
+    // add text to the ai prompt interface
+    setInput(
+      `Use the following query to answer the question: ${query.name}. Before you do anything run it.`
+    );
   };
 
   useEffect(() => {
@@ -327,10 +336,6 @@ export function ChatPanel({
       deleteContextItem('notebook-context');
     }
   }, [isDeepResearch, setContextItem, deleteContextItem]);
-
-  useEffect(() => {
-    console.log('workspaceQueriesData', workspaceQueriesData);
-  }, [workspaceQueriesData]);
 
   return (
     <div
@@ -408,6 +413,7 @@ export function ChatPanel({
       <VoidBlock dontPreventDefault>
         <div className="flex flex-col gap-2 px-2 py-2 max-w-2xl mx-auto w-full">
           <ChatInput
+            ref={inputRef}
             value={input}
             onChange={(event) => {
               setInput(event.target.value);
@@ -430,9 +436,17 @@ export function ChatPanel({
                     />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent>
-                    <DropdownMenuItem>Metrics</DropdownMenuItem>
-                    <DropdownMenuItem>Charts</DropdownMenuItem>
-                    <DropdownMenuItem>Tables</DropdownMenuItem>
+                    <DropdownMenuLabel>Workspace queries</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {workspaceQueries.map((query) => (
+                      <DropdownMenuItem
+                        key={query.id}
+                        onClick={() => handleUseQuery(query)}
+                      >
+                        <ChartLine className="size-4" />
+                        {query.name}
+                      </DropdownMenuItem>
+                    ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
 
