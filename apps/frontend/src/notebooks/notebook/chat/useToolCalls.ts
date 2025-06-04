@@ -145,7 +145,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
           }
         }
         case 'saveKPIQuery': {
-          upsertWorkspaceQuery({
+          const res = await upsertWorkspaceQuery({
             workspaceId: workspaceId,
             queryInput: {
               query: toolCall.args.query,
@@ -156,7 +156,11 @@ export const useToolCalls = (): UseToolCallsReturn => {
             },
           });
 
-          return 'ok';
+          if (res.data != null) {
+            return `KPI Name: ${res.data.upsertWorkspaceQuery.name}`;
+          } else {
+            return `Error creating KPI: ${res.error?.message}`;
+          }
         }
 
         // case 'saveData': {
