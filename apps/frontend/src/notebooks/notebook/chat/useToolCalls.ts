@@ -3,13 +3,27 @@ import { useNotebookRoute } from '@decipad/routing';
 import { ToolCall } from 'ai';
 import { useCallback } from 'react';
 import 'glowing/dist/index.css';
-import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import {
+  useGetNotebookMetaQuery,
+  useUpsertWorkspaceQueryMutation,
+} from '@decipad/graphql-client';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import { applyToTemplate } from '@decipad/notebook-tabs';
 
 export type UseToolCallsReturn = (args: {
   // TODO: this should be consolidated big time.
-  toolCall: ToolCall<'runQuery', { query: string }>;
+  toolCall:
+  | ToolCall<'runQuery', { query: string }>
+  | ToolCall<
+    'saveKPIQuery',
+    {
+      query: string;
+      name: string;
+      targetQuery: string;
+      granularity: string;
+      description: string;
+    }
+  >;
   // | ToolCall<
   //     'getData',
   //     { varName: string; query: string; description: string }
@@ -57,6 +71,8 @@ export const useToolCalls = (): UseToolCallsReturn => {
     variables: { id: notebookId },
   });
 
+  const [, upsertWorkspaceQuery] = useUpsertWorkspaceQueryMutation();
+
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
 
   return useCallback(
@@ -80,7 +96,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
                   query: appliedQuery,
                   workspaceId,
                 }),
-              }
+              },
             )
               .then((res) => res.json())
               .then((res) => {
@@ -108,14 +124,13 @@ export const useToolCalls = (): UseToolCallsReturn => {
                       .map((cell) =>
                         cell instanceof Date
                           ? cell.toISOString().split('T')[0]
-                          : String(cell)
+                          : String(cell),
                       )
-                      .join(', ')}`
+                      .join(', ')}`,
                 )
                 .join('\n')}
 
-              The full result is available for further analysis. The query returned ${
-                Object.values(result).length
+              The full result is available for further analysis. The query returned ${Object.values(result).length
               } rows with ${Object.keys(result).length} columns.
             `;
 
@@ -127,6 +142,20 @@ export const useToolCalls = (): UseToolCallsReturn => {
             console.error('🚀 ~ error:', error);
             return `Error. Fix the query and call the tool again. Use valid BigQuery SQL syntax. Error is ${error?.message}`;
           }
+        }
+        case 'saveKPIQuery': {
+          upsertWorkspaceQuery({
+            workspaceId: workspaceId,
+            queryInput: {
+              query: toolCall.args.query,
+              description: toolCall.args.description,
+              granularity: toolCall.args.granularity as any,
+              name: toolCall.args.name,
+              targetQuery: toolCall.args.targetQuery,
+            },
+          });
+
+          return 'ok';
         }
 
         // case 'saveData': {
@@ -462,6 +491,6 @@ export const useToolCalls = (): UseToolCallsReturn => {
           return undefined;
       }
     },
-    [computer, workspaceId]
+    [computer, workspaceId],
   );
 };
