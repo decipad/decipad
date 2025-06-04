@@ -174,6 +174,13 @@ export type GoalFulfilmentInput = {
   goalName: Scalars['String']['input'];
 };
 
+export type Granularity =
+  | 'DAY'
+  | 'MONTH'
+  | 'QUARTER'
+  | 'WEEK'
+  | 'YEAR';
+
 export type HttpMethods =
   | 'CONNECT'
   | 'DELETE'
@@ -697,7 +704,7 @@ export type MutationUpsertWorkspaceNumberArgs = {
 
 export type MutationUpsertWorkspaceQueryArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
-  query: Scalars['String']['input'];
+  queryInput: WorkspaceQueryInput;
   workspaceId: Scalars['ID']['input'];
 };
 
@@ -1298,8 +1305,20 @@ export type WorkspaceNumberInput = {
 
 export type WorkspaceQuery = {
   __typename?: 'WorkspaceQuery';
+  description: Scalars['String']['output'];
+  granularity: Granularity;
   id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
   query: Scalars['String']['output'];
+  targetQuery: Scalars['String']['output'];
+};
+
+export type WorkspaceQueryInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  granularity?: InputMaybe<Granularity>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  query?: InputMaybe<Scalars['String']['input']>;
+  targetQuery?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type WorkspaceSubscription = {
@@ -1787,7 +1806,7 @@ export type UpsertWorkspaceNumberMutation = { __typename?: 'Mutation', upsertWor
 export type UpsertWorkspaceQueryMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
   id?: InputMaybe<Scalars['ID']['input']>;
-  query: Scalars['String']['input'];
+  queryInput: WorkspaceQueryInput;
 }>;
 
 
@@ -1926,6 +1945,13 @@ export type GetWorkspaceNotebooksQueryVariables = Exact<{
 
 
 export type GetWorkspaceNotebooksQuery = { __typename?: 'Query', pads: { __typename?: 'PagedPadResult', count: number, hasNextPage: boolean, items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt: any, archived?: boolean | null, isPublic?: boolean | null, sectionId?: string | null, workspaceId?: string | null, myPermissionType?: PermissionType | null }> } };
+
+export type GetWorkspaceQueriesQueryVariables = Exact<{
+  workspaceId: Scalars['ID']['input'];
+}>;
+
+
+export type GetWorkspaceQueriesQuery = { __typename?: 'Query', getWorkspaceById?: { __typename?: 'Workspace', id: string, queries: Array<{ __typename?: 'WorkspaceQuery', id: string, name: string }> } | null };
 
 export type GetWorkspaceSecretsQueryVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -3032,8 +3058,12 @@ export function useUpsertWorkspaceNumberMutation() {
   return Urql.useMutation<UpsertWorkspaceNumberMutation, UpsertWorkspaceNumberMutationVariables>(UpsertWorkspaceNumberDocument);
 };
 export const UpsertWorkspaceQueryDocument = gql`
-    mutation UpsertWorkspaceQuery($workspaceId: ID!, $id: ID, $query: String!) {
-  upsertWorkspaceQuery(workspaceId: $workspaceId, id: $id, query: $query) {
+    mutation UpsertWorkspaceQuery($workspaceId: ID!, $id: ID, $queryInput: WorkspaceQueryInput!) {
+  upsertWorkspaceQuery(
+    workspaceId: $workspaceId
+    id: $id
+    queryInput: $queryInput
+  ) {
     id
     query
   }
@@ -3286,6 +3316,21 @@ export const GetWorkspaceNotebooksDocument = gql`
 
 export function useGetWorkspaceNotebooksQuery(options: Omit<Urql.UseQueryArgs<GetWorkspaceNotebooksQueryVariables>, 'query'>) {
   return Urql.useQuery<GetWorkspaceNotebooksQuery, GetWorkspaceNotebooksQueryVariables>({ query: GetWorkspaceNotebooksDocument, ...options });
+};
+export const GetWorkspaceQueriesDocument = gql`
+    query GetWorkspaceQueries($workspaceId: ID!) {
+  getWorkspaceById(id: $workspaceId) {
+    id
+    queries {
+      id
+      name
+    }
+  }
+}
+    `;
+
+export function useGetWorkspaceQueriesQuery(options: Omit<Urql.UseQueryArgs<GetWorkspaceQueriesQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetWorkspaceQueriesQuery, GetWorkspaceQueriesQueryVariables>({ query: GetWorkspaceQueriesDocument, ...options });
 };
 export const GetWorkspaceSecretsDocument = gql`
     query GetWorkspaceSecrets($workspaceId: ID!) {
@@ -3745,8 +3790,12 @@ export type GraphCacheResolvers = {
     origin?: GraphCacheResolver<WithTypename<WorkspaceNumber>, Record<string, never>, Scalars['String'] | string>
   },
   WorkspaceQuery?: {
+    description?: GraphCacheResolver<WithTypename<WorkspaceQuery>, Record<string, never>, Scalars['String'] | string>,
+    granularity?: GraphCacheResolver<WithTypename<WorkspaceQuery>, Record<string, never>, Granularity | string>,
     id?: GraphCacheResolver<WithTypename<WorkspaceQuery>, Record<string, never>, Scalars['ID'] | string>,
-    query?: GraphCacheResolver<WithTypename<WorkspaceQuery>, Record<string, never>, Scalars['String'] | string>
+    name?: GraphCacheResolver<WithTypename<WorkspaceQuery>, Record<string, never>, Scalars['String'] | string>,
+    query?: GraphCacheResolver<WithTypename<WorkspaceQuery>, Record<string, never>, Scalars['String'] | string>,
+    targetQuery?: GraphCacheResolver<WithTypename<WorkspaceQuery>, Record<string, never>, Scalars['String'] | string>
   },
   WorkspaceSubscription?: {
     credits?: GraphCacheResolver<WithTypename<WorkspaceSubscription>, Record<string, never>, Scalars['Int'] | string>,
@@ -4309,8 +4358,12 @@ export type GraphCacheUpdaters = {
     origin?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceNumber>>, Record<string, never>>
   },
   WorkspaceQuery?: {
+    description?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceQuery>>, Record<string, never>>,
+    granularity?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceQuery>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceQuery>>, Record<string, never>>,
-    query?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceQuery>>, Record<string, never>>
+    name?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceQuery>>, Record<string, never>>,
+    query?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceQuery>>, Record<string, never>>,
+    targetQuery?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceQuery>>, Record<string, never>>
   },
   WorkspaceSubscription?: {
     credits?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceSubscription>>, Record<string, never>>,

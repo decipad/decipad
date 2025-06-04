@@ -1,0 +1,9 @@
+query GetWorkspaceQueries($workspaceId: ID!) {
+  getWorkspaceById(id: $workspaceId) {
+    id
+    queries {
+      id
+      name
+    }
+  }
+}

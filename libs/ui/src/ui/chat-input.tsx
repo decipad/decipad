@@ -57,7 +57,7 @@ const ChatInput = forwardRef<HTMLDivElement, ChatInputProps>(function ChatInput(
         ref={ref}
         className={cn(
           variant === 'default' &&
-            'flex flex-col items-end w-full p-2 rounded-xl border border-input bg-transparent focus-within:ring-1 focus-within:ring-ring focus-within:border-transparent focus-within:outline-none',
+            'flex flex-col items-end gap-4 w-full p-2 rounded-2xl border border-input bg-transparent focus-within:ring-1 focus-within:ring-ring focus-within:border-transparent focus-within:outline-none transition-all',
           variant === 'unstyled' && 'flex items-start gap-2 w-full',
           className
         )}
@@ -116,7 +116,7 @@ function ChatInputTextArea({
       onChange={onChange}
       onKeyDown={handleKeyDown}
       className={cn(
-        'max-h-[400px] min-h-0 resize-none overflow-x-hidden py-1 -my-9 pt-10',
+        'max-h-[400px] min-h-8 resize-none overflow-x-hidden py-2',
         variant === 'unstyled' &&
           'border-none focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none',
         className
@@ -152,7 +152,10 @@ function ChatInputSubmit({
         onClick={onStop}
         variant="secondary"
         size="iconSm"
-        className={cn('shrink-0 rounded-full', className)}
+        className={cn(
+          'shrink-0 rounded-full bg-primary-foreground text-secondary hover:bg-slate-600',
+          className
+        )}
         {...props}
       >
         <svg
@@ -181,7 +184,10 @@ function ChatInputSubmit({
     <Button
       variant="secondary"
       size="iconSm"
-      className={cn('shrink-0 rounded-full', className)}
+      className={cn(
+        'shrink-0 rounded-full bg-primary-foreground text-secondary hover:bg-slate-600',
+        className
+      )}
       disabled={isDisabled}
       onClick={(event) => {
         event.preventDefault();

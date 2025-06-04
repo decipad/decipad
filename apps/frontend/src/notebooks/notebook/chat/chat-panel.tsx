@@ -34,9 +34,10 @@ import {
   Table,
   Text,
   Atom,
+  Clock,
+  Watch,
 } from 'lucide-react';
-import { cn, Loading, VoidBlock, useMarkdownForm } from '@decipad/ui';
-import { ToolCallConfirmation } from './chat-ai-tools';
+import { cn, Loading, VoidBlock, useMarkdownForm, Select } from '@decipad/ui';
 import { ToolCallStatus } from './tool-call-status';
 import { Number as NumberIcon } from 'libs/ui/src/icons';
 import {
@@ -48,17 +49,28 @@ import {
   ToolInvocation,
   updateToolCallResult,
 } from '@ai-sdk/ui-utils';
-import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import {
+  useGetNotebookMetaQuery,
+  useGetWorkspaceQueriesQuery,
+} from '@decipad/graphql-client';
 import { KPI } from './KPI';
 import { MultipleQuestionsUI } from './multiple-questions';
-import { GlobalFilters } from '@decipad/editor';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNotebookTitleChange } from '../Editor.helpers';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from 'libs/graphql-client/src/hooks/useAuthenticationState';
 import { useGetScrollToBottomFunction } from 'libs/ui/hooks/use-scroll-to-bottom';
-
-let bruh;
+import ChatAIButton from './chat-ai-butoon';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from 'libs/ui/src/ui/dropdown-menu';
+import DatePicker from 'react-datepicker';
+import { Input } from 'libs/ui/src/ui/input';
+import { offset } from '@udecode/plate-floating';
+import ChatAIDatePicker from './chat-ai-datePicker';
 
 export function ChatPanel({
   className: _className,
@@ -70,9 +82,16 @@ export function ChatPanel({
   const { values: messageValues, reset: resetMessageValues } =
     useMarkdownForm();
 
-  const [stringifyContext, aiContext] = useNotebookWithIdState(
-    (s) => [s.stringifyContext, s.aiContext] as const
-  );
+  const [stringifyContext, aiContext, deleteContextItem, setContextItem] =
+    useNotebookWithIdState(
+      (s) =>
+        [
+          s.stringifyContext,
+          s.aiContext,
+          s.deleteContextItem,
+          s.setContextItem,
+        ] as const
+    );
 
   // get notebook id
   const { notebookId } = useNotebookRoute();
@@ -82,6 +101,14 @@ export function ChatPanel({
 
   // get workspace id
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
+
+  useEffect(() => {
+    console.log('workspaceId', workspaceId);
+  }, [workspaceId]);
+
+  const [{ data: workspaceQueriesData }] = useGetWorkspaceQueriesQuery({
+    variables: { workspaceId: workspaceId! },
+  });
 
   // get user id
   const { data: session } = useSession();
@@ -244,7 +271,26 @@ export function ChatPanel({
   const isLoading = pendingToolCallConfirmation || status !== 'ready';
 
   const [, forceUpdate] = useState({});
+  const [isDeepResearch, setIsDeepResearch] = useState(false);
   const forceUpdateState = useCallback(() => forceUpdate({}), []);
+
+  const getWorkspaceQueries = async () => {
+    // const data = await tables();
+    // const { Items: workspaceQueries } = await data.queries.query({
+    //   IndexName: 'byWorkspace',
+    //   KeyConditionExpression: 'workspace_id = :workspace_id',
+    //   ExpressionAttributeValues: {
+    //     ':workspace_id': workspaceId!,
+    //   },
+    // });
+    console.info('💬 ~ getWorkspaceQueries ~ workspaceQueries:');
+  };
+
+  useEffect(() => {
+    if (workspaceId) {
+      getWorkspaceQueries();
+    }
+  }, [workspaceId]);
 
   useEffect(() => {
     if (messages.length === 2) {
@@ -273,6 +319,18 @@ export function ChatPanel({
       console.info('💬 Chat initialized');
     }
   }, [messages, isChatInitialized, scrollToBottom]);
+
+  useEffect(() => {
+    if (isDeepResearch) {
+      setContextItem('notebook-context', 'deep-research');
+    } else {
+      deleteContextItem('notebook-context');
+    }
+  }, [isDeepResearch, setContextItem, deleteContextItem]);
+
+  useEffect(() => {
+    console.log('workspaceQueriesData', workspaceQueriesData);
+  }, [workspaceQueriesData]);
 
   return (
     <div
@@ -358,28 +416,38 @@ export function ChatPanel({
             loading={isLoading}
             onStop={stop}
           >
-            <div className="flex flex-col gap-2 w-full">
-              <div className="scale-90 origin-top-left -mt-2 -ml-2 pb-2">
-                <GlobalFilters />
+            <ChatInputTextArea placeholder="Let's analyze your business..." />
+
+            <div className="flex items-center justify-between w-full flex-wrap gap-2">
+              <div className="flex items-center gap-1">
+                <ChatAIDatePicker />
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger>
+                    <ChatAIButton
+                      title="Metrics"
+                      icon={<ChartLine className="size-4" />}
+                    />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuItem>Metrics</DropdownMenuItem>
+                    <DropdownMenuItem>Charts</DropdownMenuItem>
+                    <DropdownMenuItem>Tables</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <ChatAIButton
+                  onClick={() => setIsDeepResearch((v) => !v)}
+                  title="Deep Research"
+                  icon={<Atom className="size-4" />}
+                  selected={isDeepResearch}
+                />
               </div>
-              {/* <div className="flex justify-between w-full mb-2">
-                <ChatAIContext className="self-start relative z-10" />
-              </div> */}
-            </div>
-
-            <div className="flex w-full items-start gap-2">
-              <div className="border rounded-full size-6 flex items-center justify-center mt-0.5">
-                <ToolCallConfirmation className="ml-auto relative z-10" />
+              <div className="flex items-center gap-2">
+                <ChatAIButton onClick={handleClearChat} title="Clear" />
+                <ChatInputSubmit />
               </div>
 
-              <ChatInputTextArea placeholder="Type a message..." />
-            </div>
-
-            <div className="flex gap-0 flex-row-reverse w-full">
-              <ChatInputSubmit />
-              <Button variant="link" size="sm" onClick={handleClearChat}>
-                Clear
-              </Button>
               {/* <span className="flex items-center gap-0">
                 <Button
                   type="button"
