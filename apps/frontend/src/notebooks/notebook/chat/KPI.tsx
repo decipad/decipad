@@ -93,7 +93,7 @@ export const KPI = ({ result, title }: KPIProps) => {
     data: { [key: string]: number; date: number }[];
     columnNames: {
       value: string;
-      value2: string;
+      target: string;
     };
   };
 
@@ -107,18 +107,18 @@ export const KPI = ({ result, title }: KPIProps) => {
 
     // Get column names
     const numberColumnName = table.type.columnNames[numberColumnIndexes[0]];
-    const numberColumnName2 = table.type.columnNames[numberColumnIndexes[1]];
+    const targetNumberColumnName =
+      table.type.columnNames[numberColumnIndexes[1]];
 
     // Get all rows
     const dates = await all(dateColumn(0));
     const values = await all(numberColumn(0));
-    const values2 = numberColumn2 ? await all(numberColumn2(0)) : [];
+    const targetValue = numberColumn2 ? await all(numberColumn2(0)) : [];
 
     const processedData = await Promise.all(
       dates.map(async (date, i) => {
         const value = values[i];
-        const value2 = values2[i];
-        // if (!date || !value || !value2) return null;
+        const target = targetValue[i];
 
         // Check if the value has getData method (indicating it's a Decipad value)
         const dateValue =
@@ -131,15 +131,15 @@ export const KPI = ({ result, title }: KPIProps) => {
             ? Number(await value.getData())
             : Number(value);
 
-        const numberValue2 =
-          typeof value2 === 'object' && 'getData' in value2
-            ? Number(await value2.getData())
-            : Number(value2);
+        const numberTarget =
+          typeof target === 'object' && 'getData' in target
+            ? Number(await target.getData())
+            : Number(target);
 
         return {
           date: dateValue,
           [numberColumnName]: numberValue,
-          [numberColumnName2]: numberValue2,
+          [targetNumberColumnName]: numberTarget,
         };
       })
     );
@@ -148,7 +148,7 @@ export const KPI = ({ result, title }: KPIProps) => {
       data: processedData.filter((item) => item !== null),
       columnNames: {
         value: numberColumnName,
-        value2: numberColumnName2,
+        target: targetNumberColumnName,
       },
     } as ChartDataType;
   }, [importedTable, isValidKpi, dateColumnIndexes, numberColumnIndexes]);
@@ -249,8 +249,8 @@ export const KPI = ({ result, title }: KPIProps) => {
             />
             <Line
               type="monotone"
-              dataKey={resolvedChartData?.columnNames?.value2}
-              name={resolvedChartData?.columnNames.value2}
+              dataKey={resolvedChartData?.columnNames?.target}
+              name={resolvedChartData?.columnNames.target}
               stroke="#bbb"
               strokeWidth={2}
               dot={false}
