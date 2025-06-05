@@ -9,10 +9,13 @@ mutation UpsertWorkspaceQuery(
     queryInput: $queryInput
   ) {
     id
-    query
-    name
-    targetQuery
-    description
-    granularity
+    queries {
+      id
+      query
+      name
+      targetQuery
+      description
+      granularity
+    }
   }
 }

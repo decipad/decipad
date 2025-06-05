@@ -76,7 +76,6 @@ export function ChatPanel({
   const [isFinished, setIsFinished] = useState(false);
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
-  const [workspaceQueries, setWorkspaceQueries] = useState<any[]>([]);
   const { values: messageValues, reset: resetMessageValues } =
     useMarkdownForm();
 
@@ -97,18 +96,10 @@ export function ChatPanel({
     variables: { id: notebookId },
   });
 
+  console.log('notebookMetaData', notebookMetaData);
+
   // get workspace id
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
-
-  useEffect(() => {
-    if (notebookMetaData?.getPadById?.workspace?.queries) {
-      setWorkspaceQueries(notebookMetaData?.getPadById?.workspace?.queries);
-    }
-  }, [notebookMetaData]);
-
-  const [{ data: workspaceQueriesData }] = useGetWorkspaceQueriesQuery({
-    variables: { workspaceId: workspaceId! },
-  });
 
   // get user id
   const { data: session } = useSession();
@@ -290,9 +281,10 @@ export function ChatPanel({
   const handleUseQuery = (query: any) => {
     console.info('💬 ~ handleUseQuery ~ query:', query);
     // add text to the ai prompt interface
-    setInput(
-      `Use the following query to answer the question: ${query.name}. Before you do anything run it.`
-    );
+    input.length > 0
+      ? setInput(`${input}
+Show KPI: ${query.name}.`)
+      : setInput(`Show KPI: ${query.name}.`);
   };
 
   useEffect(() => {
@@ -438,15 +430,17 @@ export function ChatPanel({
                   <DropdownMenuContent>
                     <DropdownMenuLabel>Workspace queries</DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    {workspaceQueries.map((query) => (
-                      <DropdownMenuItem
-                        key={query.id}
-                        onClick={() => handleUseQuery(query)}
-                      >
-                        <ChartLine className="size-4" />
-                        {query.name}
-                      </DropdownMenuItem>
-                    ))}
+                    {notebookMetaData?.getPadById?.workspace?.queries?.map(
+                      (query) => (
+                        <DropdownMenuItem
+                          key={query.id}
+                          onClick={() => handleUseQuery(query)}
+                        >
+                          <ChartLine className="size-4" />
+                          {query.name}
+                        </DropdownMenuItem>
+                      )
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
 
@@ -533,6 +527,8 @@ function AllToolCalls({
             if (!toolInvocation) return null;
 
             const { toolCallId, toolName, state, args } = toolInvocation;
+
+            console.info('💬 ~ toolName:', toolName, state, args);
 
             // render confirmation tool (client-side tool with user interaction)
             if (

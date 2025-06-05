@@ -88,6 +88,8 @@ FYI today is ${date.toLocaleDateString('en-US', {
     - Last 3 years:
       "e.SpentDate BETWEEN DATE_SUB(CAST('{{FilterDate}}' AS DATE), INTERVAL 3 YEAR) AND CAST('{{FilterDate}}' AS DATE)"
 - When users aks for updates after you call runQuery, you don't need to save, you can call runQuery again.
+- When the user wants to save, always call saveKPIQueryConfirmation before saveKPIQuery to get user confirmation.
+
 - Avoid selecting all columns from a table, only select the columns you need.
 - You don't need to display the returned data on your replies, because the user will see it on the data tab.
 - When a confirmation is not granted you should not proceed, but don't make a big deal out of it, just say something like "ok I won't [action]".
@@ -201,6 +203,34 @@ export const tools: Record<string, Tool> = {
     }),
   }),
 
+  saveKPIQuery: tool({
+    description:
+      'Never call this tool directly, only call this after you called saveKPIQueryConfirmation tool and the user confirmed the KPI.',
+    parameters: z.object({
+      description: z
+        .string()
+        .describe(
+          'Describe the KPI in human readable format, explain the formula and what it means.'
+        ),
+      granularity: z
+        .enum(['Day', 'Week', 'Month', 'Quarter', 'Year'])
+        .describe(
+          'The preferred granularity for the KPI. Used for both the query used in DATE_TRUNC(date, {{FilterInterval}}) and in the targetQuery to get proper target values.'
+        ),
+      targetQuery: z
+        .string()
+        .describe(
+          'The CTE query that will be used to calculate the KPI target'
+        ),
+      query: z.string().describe('The query to save'),
+      name: z
+        .string()
+        .describe(
+          'The name of the metric or table using Pascal_Snake_Case, e.g. In case of a metric postfix it with "*_Metric". If you wish to update the query, provide the name of the query.'
+        ),
+    }),
+  }),
+
   showKPI: tool({
     description: 'Shows the result of a KPI',
     parameters: z.object({
@@ -254,7 +284,7 @@ For extracting insights from the data. It will return a list of insights. AKA "D
       request: z
         .string()
         .describe(
-          'The summary of the user request with all the relevant context',
+          'The summary of the user request with all the relevant context'
         ),
     }),
   }),
@@ -268,23 +298,23 @@ For extracting insights from the data. It will return a list of insights. AKA "D
           question: z
             .string()
             .describe(
-              "The question to ask the user without options. Use **bold** to highlight important parts of the questions. Don't propose options here! Just the question.",
+              "The question to ask the user without options. Use **bold** to highlight important parts of the questions. Don't propose options here! Just the question."
             ),
           options: z.array(
             z
               .string()
               .describe(
-                'An option that answers the question directly. Never include "other", "something else", "none of the above", etc.',
-              ),
+                'An option that answers the question directly. Never include "other", "something else", "none of the above", etc.'
+              )
           ),
           allowMultiple: z
             .boolean()
             .describe(
-              'Whether multiple options can be selected. Default is true.',
+              'Whether multiple options can be selected. Default is true.'
             )
             .default(true)
             .optional(),
-        }),
+        })
       ),
     }),
   }),
@@ -300,29 +330,13 @@ export const toolsRequiringConfirmation = {
   //       .describe('The name of the variable using Pascal_Snake_Case'),
   //   }),
   // }),
-  saveKPIQuery: tool({
-    description: 'Save or update a KPI query',
+  saveKPIQueryConfirmation: tool({
+    description: 'Ask for confirmation to save a KPI query',
     parameters: z.object({
-      description: z
-        .string()
-        .describe(
-          'Describe the KPI in human readable format, explain the formula and what it means.',
-        ),
-      granularity: z
-        .enum(['Day', 'Week', 'Month', 'Quarter', 'Year'])
-        .describe(
-          'The preferred granularity for the KPI. Used for both the query used in DATE_TRUNC(date, {{FilterInterval}}) and in the targetQuery to get proper target values.',
-        ),
-      targetQuery: z
-        .string()
-        .describe(
-          'The CTE query that will be used to calculate the KPI target',
-        ),
-      query: z.string().describe('The query to save'),
       name: z
         .string()
         .describe(
-          'The name of the metric or table using Pascal_Snake_Case, e.g. In case of a metric postfix it with "*_Metric". If you wish to update the query, provide the name of the query.',
+          'The name of the metric or table using Pascal_Snake_Case, e.g. In case of a metric postfix it with "*_Metric". If you wish to update the query, provide the name of the query.'
         ),
     }),
   }),

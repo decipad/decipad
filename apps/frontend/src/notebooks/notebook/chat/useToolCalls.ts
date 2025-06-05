@@ -82,12 +82,13 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
       switch (toolCall.toolName) {
         case 'runQuery': {
+          console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
           const { query } = toolCall.args;
 
-          const variables = getVariablesFromComputer(computer);
-          const appliedQuery = applyToTemplate(query, variables);
-
           try {
+            const variables = getVariablesFromComputer(computer);
+            const appliedQuery = applyToTemplate(query, variables);
+
             const result: Record<string, Array<any>> = await fetch(
               '/api/ai/tools',
               {
@@ -96,7 +97,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
                   query: appliedQuery,
                   workspaceId,
                 }),
-              },
+              }
             )
               .then((res) => res.json())
               .then((res) => {
@@ -124,9 +125,9 @@ export const useToolCalls = (): UseToolCallsReturn => {
                       .map((cell) =>
                         cell instanceof Date
                           ? cell.toISOString().split('T')[0]
-                          : String(cell),
+                          : String(cell)
                       )
-                      .join(', ')}`,
+                      .join(', ')}`
                 )
                 .join('\n')}
 
@@ -146,7 +147,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
         }
         case 'saveKPIQuery': {
           const res = await upsertWorkspaceQuery({
-            workspaceId: workspaceId,
+            workspaceId,
             queryInput: {
               query: toolCall.args.query,
               description: toolCall.args.description,
@@ -157,345 +158,15 @@ export const useToolCalls = (): UseToolCallsReturn => {
           });
 
           if (res.data != null) {
-            return `KPI Name: ${res.data.upsertWorkspaceQuery.name}`;
+            return `KPI Name: ${res.data.upsertWorkspaceQuery?.name}`;
           } else {
             return `Error creating KPI: ${res.error?.message}`;
           }
         }
-
-        // case 'saveData': {
-        // Re-imlpement
-        //
-        // const glow = new Glowing(main!, glowingOptions);
-        // glow.show();
-        //
-        // const { varName } = toolCall.args;
-        //
-        // if (!controller)
-        //   return `An error occurred while saving data ${varName}`;
-        //
-        // const integration =
-        //   getNotebookIntegrationStore(notebookId).getState();
-        //
-        // integration.onCreate(controller, onBeforeCreate);
-        //
-        // return `Data saved to \`${varName}\`!`;
-        // }
-        // case 'appendDataNarrative': {
-        //   // TODO: might not always be this editor.
-        //   const editor = controller?.getTabEditorAt(0)!;
-        //
-        //   const tree = deserializeMd(
-        //     editor,
-        //     toolCall.args.markdownText
-        //   ) as MyElement[];
-        //
-        //   if (!Array.isArray(tree)) {
-        //     throw new Error('Expected tree to be array');
-        //   }
-
-        // // Extract first 3 columns and rows for a preview
-        // const previewColumns = result.columnNames.slice(0, 3);
-        // const previewRows = result.value
-        //   .slice(0, 3)
-        //   .map((row) => row.slice(0, 3));
-
-        // // Format as a readable preview
-        // const preview = `
-        //   Query executed successfully. Here's a preview of the first 3 columns and rows:
-        // setTimeout(
-        //   () =>
-        //     mappedElements.forEach((e) => {
-        //       const glowing = new Glowing(
-        //         document.querySelector(`[data-element-id="${e.id}"]`)!,
-        //         glowingOptions
-        //       );
-        //       glowing.show();
-        //     }),
-        //   100
-        // );
-
-        //   Columns: ${previewColumns.join(', ')}
-        //   Data:
-        //   ${previewRows
-        //     .map(
-        //       (row, i) =>
-        //         `Row ${i + 1}: ${row
-        //           .map((cell) =>
-        //             cell instanceof Date
-        //               ? cell.toISOString().split('T')[0]
-        //               : String(cell)
-        //           )
-        //           .join(', ')}`
-        //     )
-        //     .join('\n')}
-
-        //   The full result is available for further analysis. The query returned ${
-        //     result.value.length
-        //   } rows with ${result.columnNames.length} columns.
-        // `;
-
-        // return {
-        //   ...result,
-        //   // preview,
-        // };
-        // }
-        // case 'getData': {
-        //   assert(controller != null);
-
-        //   const glow = new Glowing(main!, glowingColor);
-
-        //   glow.show();
-
-        //   let integration = getNotebookIntegrationStore(notebookId).getState();
-        //   const onStartPromise = integration.onStart(
-        //     notebookId,
-        //     computer,
-        //     {
-        //       type: 'datalake',
-        //       query: format(toolCall.args.query, { language: 'bigquery' }),
-        //     },
-        //     createFormulaEditor(computer)
-        //   );
-
-        //   // get the updated type to "set"
-        //   integration = getNotebookIntegrationStore(notebookId).getState();
-        //   assert(integration.type === 'set', 'Integration is not set');
-
-        //   const { varName, description } = toolCall.args as {
-        //     varName: string;
-        //     description: string;
-        //   };
-        //   integration.onSetName(varName);
-        //   integration.onSetDescription(description);
-        // const glowing = new Glowing(
-        //   document.querySelector(`[data-element-id="${plotElement.id}"]`)!,
-        //   glowingOptions
-        // );
-        // glowing.show();
-
-        //   try {
-        //     await onStartPromise;
-
-        //     await timeout(500);
-        //     const result = computer.getBlockIdResult$.get(
-        //       integration.id
-        //     )?.result;
-
-        //     assert(result != null, 'Result is not set');
-
-        //     const tableResult = result as Result.Result<'table'>;
-
-        //     const values = await Promise.all(
-        //       tableResult.value.map((v) => all(v(0, 3)))
-        //     );
-
-        //     const value = values.map((v) => v.join(', ')).join('\n');
-
-        //     const stringResult = `
-        //               Here's a sample of 3 rows of the table for your context. Don't need to display this in your reply.
-        //               The user will see the full table in the data tab.
-        // const glowing = new Glowing(
-        //   document.querySelector(`[data-element-id="${id}"]`)!,
-        //   glowingOptions
-        // );
-        // glowing.show();
-
-        //               ## Columns
-        //               Names: ${tableResult.type.columnNames.join(', ')}
-        //               Types: ${tableResult.type.columnTypes
-        //                 .map((t) => t.kind)
-        //                 .join(', ')}
-
-        //               ## Value:
-        //               ${value}
-
-        //               ## Query used:
-        //               ${toolCall.args.query}
-        //               `;
-
-        //     integration.onCreate(controller, onBeforeCreate);
-
-        //     glow.hide();
-        //     return stringResult;
-        //   } catch (error) {
-        //     const result =
-        //       `Error fix the query and call the tool again. Use valid BigQuery SQL syntax. \n` +
-        //       `Error: ${String(error).replace(
-        //         /\[(\d+):(\d+)\]/g,
-        //         (_, p1, p2) => `[${Number(p1) - 21}:${p2}]` // TODO: remove the hardcoded WITH offset. get it from the datalake query builder
-        //       )} \n\n` +
-        //       `Query used:\n\n${toolCall.args.query
-        //         .split('\n')
-        //         .map((line, index) => `${index + 1}: ${line}`)
-        //         .join('\n')}`;
-
-        //     glow.hide();
-        //     return result;
-        //   }
-        // }
-
-        // case 'addQueryToNotebook': {
-        //   return 'Query added';
-        // }
-
-        // case 'saveData': {
-        //   const glow = new Glowing(main!, glowingColor);
-        //   glow.show();
-
-        //   const { varName } = toolCall.args;
-
-        //   if (!controller)
-        //     return `An error occurred while saving data ${varName}`;
-
-        //   const integration =
-        //     getNotebookIntegrationStore(notebookId).getState();
-
-        //   integration.onCreate(controller, onBeforeCreate);
-
-        //   setTimeout(() => glow.remove(), 1500);
-
-        //   return `Data saved to \`${varName}\`!`;
-        // }
-        // case 'appendDataNarrative': {
-        //   // TODO: might not always be this editor.
-        //   const editor = controller?.getTabEditorAt(0)!;
-
-        //   const tree = deserializeMd(
-        //     editor,
-        //     toolCall.args.markdownText
-        //   ) as MyElement[];
-
-        //   if (!Array.isArray(tree)) {
-        //     throw new Error('Expected tree to be array');
-        //   }
-
-        //   const mappedElements = tree.map((e) => ({ ...e, id: nanoid() }));
-        //   mappedElements.forEach(editor.insertNode);
-
-        //   setTimeout(
-        //     () =>
-        //       mappedElements.forEach((e) => {
-        //         const glowing = new Glowing(
-        //           document.querySelector(`[data-element-id="${e.id}"]`)!,
-        //           glowingColor
-        //         );
-        //         glowing.show();
-        //         setTimeout(() => glowing.remove(), 1500);
-        //       }),
-        //     3000
-        //   );
-
-        //   return 'Text appended';
-        // }
-        // case 'appendChart': {
-        //   const plotElement: PlotElement = {
-        //     id: nanoid(),
-        //     type: ELEMENT_PLOT,
-
-        //     sourceVarName: toolCall.args.sourceVarName,
-        //     xColumnName: toolCall.args.xColumnName,
-        //     yColumnNames: toolCall.args.yColumnNames,
-        //     markType: toolCall.args.chartType,
-        //     title: toolCall.args.title,
-
-        //     schema: 'jun-2024',
-        //     arcVariant: 'simple',
-        //     barVariant: 'stacked',
-        //     flipTable: false,
-        //     grid: true,
-        //     groupByX: false,
-        //     lineVariant: 'simple',
-        //     mirrorYAxis: false,
-        //     orientation: 'horizontal',
-        //     showDataLabel: true,
-        //     startFromZero: true,
-        //     yColumnChartTypes: [],
-
-        //     children: [{ text: '' }],
-        //   };
-
-        //   const editor = controller?.getTabEditorAt(0)!;
-        //   editor.insertNode(plotElement);
-
-        //   const glowing = new Glowing(
-        //     document.querySelector(`[data-element-id="${plotElement.id}"]`)!,
-        //     glowingColor
-        //   );
-        //   glowing.show();
-        //   setTimeout(() => glowing.remove(), 1000);
-
-        //   return 'Chart appended';
-        // }
-        // case 'editSelectedText': {
-        //   const id = aiContext.get('selected-block');
-        //   if (id == null) {
-        //     return undefined;
-        //   }
-
-        //   const entry = controller?.getEntryFromId(id);
-
-        //   if (entry == null) {
-        //     console.info('🚀 ~ entry:', entry);
-        //     return undefined;
-        //   }
-
-        //   const [node, path] = entry;
-
-        //   controller?.apply({
-        //     type: 'remove_text',
-        //     text: getNodeString(node),
-        //     offset: 0,
-        //     path: [...path, 0],
-        //   });
-
-        //   controller?.apply({
-        //     type: 'insert_text',
-        //     text: toolCall.args.text,
-        //     offset: 0,
-        //     path: [...path, 0],
-        //   });
-
-        //   const glowing = new Glowing(
-        //     document.querySelector(`[data-element-id="${id}"]`)!,
-        //     glowingColor
-        //   );
-        //   glowing.show();
-        //   setTimeout(() => glowing.remove(), 1500);
-
-        //   return 'Text changed';
-        // }
-        // case 'appendMetric': {
-        //   const blockId = computer.getVarBlockId(toolCall.args.tableColumn);
-        //   if (blockId == null) {
-        //     return 'This table column does not exist';
-        //   }
-
-        //   const metric: MetricElement = {
-        //     id: nanoid(),
-        //     type: ELEMENT_METRIC,
-        //     children: [{ text: '' }],
-
-        //     aggregation: toolCall.args.aggregation,
-        //     blockId,
-
-        //     caption: toolCall.args.caption,
-        //     comparisonBlockId: '',
-        //     comparisonDescription: '',
-        //   };
-
-        //   controller?.apply({
-        //     type: 'insert_node',
-        //     path: [FIRST_TAB_INDEX, 0],
-        //     node: metric,
-        //   });
-
-        //   return 'Metric appended';
-        // }
         default:
           return undefined;
       }
     },
-    [computer, workspaceId],
+    [computer, workspaceId]
   );
 };

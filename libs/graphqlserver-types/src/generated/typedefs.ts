@@ -1018,7 +1018,7 @@ extend type Mutation {
     workspaceId: ID!
     id: ID
     queryInput: WorkspaceQueryInput!
-  ): WorkspaceQuery!
+  ): Workspace
 }
 
 extend type Subscription {
