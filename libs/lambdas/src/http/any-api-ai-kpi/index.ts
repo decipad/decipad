@@ -9,23 +9,25 @@ import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 
 const bodyValidate = z.object({
-  kpiId: z.string(),
+  name: z.string(),
   startDate: z.string(),
   endDate: z.string(),
   granularity: z.string().optional(),
+  workspaceId: z.string(),
 });
 
 export const queryKpi = (
   kpi: QueryRecord,
   startDate: string,
   endDate: string,
-  granularity?: string,
+  granularity?: string
 ) => {
   const queryWithVariables = Mustache.render(kpi.query, {
-    FilterBeginStartDate: startDate,
+    FilterStartDate: startDate,
     FilterEndDate: endDate,
     FilterInterval: granularity ?? kpi.granularity,
   });
+  console.log('🚀 ~ queryWithVariables:', queryWithVariables);
 
   return queryWorkspace(kpi.workspace_id, {
     query: queryWithVariables,
@@ -37,12 +39,29 @@ const workspaces = resource('workspace');
 
 export const handler = handle(async (event, user) => {
   const body = await parseBody(event);
+  console.log('🚀 ~ handler ~ body:', body);
 
-  const { kpiId, startDate, endDate, granularity } = bodyValidate.parse(body);
+  const { name, startDate, endDate, granularity, workspaceId } =
+    bodyValidate.parse(body);
 
   const data = await tables();
+  console.log('🚀 ~ handler ~ data:', data);
 
-  const kpiRecord = await data.queries.get({ id: kpiId });
+  const { Items } = await data.queries.query({
+    IndexName: 'byWorkspace',
+    KeyConditionExpression: 'workspace_id = :workspace_id',
+    FilterExpression: '#name = :name',
+    ExpressionAttributeValues: {
+      ':workspace_id': workspaceId,
+      ':name': name,
+    },
+    ExpressionAttributeNames: {
+      '#name': 'name',
+    },
+  });
+
+  const kpiRecord = Items[0];
+
   if (kpiRecord == null) {
     throw Boom.notFound('Could not find KPI');
   }

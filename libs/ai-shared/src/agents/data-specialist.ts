@@ -30,7 +30,7 @@ In order to access the available tables, you should call \`getAvailableTables\`.
 - Start queries with a SQL comment describing the purpose (e.g., -- Fetches total invoice amount per client).
 - Avoid \`SELECT *\`; specify needed columns. Aim to return readable names/descriptions (e.g., Name, SpentDate) and avoid raw IDs unless specifically requested for joins or IDs are the primary identifier.
 - Handle \`WITH\` clauses: If adding a CTE, start with a comma (e.g., \`, my_cte AS (SELECT ...)\`). The system prepends the initial \`WITH\` clause automatically.
-- **Date Filtering:** Always apply date filters using the provided \`{{FilterBeginStartDate}}\` and \`{{FilterEndDate}}\` variables passed in the context/task description, unless explicitly told otherwise or the table lacks a relevant date column. Use the format: \`date_column BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}'))\`. Include the date range context in the query comment.
+- **Date Filtering:** Always apply date filters using the provided \`{{FilterStartDate}}\` and \`{{FilterEndDate}}\` variables passed in the context/task description, unless explicitly told otherwise or the table lacks a relevant date column. Use the format: \`date_column BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}'))\`. Include the date range context in the query comment.
 - Inject notebook variables (like date filters or other parameters provided in the context) using \`{{variableName}}\` syntax *only* within the SQL query string.
 
 ## Constraints

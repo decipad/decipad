@@ -29,6 +29,7 @@ get /api/auth/token
 post /api/auth/signout
 any /api/auth/*
 any /api/ai/tools
+any /api/ai/kpi
 
 get /api/invites/:inviteid/accept
 get /api/userkeyvalidations/:userkeyvalidationid/validate
@@ -342,6 +343,7 @@ datalakes
 queries
   id *String
   workspace_id String
+  name String
 
 @tables-indexes
 workspacesubscriptions
@@ -540,6 +542,10 @@ resourceusagehistory
 queries
   workspace_id *String
   name byWorkspace
+
+queries
+  name *String
+  id byName
 
 @queues
 sendemail

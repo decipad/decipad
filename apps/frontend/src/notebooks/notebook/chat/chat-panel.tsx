@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
   type ComponentPropsWithoutRef,
+  useMemo,
 } from 'react';
 import { Message, useChat } from '@ai-sdk/react';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
@@ -47,6 +48,7 @@ import {
   ToolInvocationUIPart,
   ToolInvocation,
   updateToolCallResult,
+  StepStartUIPart,
 } from '@ai-sdk/ui-utils';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { KPI } from './KPI';
@@ -57,14 +59,14 @@ import { useNotebookTitleChange } from '../Editor.helpers';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from 'libs/graphql-client/src/hooks/useAuthenticationState';
 import { useGetScrollToBottomFunction } from 'libs/ui/hooks/use-scroll-to-bottom';
-
-let bruh;
+import { ChatProvider } from './useChatContext';
+import { ShowKPITool } from './widgets/show-kpi-tool';
+import { getFiltersFromSearchParams } from 'libs/notebook-tabs/src/params/getPeriodComparison';
 
 export function ChatPanel({
   className: _className,
   ...props
 }: ComponentPropsWithoutRef<'div'>) {
-  const [isFinished, setIsFinished] = useState(false);
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
   const { values: messageValues, reset: resetMessageValues } =
@@ -107,9 +109,7 @@ export function ChatPanel({
 
   const localStorageKey = `notebook-${notebookId}-user-${userId}-messages`;
 
-  const fallbackMessages = [
-    { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
-  ];
+  const fallbackMessages = [];
 
   const getInitialMessages = () => {
     try {
@@ -129,15 +129,22 @@ export function ChatPanel({
 
   const [isChatInitialized, setIsInitialized] = useState(false);
 
+  const filters = getFiltersFromSearchParams();
+
   const {
     messages,
     input,
     setInput,
     append,
+    error,
     status,
     stop,
     setMessages,
     addToolResult,
+    handleInputChange: _handleInputChange,
+    handleSubmit,
+    reload,
+    setData,
   } = useChat({
     api: `${apiRouteURL}?provider=openai&model=gpt-4.1-mini`,
     sendExtraMessageFields: true,
@@ -150,13 +157,13 @@ export function ChatPanel({
         },
       });
     },
-    body: { notebookId, workspaceId },
+    body: { notebookId, workspaceId, filters },
     initialMessages: getInitialMessages(),
     maxSteps: 50,
     onFinish: (message) => {
       console.info('💬 ~ onFinish ~ messages:', messages);
       console.info('💬 ~ onFinish ~ last message:', message);
-      setIsFinished(true);
+      global.localStorage.setItem(localStorageKey, JSON.stringify(messages));
     },
     // TODO: fix this type
     onToolCall: handleToolCall as (args: any) => Promise<unknown | undefined>,
@@ -175,7 +182,7 @@ export function ChatPanel({
   // To disable input while confirmation is pending
   const pendingToolCallConfirmation = messages.some((m: Message) =>
     m.parts?.some(
-      (part) =>
+      (part): part is ToolInvocationUIPart =>
         part.type === 'tool-invocation' &&
         part.toolInvocation.state === 'call' &&
         toolsRequiringConfirmationKeys.includes(part.toolInvocation.toolName)
@@ -183,6 +190,13 @@ export function ChatPanel({
   );
 
   // const [deepAnalysis, setDeepAnalysis] = useState(false);
+
+  const handleInputChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setInput(event.target.value);
+    },
+    [setInput]
+  );
 
   const handleSubmitMessage = () => {
     if (status === 'streaming') {
@@ -211,8 +225,8 @@ export function ChatPanel({
     });
 
     const data = {
-      context: stringifyContext(),
-      mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
+      // context: stringifyContext(),
+      // mode: aiContext.get('notebook-context') ? 'notebook' : 'data-mode',
       workspaceId: workspaceId || '',
       messageFormValues: {
         answers: messageValues,
@@ -221,15 +235,7 @@ export function ChatPanel({
       // ...(deepAnalysis ? { deepAnalysis: true } : {}),
     };
 
-    append(
-      {
-        content: input,
-        role: 'user',
-      },
-      {
-        data,
-      }
-    );
+    append({ content: input, role: 'user' }, { data });
 
     // Reset form state after submitting
     resetMessageValues();
@@ -258,15 +264,6 @@ export function ChatPanel({
   }, [messages, onNotebookTitleChange]);
 
   useEffect(() => {
-    // use isFinished to prevent saving the same messages multiple times on type
-    if (isFinished) {
-      global.localStorage.setItem(localStorageKey, JSON.stringify(messages));
-      console.info('💬 ~ useEffect ~ save chat history to local storage:');
-      setIsFinished(false);
-    }
-  }, [localStorageKey, messages, isFinished]);
-
-  useEffect(() => {
     if (messages.length > 0 && !isChatInitialized) {
       setIsInitialized(true);
       scrollToBottom?.();
@@ -274,132 +271,161 @@ export function ChatPanel({
     }
   }, [messages, isChatInitialized, scrollToBottom]);
 
+  const chatContextValue = useMemo(
+    () => ({
+      append,
+      stop,
+      setMessages,
+      addToolResult,
+      handleInputChange,
+      handleSubmit,
+      setInput,
+      reload,
+      setData,
+      status,
+      error,
+    }),
+    [
+      append,
+      stop,
+      setMessages,
+      addToolResult,
+      handleInputChange,
+      handleSubmit,
+      setInput,
+      reload,
+      setData,
+      status,
+      error,
+    ]
+  );
+
   return (
-    <div
-      className={cn([
-        'flex-1 flex flex-col',
-        'max-h-[100vh] w-full mx-auto -mt-12 pt-12', // Fix for scrollbar and compensate for the header
-      ])}
-      {...props}
-    >
-      <ChatMessageArea
-        scrollButtonAlignment="center"
-        className="w-full px-4 py-8 space-y-4 max-w-2xl mx-auto"
+    <ChatProvider value={chatContextValue}>
+      <div
+        className={cn([
+          'flex-1 flex flex-col',
+          'max-h-[100vh] w-full mx-auto -mt-12 pt-12', // Fix for scrollbar and compensate for the header
+        ])}
+        {...props}
       >
-        {messages.map((message) => {
-          if (message.role !== 'user') {
-            const toolsByOtherAgents = message?.annotations?.filter(
-              (y) => !!y && typeof y === 'object' && 'toolInvocation' in y
-            ) as unknown as ToolInvocationUIPart[];
+        <ChatMessageArea
+          scrollButtonAlignment="center"
+          className="w-full px-4 py-8 space-y-4 max-w-2xl mx-auto"
+        >
+          {messages.map((message) => {
+            if (message.role !== 'user') {
+              const toolsByOtherAgents = message?.annotations?.filter(
+                (y) => !!y && typeof y === 'object' && 'toolInvocation' in y
+              ) as unknown as ToolInvocationUIPart[];
 
-            const parts = [
-              ...(toolsByOtherAgents?.length ? toolsByOtherAgents : []),
-              ...(message?.parts?.length ? message.parts : []),
-            ];
+              const parts = [
+                ...(toolsByOtherAgents?.length ? toolsByOtherAgents : []),
+                ...(message?.parts?.length ? message.parts : []),
+              ];
 
+              return (
+                <ChatMessage key={message.id} id={message.id}>
+                  <div className="flex flex-col gap-4 pl-1 w-full pr-[10%]">
+                    <AllToolCalls
+                      message={message}
+                      parts={parts}
+                      toolsRequiringConfirmationKeys={
+                        toolsRequiringConfirmationKeys
+                      }
+                      addToolResult={(x) => {
+                        addToolResult(x);
+                        // force update to render the new tool call result, otherwise it will only update when all forms/tool calls are submitted
+                        forceUpdateState();
+                      }}
+                      onResultChange={setToolResults}
+                      isChatInitialized={isChatInitialized}
+                    />
+                  </div>
+                </ChatMessage>
+              );
+            }
             return (
-              <ChatMessage key={message.id} id={message.id}>
-                <div className="flex flex-col gap-4 pl-1 w-full pr-[10%]">
-                  <AllToolCalls
-                    message={message}
-                    parts={parts}
-                    toolsRequiringConfirmationKeys={
-                      toolsRequiringConfirmationKeys
-                    }
-                    addToolResult={(x) => {
-                      addToolResult(x);
-                      // force update to render the new tool call result, otherwise it will only update when all forms/tool calls are submitted
-                      forceUpdateState();
-                    }}
-                    onResultChange={setToolResults}
-                    isChatInitialized={isChatInitialized}
-                  />
-                </div>
+              <ChatMessage
+                key={message.id}
+                id={message.id}
+                variant="bubble"
+                type="outgoing"
+                className="pl-[25%] py-4"
+              >
+                <ChatMessageContent content={message.content} />
               </ChatMessage>
             );
-          }
-          return (
-            <ChatMessage
-              key={message.id}
-              id={message.id}
-              variant="bubble"
-              type="outgoing"
-              className="pl-[25%] py-4"
-            >
-              <ChatMessageContent content={message.content} />
-            </ChatMessage>
-          );
-        })}
-        <AnimatePresence>
-          {/* Show loading animation when the message is submitted and the last message is not an assistant message */}
-          {status === 'submitted' && isLoading && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex justify-start items-center p-3"
-              layout
-            >
-              <span className="text-sm">Working </span>
-              <Loading className="size-4 ml-2" />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </ChatMessageArea>
+          })}
+          <AnimatePresence>
+            {/* Show loading animation when the message is submitted and the last message is not an assistant message */}
+            {status === 'submitted' && isLoading && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="flex justify-start items-center p-3"
+                layout
+              >
+                <span className="text-sm">Working </span>
+                <Loading className="size-4 ml-2" />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </ChatMessageArea>
 
-      <VoidBlock dontPreventDefault>
-        <div className="flex flex-col gap-2 px-2 py-2 max-w-2xl mx-auto w-full">
-          <ChatInput
-            value={input}
-            onChange={(event) => {
-              setInput(event.target.value);
-            }}
-            onSubmit={handleSubmitMessage}
-            loading={isLoading}
-            onStop={stop}
-          >
-            <div className="flex flex-col gap-2 w-full">
-              <div className="scale-90 origin-top-left -mt-2 -ml-2 pb-2">
-                <GlobalFilters />
-              </div>
-              {/* <div className="flex justify-between w-full mb-2">
-                <ChatAIContext className="self-start relative z-10" />
-              </div> */}
-            </div>
-
-            <div className="flex w-full items-start gap-2">
-              <div className="border rounded-full size-6 flex items-center justify-center mt-0.5">
-                <ToolCallConfirmation className="ml-auto relative z-10" />
+        <VoidBlock dontPreventDefault>
+          <div className="flex flex-col gap-2 px-2 py-2 max-w-2xl mx-auto w-full">
+            <ChatInput
+              value={input}
+              onChange={handleInputChange}
+              onSubmit={handleSubmitMessage}
+              loading={isLoading}
+              onStop={stop}
+            >
+              <div className="flex flex-col gap-2 w-full">
+                <div className="scale-90 origin-top-left -mt-2 -ml-2 pb-2">
+                  <GlobalFilters />
+                </div>
+                {/* <div className="flex justify-between w-full mb-2">
+                  <ChatAIContext className="self-start relative z-10" />
+                </div> */}
               </div>
 
-              <ChatInputTextArea placeholder="Type a message..." />
-            </div>
+              <div className="flex w-full items-start gap-2">
+                <div className="border rounded-full size-6 flex items-center justify-center mt-0.5">
+                  <ToolCallConfirmation className="ml-auto relative z-10" />
+                </div>
 
-            <div className="flex gap-0 flex-row-reverse w-full">
-              <ChatInputSubmit />
-              <Button variant="link" size="sm" onClick={handleClearChat}>
-                Clear
-              </Button>
-              {/* <span className="flex items-center gap-0">
-                <Button
-                  type="button"
-                  variant={deepAnalysis ? 'default' : 'ghost'}
-                  size="xs"
-                  aria-pressed={deepAnalysis}
-                  title="Toggle Deep Analysis"
-                  onClick={() => setDeepAnalysis((v) => !v)}
-                  className={cn(deepAnalysis && 'bg-primary/40')}
-                >
-                  <Atom className="size-4" />
-                  {deepAnalysis ? 'Deep Analysis' : ''}
+                <ChatInputTextArea placeholder="Type a message..." />
+              </div>
+
+              <div className="flex gap-0 flex-row-reverse w-full">
+                <ChatInputSubmit />
+                <Button variant="link" size="sm" onClick={handleClearChat}>
+                  Clear
                 </Button>
+                {/* <span className="flex items-center gap-0">
+                  <Button
+                    type="button"
+                    variant={deepAnalysis ? 'default' : 'ghost'}
+                    size="xs"
+                    aria-pressed={deepAnalysis}
+                    title="Toggle Deep Analysis"
+                    onClick={() => setDeepAnalysis((v) => !v)}
+                    className={cn(deepAnalysis && 'bg-primary/40')}
+                  >
+                    <Atom className="size-4" />
+                    {deepAnalysis ? 'Deep Analysis' : ''}
+                  </Button>
 
-              </span> */}
-            </div>
-          </ChatInput>
-        </div>
-      </VoidBlock>
-    </div>
+                </span> */}
+              </div>
+            </ChatInput>
+          </div>
+        </VoidBlock>
+      </div>
+    </ChatProvider>
   );
 }
 type Part =
@@ -407,7 +433,8 @@ type Part =
   | ReasoningUIPart
   | ToolInvocationUIPart
   | SourceUIPart
-  | FileUIPart;
+  | FileUIPart
+  | StepStartUIPart;
 
 interface AllToolCallsProps {
   message: Message;
@@ -585,7 +612,7 @@ function AutoToolCalls({
       ) {
         const { result } = toolInvocation.result;
 
-        return <KPI result={result} />;
+        return <KPI title={args.name} result={result} />;
       }
       break;
 
@@ -835,6 +862,8 @@ function AutoToolCalls({
           result={resultData}
         />
       );
+    case 'showKPI':
+      return <ShowKPITool toolInvocation={toolInvocation} />;
 
     default:
       return (

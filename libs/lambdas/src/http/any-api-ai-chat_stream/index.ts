@@ -36,35 +36,35 @@ import {
 import { enhanceResponseStream } from './enhanceResponseStream';
 import { queryWorkspaceTables } from 'libs/backend-data-lake/src/services/queryWorkspace';
 import { tables } from 'libs/tables/src/tables';
-import { nanoid } from 'nanoid';
 import { queryKpi } from '../any-api-ai-kpi';
 
 const providers = {
   openai: () =>
     createOpenAI({
+      compatibility: 'strict',
       apiKey: getDefined(
         process.env.OPENAI_API_KEY,
-        'OPENAI_API_KEY is not defined',
+        'OPENAI_API_KEY is not defined'
       ),
     }),
   deepinfra: () =>
     createDeepInfra({
       apiKey: getDefined(
         process.env.DEEPINFRA_API_KEY,
-        'DEEPINFRA_API_KEY is not defined',
+        'DEEPINFRA_API_KEY is not defined'
       ),
     }),
   groq: () =>
     createGroq({
       apiKey: getDefined(
         process.env.GROQ_API_KEY,
-        'GROQ_API_KEY is not defined',
+        'GROQ_API_KEY is not defined'
       ),
     }),
   googleVertex: () => {
     const base64Key = getDefined(
       process.env.GOOGLE_VERTEX_API_KEY,
-      'GOOGLE_VERTEX_API_KEY is not defined',
+      'GOOGLE_VERTEX_API_KEY is not defined'
     );
 
     const jsonString = Buffer.from(base64Key, 'base64').toString('utf-8');
@@ -72,11 +72,11 @@ const providers = {
     return createVertex({
       location: getDefined(
         process.env.GOOGLE_VERTEX_LOCATION,
-        'GOOGLE_VERTEX_LOCATION is not defined',
+        'GOOGLE_VERTEX_LOCATION is not defined'
       ),
       project: getDefined(
         process.env.GOOGLE_VERTEX_PROJECT,
-        'GOOGLE_VERTEX_PROJECT is not defined',
+        'GOOGLE_VERTEX_PROJECT is not defined'
       ),
       googleAuthOptions: {
         credentials: JSON.parse(jsonString),
@@ -97,6 +97,9 @@ type RequestBody = {
       unsubmittedResults: Record<string, string>;
     };
   };
+  filters?: {
+    [key: string]: string;
+  };
 };
 
 const replyWithError = (responseStream: ResponseStream, _error: Error) => {
@@ -104,7 +107,7 @@ const replyWithError = (responseStream: ResponseStream, _error: Error) => {
   const httpResponseMetadata = err.output.payload;
   responseStream = HttpResponseStream.from(
     responseStream,
-    httpResponseMetadata,
+    httpResponseMetadata
   );
   responseStream.write(`3:${JSON.stringify(err.output.payload.message)}\n`);
   responseStream.end();
@@ -128,7 +131,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
   responseStream = HttpResponseStream.from(
     responseStream,
-    httpResponseMetadata,
+    httpResponseMetadata
   );
 
   if (event.requestContext.http.method === 'OPTIONS') {
@@ -161,6 +164,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       messages: [],
       notebookId: '',
       workspaceId: '',
+      filters: {},
       data: {
         context: '',
         mode: 'notebook',
@@ -171,7 +175,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       body = JSON.parse(
         event.isBase64Encoded
           ? Buffer.from(event.body, 'base64').toString()
-          : event.body,
+          : event.body
       );
 
       if (body.messages) {
@@ -179,7 +183,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       }
     }
 
-    if (body.data?.context?.length) {
+    if (body?.data?.context?.length) {
       const messagesWithContext: Array<Message> = [
         ...messages.slice(0, -1),
         {
@@ -187,18 +191,45 @@ export const handler = streamifyResponse(async (event, responseStream) => {
           content: body.data.context,
           id: 'context-system-message',
         },
+        ...messages.slice(-1),
+      ];
+      messages = messagesWithContext;
+    }
+
+    if (
+      body?.data?.messageFormValues &&
+      Object.keys(body.data.messageFormValues).length > 0
+    ) {
+      const messagesWithSelections: Array<Message> = [
+        ...messages.slice(0, -1),
         {
           role: 'user',
           content: `User selections: ${JSON.stringify(
-            body.data.messageFormValues,
+            body.data.messageFormValues
           )}`,
           id: 'user-selection-system-message',
         },
         ...messages.slice(-1),
       ];
-
-      messages = messagesWithContext;
+      messages = messagesWithSelections;
     }
+
+    // for filters
+    if (body?.filters && Object.keys(body.filters).length > 0) {
+      const messagesWithFilters: Array<Message> = [
+        ...messages.slice(0, -1),
+        {
+          role: 'user',
+          content: `Active UI global filters: ${JSON.stringify(body.filters)}`,
+          id: 'filter-system-message',
+        },
+        ...messages.slice(-1),
+      ];
+      messages = messagesWithFilters;
+    }
+
+    console.log('🚀 ~ handler ~ body.filters:', body?.filters);
+    console.log('🚀 ~ handler ~ messages:', messages);
 
     const provider = providerConstructor();
 
@@ -220,7 +251,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     const [authUser] = await expectAuthenticated(event);
     const rawWorkspaceId = await getWorkspace(
       body.notebookId,
-      authUser.user,
+      authUser.user
     ).then((id) => id.replaceAll('-', '_'));
     const workspaceId = `workspaces_${(
       await getWorkspace(body.notebookId, authUser.user)
@@ -272,7 +303,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                 });
 
                 const existingQuery = workspaceQueries.find(
-                  (q) => q.name === name,
+                  (q) => q.name === name
                 );
 
                 const id = existingQuery?.id ?? `query-${Date.now()}`;
@@ -305,8 +336,9 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               planNotebookSteps: async () => 'done',
               getTables: async () => {
                 try {
-                  const [tableAndRowCount] =
-                    await queryWorkspaceTables(rawWorkspaceId);
+                  const [tableAndRowCount] = await queryWorkspaceTables(
+                    rawWorkspaceId
+                  );
 
                   const data = await tables();
                   const { Items: workspaceQueries } = await data.queries.query({
@@ -318,17 +350,16 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                   });
 
                   const availableData: string[] = [
-                    `ContractUtilizationRateMetric, query: , base AS ( SELECT e.spent_date AS date, SUM( CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END ) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM \`timetracking_harvest_time_entries\` e JOIN \`workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users\` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}') ) AND DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}') ) GROUP BY e.spent_date ) SELECT date, CASE WHEN total_reported_hours = 0 THEN 0 ELSE total_billable_hours / total_reported_hours END AS utilization_percentage FROM base ORDER BY date`,
-                    `GlobalUtilizationMetric, query: , base AS ( SELECT e.spent_date AS date, SUM(CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM \`timetracking_harvest_time_entries\` e JOIN \`workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users\` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterBeginStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}')) GROUP BY e.spent_date ) SELECT DATE_TRUNC(date, MONTH) AS date, CASE WHEN SUM(total_reported_hours) = 0 THEN 0 ELSE SUM(total_billable_hours) / SUM(total_reported_hours) END AS value FROM base GROUP BY date ORDER BY date`,
+                    // `ContractUtilizationRateMetric, query: , base AS ( SELECT e.spent_date AS date, SUM( CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END ) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM \`timetracking_harvest_time_entries\` e JOIN \`workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users\` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterStartDate}}') ) AND DATE( PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}') ) GROUP BY e.spent_date ) SELECT date, CASE WHEN total_reported_hours = 0 THEN 0 ELSE total_billable_hours / total_reported_hours END AS utilization_percentage FROM base ORDER BY date`,
+                    // `GlobalUtilizationMetric, query: , base AS ( SELECT e.spent_date AS date, SUM(CASE WHEN e.billable THEN CAST(e.hours AS FLOAT64) ELSE 0 END) AS total_billable_hours, SUM(CAST(e.hours AS FLOAT64)) AS total_reported_hours FROM \`timetracking_harvest_time_entries\` e JOIN \`workspaces_JX5RbhMht5KBHQTIJn148.timetracking_harvest_users\` u ON CAST(JSON_EXTRACT_SCALAR(e.user, '$.id') AS INT64) = u.id WHERE u.is_contractor = TRUE AND e.spent_date BETWEEN DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterStartDate}}')) AND DATE(PARSE_DATETIME('%Y-%m-%d %H:%M', '{{FilterEndDate}}')) GROUP BY e.spent_date ) SELECT DATE_TRUNC(date, MONTH) AS date, CASE WHEN SUM(total_reported_hours) = 0 THEN 0 ELSE SUM(total_billable_hours) / SUM(total_reported_hours) END AS value FROM base GROUP BY date ORDER BY date`,
                     ...workspaceQueries.map(
-                      (q) =>
-                        `${q.name}, query: ${q.query.replaceAll('\n', '')}`,
+                      (q) => `${q.name}, query: ${q.query.replaceAll('\n', '')}`
                     ),
                   ];
 
                   console.log(
                     '🚀 ~ tableAndRowCount.forEach ~ tableAndRowCount:',
-                    tableAndRowCount,
+                    tableAndRowCount
                   );
 
                   tableAndRowCount.forEach(({ table_id, row_count }) => {
@@ -352,7 +383,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                     tableNames,
                     body.notebookId,
                     workspaceId,
-                    authUser.user,
+                    authUser.user
                   );
                   return data;
                 } catch (error) {
@@ -373,7 +404,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                 });
 
                 const existingQuery = workspaceQueries.find(
-                  (q) => q.name === name,
+                  (q) => q.name === name
                 );
 
                 if (existingQuery == null) {
@@ -383,7 +414,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                 const kpiResult = await queryKpi(
                   existingQuery,
                   startDate,
-                  endDate,
+                  endDate
                 );
 
                 return `Result preview (10 rows): ${Object.entries(kpiResult)
@@ -431,7 +462,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                             const data = await getWorkspaceQuery(
                               body.notebookId,
                               { query, time: +new Date() },
-                              authUser.user,
+                              authUser.user
                             );
                             return data;
                           } catch (error) {
@@ -451,7 +482,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                               tableNames,
                               body.notebookId,
                               workspaceId,
-                              authUser.user,
+                              authUser.user
                             );
                             return data;
                           } catch (error) {
@@ -462,7 +493,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                         thinkAnalytically: async ({ nextStep }) =>
                           `Do this: ${nextStep}`,
                         reportInsights: async () => 'done',
-                      },
+                      }
                     );
 
                   const { steps } = await generateText({
@@ -494,9 +525,9 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
                           // Simulate the tool invocation state
                           dataStream.writeMessageAnnotation(
-                            toolStep as unknown as JSONValue,
+                            toolStep as unknown as JSONValue
                           );
-                        },
+                        }
                       );
                     },
                   });
@@ -506,14 +537,14 @@ export const handler = streamifyResponse(async (event, responseStream) => {
                       .filter((step) => step.stepType === 'tool-result')
                       .map((step) => [step.text, step.toolResults]),
                     null,
-                    2,
+                    2
                   );
                 } catch (error) {
                   console.error('Error in handoverAnalysis:', error);
                   return `Error in handoverAnalysis: ${error}`;
                 }
               },
-            },
+            }
           );
 
           const system = systemPrompt(new Date());
@@ -528,10 +559,17 @@ export const handler = streamifyResponse(async (event, responseStream) => {
               temperature: 1, // mandatory for o4-mini
               seed: 42,
               onFinish: (finish) => {
+                const inputCost = (finish.usage.promptTokens / 1_000_000) * 2; // GPT-4.1 dollars
+                const outputCost =
+                  (finish.usage.completionTokens / 1_000_000) * 8; // GPT-4.1 dollars
+                const totalCost = inputCost + outputCost;
+
                 console.log(
                   '🚀 ~ execute: ~ onFinish:',
                   finish.finishReason,
                   finish.usage,
+                  `\nTotal tokens: ${finish.usage.totalTokens}`,
+                  `\nTotal cost: $${totalCost.toFixed(5)}`
                 );
               },
               onError: ({ error }) => {
@@ -577,7 +615,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             replyWithError(responseStream, error as Error);
           }
         },
-      },
+      }
     );
   } catch (error) {
     console.error('☠️ Error in handler:', error);
@@ -594,7 +632,7 @@ export const getTableSchema = async (
   tableName: string[],
   notebookId: string,
   dataset: string,
-  user: User,
+  user: User
 ) => {
   const tableConditions = tableName
     .map((table) => `table_name LIKE '${table.split('.')[1] || table}'`)
@@ -617,7 +655,7 @@ export const getTableSchema = async (
         ordinal_position`,
       time: +new Date(),
     },
-    user,
+    user
   );
 
   // get string from result

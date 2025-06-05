@@ -1,8 +1,8 @@
 import Mustache from 'mustache';
 import { SerializedType } from '@decipad/language-interfaces';
-import { Time } from '@decipad/language-types';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import { identity } from '@decipad/utils';
+import { format } from 'date-fns';
 
 const valueToString = (
   varName: string,
@@ -19,7 +19,7 @@ const valueToString = (
     }
     case 'object': {
       if (value instanceof Date && type.kind === 'date') {
-        return Time.stringifyDate(value.getTime(), type.date);
+        return format(value, "yyyy-MM-dd'T'HH:mm:ss");
       }
       throw new Error(
         `Variable ${varName} has a type that is not supported when translating to SQL.`
