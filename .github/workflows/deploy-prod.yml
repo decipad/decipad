@@ -6,6 +6,8 @@ on:
 
 jobs:
   deploy:
+    # DISABLED: Product discontinued, open-sourcing codebase
+    if: false
     runs-on: buildjet-4vcpu-ubuntu-2204
     concurrency:
       group: deploy-prod
