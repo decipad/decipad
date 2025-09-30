@@ -2,6 +2,18 @@
 
 This guide provides comprehensive instructions for deploying the Decipad application to AWS using the Architect framework, including different deployment environments and advanced configurations.
 
+> **New to Decipad?** Make sure you've completed the [Local Setup Guide](LOCAL_SETUP.md) and understand the [Architecture](ARCHITECTURE.md) before deploying.
+
+## Quick Navigation
+
+- [Prerequisites](#prerequisites) - Required software and AWS setup
+- [Environment Configuration](#environment-configuration) - Setting up environment variables
+- [Deployment Environments](#deployment-environments) - Dev, staging, and production
+- [Deployment Process](#deployment-process) - Step-by-step deployment
+- [Verification](#verification-and-testing) - Testing your deployment
+- [Monitoring](#monitoring-and-logging) - Observability and debugging
+- [Rollback Procedures](#rollback-procedures) - Reverting changes if needed
+
 ## Prerequisites
 
 Before deploying the application, ensure you have the following:

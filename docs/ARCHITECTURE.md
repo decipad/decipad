@@ -2,9 +2,22 @@
 
 This document provides a comprehensive overview of the Decipad system architecture, covering the frontend, backend, document synchronization, computation engine, AI features, and data integrations.
 
+> **Getting Started?** If you're new to Decipad development, we recommend starting with the [Local Setup Guide](LOCAL_SETUP.md) and then returning here to understand the system architecture.
+
 ## Overview
 
 Decipad is a low-code data notebook platform that combines mathematical expressions, interactive widgets, and AI assistance to help users gather data, build interactive models, and share reports. The system is built as a modern web application with real-time collaboration capabilities.
+
+## Quick Navigation
+
+- [Frontend](#frontend) - React application and UI components
+- [Backend](#backend) - Serverless AWS infrastructure
+- [Document Synchronization](#document-synchronization) - Real-time collaboration
+- [Computation Engine](#computation-engine) - Rust-based language runtime
+- [AI Integration](#ai-integration) - AI-powered features
+- [Data Integrations](#data-integrations) - External data sources
+- [Security](#security-and-authentication) - Authentication and permissions
+- [Performance](#performance-and-scalability) - Optimization strategies
 
 ## Frontend
 

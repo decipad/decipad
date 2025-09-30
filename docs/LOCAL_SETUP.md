@@ -2,6 +2,17 @@
 
 This guide provides comprehensive instructions for setting up a local development environment for Decipad, including prerequisites, configuration, debugging, and advanced features.
 
+> **New to Decipad?** Start with our [New Developer Guide](README.md#new-developer-guide) for a step-by-step walkthrough.
+
+## Quick Navigation
+
+- [Prerequisites](#prerequisites) - Required software and tools
+- [Initial Setup](#initial-setup) - Get the code and install dependencies
+- [Development Server](#development-server) - Start coding
+- [Debugging](#debugging) - Troubleshoot issues
+- [Testing](#testing) - Run tests and verify changes
+- [Advanced Features](#advanced-features) - SSR, AI features, and more
+
 ## Prerequisites
 
 Before setting up the development environment, ensure you have the following installed:

@@ -2,12 +2,25 @@
 
 This document provides a comprehensive overview of the Decipad codebase structure, organized as a monorepo using Nx for efficient development and build processes.
 
+> **New to the codebase?** We recommend reading the [Architecture Guide](ARCHITECTURE.md) first to understand the overall system, then use this document to navigate the code.
+
+## Quick Navigation
+
+- [Applications](#applications-apps) - Main applications (frontend, backend, docs, e2e)
+- [Frontend Libraries](#frontend-libraries) - UI components, editor, and client-side code
+- [Backend Libraries](#backend-libraries) - Server-side services and infrastructure
+- [Shared Libraries](#shared-libraries) - Common utilities and language components
+- [Build & Development](#build-and-development) - Configuration and scripts
+- [Architectural Patterns](#key-architectural-patterns) - Design principles and patterns
+
 ## Repository Organization
 
 The repository is organized into two main directories:
 
 - **`apps/`**: Independent applications that can be built and deployed separately
 - **`libs/`**: Shared libraries and modules used across different applications
+
+> **Tip**: Use `npx nx dep-graph` to visualize the dependency relationships between packages.
 
 ## Applications (`apps/`)
 
@@ -156,9 +169,9 @@ End-to-end tests using Playwright.
 #### Data Processing
 
 - **`libs/number/`**: Number handling and formatting
-- \*\*`libs/fraction/``: Fraction arithmetic
+- **`libs/fraction/`**: Fraction arithmetic
 - **`libs/format/`**: Data formatting utilities
-- \*\*`libs/universal-compare/``: Universal comparison functions
+- **`libs/universal-compare/`**: Universal comparison functions
 
 #### UI and Interaction
 

@@ -2,9 +2,20 @@
 
 This guide provides comprehensive instructions for setting up a local or self-hosted Continuous Integration (CI) environment that mirrors the setup used in our GitHub Actions workflows.
 
+> **New to CI/CD?** We recommend starting with the [Local Setup Guide](LOCAL_SETUP.md) to get your development environment running, then returning here to understand our CI processes.
+
 ## Overview
 
 Decipad uses a robust CI/CD pipeline built on GitHub Actions, designed to ensure code quality, run comprehensive tests, and deploy applications reliably. The CI process covers everything from code linting to end-to-end testing and deployment.
+
+## Quick Navigation
+
+- [GitHub Actions Workflows](#github-actions-workflows) - Our CI/CD pipeline overview
+- [Local CI Setup](#local-ci-environment-setup) - Replicating CI locally
+- [Running CI Steps](#running-ci-steps-locally) - Testing, linting, building
+- [Advanced Configuration](#advanced-ci-configuration) - Nx, caching, parallel execution
+- [Troubleshooting](#troubleshooting-ci-issues) - Common issues and solutions
+- [Performance Optimization](#performance-optimization) - Making CI faster
 
 ### CI/CD Stack
 

@@ -2,16 +2,18 @@
 
 Thank you for your interest in contributing to Decipad! We welcome contributions from developers of all skill levels and backgrounds. This guide will help you get started with contributing to our open-source data notebook platform.
 
+> **First time contributing?** Check out our [New Developer Guide](docs/README.md#new-developer-guide) for a step-by-step walkthrough, then return here for detailed contribution guidelines.
+
 ## Table of Contents
 
-- [Getting Started](#getting-started)
-- [Development Workflow](#development-workflow)
-- [Code Standards](#code-standards)
-- [Testing Guidelines](#testing-guidelines)
-- [Pull Request Process](#pull-request-process)
-- [Issue Guidelines](#issue-guidelines)
-- [Community Guidelines](#community-guidelines)
-- [Resources](#resources)
+- [Getting Started](#getting-started) - Prerequisites and initial setup
+- [Development Workflow](#development-workflow) - How to make changes
+- [Code Standards](#code-standards) - Coding conventions and best practices
+- [Testing Guidelines](#testing-guidelines) - How to write and run tests
+- [Pull Request Process](#pull-request-process) - Submitting your changes
+- [Issue Guidelines](#issue-guidelines) - Reporting bugs and suggesting features
+- [Community Guidelines](#community-guidelines) - Code of conduct and communication
+- [Resources](#resources) - Helpful links and documentation
 
 ## Getting Started
 
