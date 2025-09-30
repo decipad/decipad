@@ -91,8 +91,7 @@ Configure the following environment variables:
 
 #### Email Services
 
-- `SENDGRID_API_KEY`: SendGrid API key for email
-- `MAILERSEND_API_KEY`: MailerSend API key
+- `MAILERSEND_API_KEY`: MailerSend API key for email
 
 #### Payment Processing
 

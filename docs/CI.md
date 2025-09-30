@@ -167,7 +167,6 @@ export AI_SERVICE_URL=your_ai_service_url
 #### Email Services
 
 ```bash
-export SENDGRID_API_KEY=your_sendgrid_key
 export MAILERSEND_API_KEY=your_mailersend_key
 ```
 

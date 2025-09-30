@@ -85,6 +85,10 @@ NEXTAUTH_URL=http://localhost:3000/api/auth
 
 # JWT Secret (generate a strong random string)
 JWT_SECRET=your_strong_jwt_secret_here
+
+# Email configuration (REQUIRED for user login)
+DECI_FROM_EMAIL_ADDRESS=Decipad<info@yourdomain.com>
+MAILERSEND_API_KEY=your_mailersend_api_key
 ```
 
 **AWS Configuration (for full functionality):**
@@ -102,6 +106,14 @@ DECI_S3_SECRET_ACCESS_KEY=your_s3_secret_access_key
 DECI_S3_PADS_BUCKET=your_pads_bucket
 DECI_S3_PAD_BACKUPS_BUCKET=your_pad_backups_bucket
 DECI_S3_ATTACHMENTS_BUCKET=your_attachments_bucket
+```
+
+**Email Services (required for user authentication):**
+
+```bash
+# Email configuration (required for user login)
+DECI_FROM_EMAIL_ADDRESS=Decipad<info@yourdomain.com>
+MAILERSEND_API_KEY=your_mailersend_api_key
 ```
 
 **AI Services (optional for basic development):**
@@ -134,8 +146,15 @@ DECI_APP_URL_BASE=http://localhost:3000
 NEXTAUTH_URL=http://localhost:3000/api/auth
 JWT_SECRET=development_jwt_secret_change_in_production
 AWS_REGION=eu-west-2
+
+# Email configuration (REQUIRED for user login)
+DECI_FROM_EMAIL_ADDRESS=Decipad<info@yourdomain.com>
+MAILERSEND_API_KEY=your_mailersend_api_key
+
 # Add other variables as needed for specific features you want to test
 ```
+
+> **Important**: Email configuration is required for user authentication. Without proper email setup, users won't be able to log in to the application.
 
 #### Getting API Keys
 
@@ -145,6 +164,14 @@ AWS_REGION=eu-west-2
 2. Create IAM user with programmatic access
 3. Attach policies: `AmazonS3FullAccess`, `AmazonDynamoDBFullAccess`, `AWSLambdaFullAccess`
 4. Create S3 buckets for: pads, pad-backups, attachments, external-data-snapshot
+
+**MailerSend (Required for user authentication):**
+
+1. Sign up at [mailersend.com](https://mailersend.com)
+2. Create account and verify your domain
+3. Go to API Tokens section
+4. Create new token with email sending permissions
+5. Use the token as your `MAILERSEND_API_KEY`
 
 **OpenAI (For AI features):**
 
