@@ -2,7 +2,7 @@
   "private": true,
   "name": "decipad",
   "version": "2.9.39-beta",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "workspaces": [
     "apps/backend",
     "apps/docs",
