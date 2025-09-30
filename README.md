@@ -27,6 +27,9 @@ Decipad is a low-code notebook that helps you gather data, build interactive mod
   - [Prerequisites](#prerequisites)
   - [Installation](#installation)
   - [Running the Application](#running-the-application)
+- [Security](#security)
+  - [Environment Variables](#environment-variables)
+  - [Reporting Vulnerabilities](#reporting-vulnerabilities)
 - [Development](#development)
   - [Project Structure](#project-structure)
   - [Important Scripts](#important-scripts)
@@ -69,10 +72,18 @@ Before you begin, ensure you have the following installed:
     ```
 
 2.  **Install dependencies:**
+
     ```bash
     yarn install
     ```
+
     This command will install all the necessary packages for the monorepo.
+
+3.  **Set up environment variables:**
+    ```bash
+    cp .env.example .env.local
+    # Edit .env.local with your actual API keys and secrets
+    ```
 
 ### Running the Application
 
@@ -83,6 +94,26 @@ yarn start
 ```
 
 This will start the development servers, and a browser window should automatically open with the application.
+
+## Security
+
+### Environment Variables
+
+This project uses environment variables for all sensitive configuration. **Never commit real API keys or secrets to the repository.**
+
+1. Copy `.env.example` to `.env.local`
+2. Fill in your actual API keys and secrets
+3. Never commit `.env.local` or any file containing real secrets
+
+See [SECURITY.md](SECURITY.md) for detailed security information and best practices.
+
+### Reporting Vulnerabilities
+
+If you discover a security vulnerability, please report it responsibly:
+
+1. **DO NOT** create a public GitHub issue
+2. Email security concerns to: [security@decipad.com](mailto:security@decipad.com)
+3. We will respond within 48 hours
 
 ## Development
 
