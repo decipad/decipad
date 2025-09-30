@@ -8,6 +8,8 @@ This guide provides comprehensive instructions for setting up a local developmen
 
 - [Prerequisites](#prerequisites) - Required software and tools
 - [Initial Setup](#initial-setup) - Get the code and install dependencies
+- [Environment Configuration](#environment-configuration) - Set up API keys and secrets
+- [AWS Configuration](#aws-configuration) - AWS setup for full functionality
 - [Development Server](#development-server) - Start coding
 - [Debugging](#debugging) - Troubleshoot issues
 - [Testing](#testing) - Run tests and verify changes
@@ -57,14 +59,150 @@ This will install all dependencies and automatically:
 
 ### 3. Environment Configuration
 
-Copy the example environment files and configure them:
+Decipad uses environment variables for all configuration. **Never commit real API keys or secrets to the repository.**
+
+#### Quick Setup
 
 ```bash
-# Copy main environment file
-cp .env.example .env
+# Copy the example environment file
+cp .env.example .env.local
 
-# Copy backend environment file
-cp apps/backend/.env.example apps/backend/.env
+# Edit with your actual values
+# Use your preferred editor (VS Code, vim, nano, etc.)
+code .env.local  # or vim .env.local
+```
+
+#### Required Environment Variables
+
+For basic local development, you need to configure these essential variables:
+
+**Core Application:**
+
+```bash
+# Application URLs
+DECI_APP_URL_BASE=http://localhost:3000
+NEXTAUTH_URL=http://localhost:3000/api/auth
+
+# JWT Secret (generate a strong random string)
+JWT_SECRET=your_strong_jwt_secret_here
+```
+
+**AWS Configuration (for full functionality):**
+
+```bash
+# AWS credentials (required for S3, DynamoDB, Lambda)
+AWS_REGION=eu-west-2
+AWS_ACCESS_KEY_ID=your_aws_access_key_id
+AWS_SECRET_ACCESS_KEY=your_aws_secret_access_key
+
+# S3 buckets (create these in your AWS account)
+DECI_S3_ENDPOINT=s3.eu-west-2.amazonaws.com
+DECI_S3_ACCESS_KEY_ID=your_s3_access_key_id
+DECI_S3_SECRET_ACCESS_KEY=your_s3_secret_access_key
+DECI_S3_PADS_BUCKET=your_pads_bucket
+DECI_S3_PAD_BACKUPS_BUCKET=your_pad_backups_bucket
+DECI_S3_ATTACHMENTS_BUCKET=your_attachments_bucket
+```
+
+**AI Services (optional for basic development):**
+
+```bash
+# OpenAI (for AI features)
+OPENAI_API_KEY=sk-your_openai_api_key
+
+# Other AI services (optional)
+GOOGLE_VERTEX_API_KEY=your_google_vertex_api_key
+DEEPINFRA_API_KEY=your_deepinfra_api_key
+REPLICATE_API_KEY=your_replicate_api_key
+```
+
+#### Development vs Production Keys
+
+- **Use test/development keys** for local development
+- **Never use production keys** in development
+- **Stripe**: Use `pk_test_` and `sk_test_` keys
+- **AWS**: Use a separate development account if possible
+
+#### Minimal Setup for Testing
+
+If you just want to explore the codebase without full functionality:
+
+```bash
+# Minimal .env.local for basic exploration
+NODE_ENV=development
+DECI_APP_URL_BASE=http://localhost:3000
+NEXTAUTH_URL=http://localhost:3000/api/auth
+JWT_SECRET=development_jwt_secret_change_in_production
+AWS_REGION=eu-west-2
+# Add other variables as needed for specific features you want to test
+```
+
+#### Getting API Keys
+
+**AWS (Required for core functionality):**
+
+1. Create an AWS account at [aws.amazon.com](https://aws.amazon.com)
+2. Create IAM user with programmatic access
+3. Attach policies: `AmazonS3FullAccess`, `AmazonDynamoDBFullAccess`, `AWSLambdaFullAccess`
+4. Create S3 buckets for: pads, pad-backups, attachments, external-data-snapshot
+
+**OpenAI (For AI features):**
+
+1. Sign up at [platform.openai.com](https://platform.openai.com)
+2. Go to API Keys section
+3. Create new secret key
+4. Add billing information (required for API access)
+
+**Stripe (For payment features):**
+
+1. Create account at [stripe.com](https://stripe.com)
+2. Go to Developers > API Keys
+3. Use test keys (pk*test* and sk*test*) for development
+4. Create test products for extra credits and subscriptions
+
+**Google Services (For Sheets integration):**
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Create new project or select existing
+3. Enable Google Sheets API
+4. Create credentials (API key and OAuth 2.0 client)
+
+**Other Services (Optional):**
+
+- **Notion**: [developers.notion.com](https://developers.notion.com) - Create integration
+- **Discord**: [discord.com/developers](https://discord.com/developers) - Create application
+- **Sentry**: [sentry.io](https://sentry.io) - Create project for error tracking
+- **PostHog**: [posthog.com](https://posthog.com) - Create project for analytics
+
+#### Environment Variable Reference
+
+See `.env.example` for a complete list of all available environment variables with descriptions.
+
+#### Security Best Practices
+
+1. **Never commit `.env.local`** - It's already in `.gitignore`
+2. **Use placeholder values** in examples and documentation
+3. **Rotate secrets regularly** in production
+4. **Use least-privilege access** for all API keys
+5. **Monitor for unauthorized access** to your services
+
+#### Troubleshooting Environment Issues
+
+**Common problems:**
+
+- **Missing variables**: Check `.env.example` for required variables
+- **Invalid keys**: Verify API keys are correct and have proper permissions
+- **AWS access**: Ensure your AWS credentials have access to required services
+- **Port conflicts**: Use `ARC_TABLES_PORT=6000` on macOS
+
+**Debug environment loading:**
+
+```bash
+# Check if environment variables are loaded
+node -e "console.log(process.env.DECI_APP_URL_BASE)"
+
+# Debug specific modules
+DEBUG=@decipad/backend-config yarn start
 ```
 
 ## AWS Configuration
