@@ -12,9 +12,9 @@ This document outlines the security measures implemented to protect this reposit
 
 ### 2. Pull Request Protection
 
-- **External PRs**: Workflows only run on PRs from the same repository
-- **Security Check**: `github.event.pull_request.head.repo.full_name == github.repository`
-- **Malicious Workflows**: External contributors cannot modify workflow files to run arbitrary code
+- **External Actions**: Blocked at repository level - only local actions allowed
+- **SHA Pinning**: Required - all actions must use pinned versions
+- **Malicious Workflows**: External contributors cannot use external actions or modify workflow behavior
 
 ### 3. Secret Protection
 
@@ -32,24 +32,29 @@ This document outlines the security measures implemented to protect this reposit
 
 ### For External Contributors
 
-- Workflows are blocked from running
-- Cannot access repository secrets
-- Cannot execute arbitrary code
-- Cannot modify workflow files to bypass security
+- Can run workflows but with restrictions
+- Cannot use external actions (supply chain protection)
+- Cannot access repository secrets from external actions
+- All actions must use pinned versions (prevents version-based attacks)
 
-## Security Checks
+## Security Protection
 
-The following condition is added to all workflows that run on pull requests:
+The repository-level security settings provide protection:
 
-```yaml
-if: github.event.pull_request.head.repo.full_name == github.repository
+```json
+{
+  "enabled": true,
+  "allowed_actions": "local_only",
+  "sha_pinning_required": true
+}
 ```
 
 This ensures that:
 
-1. Only PRs from the same repository can trigger workflows
-2. External forks cannot run malicious code
-3. Secrets remain protected from external access
+1. Only actions from this repository can run
+2. External actions are completely blocked
+3. All actions must use pinned versions
+4. Supply chain attacks are prevented
 
 ## Monitoring
 

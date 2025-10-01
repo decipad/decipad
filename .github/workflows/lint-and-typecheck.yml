@@ -8,8 +8,6 @@ on:
 
 jobs:
   build:
-    # SECURITY: Only run on PRs from the same repository (not forks)
-    if: github.event_name == 'push' || !github.event.pull_request.head.repo.fork
     name: 📋 Lint & Typecheck
     timeout-minutes: 60
     runs-on: ubuntu-latest

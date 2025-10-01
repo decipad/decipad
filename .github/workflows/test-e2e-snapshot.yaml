@@ -21,8 +21,6 @@ env:
 
 jobs:
   build:
-    # SECURITY: Only run on PRs from the same repository (not forks)
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     name: 🔬 Run e2e Tests
     timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
