@@ -20,7 +20,7 @@ Decipad uses a robust CI/CD pipeline built on GitHub Actions, designed to ensure
 ### CI/CD Stack
 
 - **GitHub Actions**: Primary CI/CD platform
-- **Node.js**: Version 18.16.0+ for running the application
+- **Node.js**: Version 24.0.0+ for running the application
 - **Yarn**: Package management and dependency resolution
 - **Rust & wasm-pack**: WebAssembly compilation for the computation engine
 - **Nx**: Monorepo task orchestration and caching
@@ -79,10 +79,10 @@ Decipad uses a robust CI/CD pipeline built on GitHub Actions, designed to ensure
 Install the required software stack:
 
 ```bash
-# Node.js (version 18.16.0 or higher)
+# Node.js (version 24.0.0 or higher)
 # Download from https://nodejs.org/ or use nvm
-nvm install 18.16.0
-nvm use 18.16.0
+nvm install 24.0.0
+nvm use 24.0.0
 
 # Yarn package manager
 npm install -g yarn

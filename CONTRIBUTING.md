@@ -21,7 +21,7 @@ Thank you for your interest in contributing to Decipad! We welcome contributions
 
 Before contributing, ensure you have:
 
-- **Node.js**: Version 18.16.0 or higher
+- **Node.js**: Version 24.0.0 or higher
 - **Yarn**: Package manager
 - **Git**: Version control
 - **Rust**: For WebAssembly compilation

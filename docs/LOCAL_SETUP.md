@@ -21,7 +21,7 @@ Before setting up the development environment, ensure you have the following ins
 
 ### Required Software
 
-- **Node.js**: Version 18.16.0 or higher ([Download](https://nodejs.org/))
+- **Node.js**: Version 24.0.0 or higher ([Download](https://nodejs.org/))
 - **Yarn**: Package manager ([Installation guide](https://yarnpkg.com/getting-started/install))
 - **Git**: Version control ([Download](https://git-scm.com/downloads))
 - **Rust**: For WebAssembly compilation ([Installation guide](https://rustup.rs/))

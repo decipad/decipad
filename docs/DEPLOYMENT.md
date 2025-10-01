@@ -22,7 +22,7 @@ Before deploying the application, ensure you have the following:
 
 - **AWS Account**: An AWS account with appropriate permissions for creating and managing resources
 - **AWS CLI**: Version 2.x or higher ([Installation guide](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html))
-- **Node.js**: Version 18.16.0 or higher
+- **Node.js**: Version 24.0.0 or higher
 - **Yarn**: Package manager
 - **Rust**: For WebAssembly compilation
 - **wasm-pack**: WebAssembly packaging tool

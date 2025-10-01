@@ -46,7 +46,7 @@ Follow these instructions to get Decipad running on your local machine for devel
 
 Before you begin, ensure you have the following installed:
 
-- **Node.js**: Version 18.17.0 or higher. You can download it from the [official Node.js website](https://nodejs.org/en/).
+- **Node.js**: Version 24.0.0 or higher. You can download it from the [official Node.js website](https://nodejs.org/en/).
 - **Yarn**: We use Yarn for package management. If you don't have it, you can install it globally via npm:
   ```bash
   npm install -g yarn
