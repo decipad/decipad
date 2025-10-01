@@ -8,6 +8,8 @@ on:
 
 jobs:
   build:
+    # SECURITY: Only run on PRs from the same repository
+    if: github.event.pull_request.head.repo.full_name == github.repository
     name: 📋 Lint & Typecheck
     timeout-minutes: 60
     runs-on: ubuntu-latest
