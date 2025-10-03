@@ -570,7 +570,7 @@
     "dset": "3.1.4",
     "send": "1.2.0",
     "dompurify": "^3.2.0",
-    "rollup": "4.38.0",
+    "rollup": "4.52.4",
     "cookie": "1.0.0",
     "serve-handler": "6.1.6",
     "cross-spawn": "7.0.5",
