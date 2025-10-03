@@ -24721,10 +24721,10 @@ postgres-range@^1.1.1:
   resolved "https://registry.yarnpkg.com/postgres-range/-/postgres-range-1.1.4.tgz#a59c5f9520909bcec5e63e8cf913a92e4c952863"
   integrity sha512-i/hbxIE9803Alj/6ytL7UHQxRvZkI9O4Sy+J3HGc4F4oo/2eQAjTSNJ0bfxyse3bH0nuVesCk+3IRLaMtG3H6w==
 
-posthog-js@^1.269.1:
-  version "1.269.1"
-  resolved "https://registry.yarnpkg.com/posthog-js/-/posthog-js-1.269.1.tgz#26d98a95f1af3c81dc674b8ff8553de3edda9d48"
-  integrity sha512-4GrcKQ89uLwBGNtHrhq5QRCzHmPPCxE6i0cDsk4mFMls9iZcsdTpITBNepHbP0Bvn62HZUVAiqGeRlOpy8XeCA==
+posthog-js@^1.270.0:
+  version "1.270.0"
+  resolved "https://registry.yarnpkg.com/posthog-js/-/posthog-js-1.270.0.tgz#2eb4a1d5a5692495281064bb72292ad58f61f3ab"
+  integrity sha512-gJZND8X90pPhj6BP+YeRi0cjUp1QGTLfVBSqQDlxGPS1RpZ4fU0KknQGrt2TYZtFNP44Jjb6Un9XzkOnP65+ew==
   dependencies:
     "@posthog/core" "1.2.2"
     core-js "^3.38.1"
