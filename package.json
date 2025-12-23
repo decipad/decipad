@@ -296,7 +296,7 @@
     "just-permutations": "2.2.0",
     "knex": "^3.1.0",
     "lambda-stream": "^0.6.0",
-    "langchain": "^0.3.5",
+    "langchain": "^0.3.37",
     "lib0": "0.2.52",
     "lodash": "^4.17.21",
     "lodash.pick": "^4.4.0",
